@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cn } from '@/lib/utils'
 import type { ArchiveStatus } from '@/lib/museum-data'
 
@@ -40,6 +41,20 @@ export function StatusBadge({ status, className }: { status: ArchiveStatus; clas
   )
 }
 
+/** Mention visible d'une image (docs/04 § Illustrations) : jamais réservée aux lecteurs d'écran. */
+export function ImageNote({ note, className }: { note: string; className?: string }) {
+  return (
+    <p
+      className={cn(
+        'inline-block border border-white/15 bg-void/95 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-mist',
+        className,
+      )}
+    >
+      {note}
+    </p>
+  )
+}
+
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <p className={cn('font-mono text-xs uppercase tracking-[0.25em] text-cyan', className)}>
@@ -48,26 +63,55 @@ export function Eyebrow({ children, className }: { children: React.ReactNode; cl
   )
 }
 
+/**
+ * Teinte du portail par palier du musée vivant (docs/04 : fragments dorés, portail cyan, musée vert lumineux).
+ * `dash` : trait de l'anneau extérieur, fragmenté au palier 0 et plein au palier 4.
+ */
+const PORTAL_TONES = [
+  { glow: '233,199,123', glowA: 0.1, accent: '#E9C77B', dash: '5 44', core: '#E9C77B', coreA: 0.2 },
+  { glow: '233,199,123', glowA: 0.22, accent: '#E9C77B', dash: '34 20', core: '#E9C77B', coreA: 0.3 },
+  { glow: '84,230,231', glowA: 0.3, accent: '#54E6E7', dash: '90 14', core: '#54E6E7', coreA: 0.4 },
+  { glow: '84,230,231', glowA: 0.4, accent: '#54E6E7', dash: '210 6', core: '#50C99A', coreA: 0.45 },
+  { glow: '80,201,154', glowA: 0.55, accent: '#50C99A', dash: undefined, core: '#50C99A', coreA: 0.45 },
+] as const
+
 export function Portal({
   intensity = 0,
+  state,
   className,
   children,
 }: {
   intensity?: number
+  /** Palier du musée vivant (0 à 4). Absent : rendu historique piloté par `intensity` seule. */
+  state?: 0 | 1 | 2 | 3 | 4
   className?: string
   children?: React.ReactNode
 }) {
   const i = Math.max(0.08, Math.min(1, intensity))
+  const coreId = useId()
+  const tone = state === undefined ? null : PORTAL_TONES[state]
+  const ring = tone ? tone.accent : '#E9C77B'
+  const glow = tone
+    ? `radial-gradient(circle, rgba(${tone.glow},${tone.glowA}) 0%, rgba(${tone.glow},${tone.glowA * 0.5}) 45%, transparent 70%)`
+    : `radial-gradient(circle, rgba(84,230,231,${0.35 * i + 0.05}) 0%, rgba(80,201,154,${0.25 * i}) 45%, transparent 70%)`
+  const ease = 'stroke 2s ease, stroke-opacity 2s ease, stroke-dasharray 2s ease'
   return (
-    <div className={cn('relative aspect-square', className)} aria-hidden="true">
+    <div className={cn('relative aspect-square', className)} aria-hidden="true" data-portal-state={state}>
       <div
-        className="absolute inset-[18%] rounded-full blur-3xl transition-opacity duration-1000"
-        style={{
-          background: `radial-gradient(circle, rgba(84,230,231,${0.35 * i + 0.05}) 0%, rgba(80,201,154,${0.25 * i}) 45%, transparent 70%)`,
-        }}
+        className={cn('absolute inset-[12%] rounded-full blur-3xl transition-opacity duration-1000', state === 4 && 'animate-pulse-soft')}
+        style={{ background: glow }}
       />
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full animate-spin-slow">
-        <circle cx="200" cy="200" r="190" stroke="#E9C77B" strokeOpacity={0.15 + 0.5 * i} strokeWidth="1" fill="none" />
+        <circle
+          cx="200"
+          cy="200"
+          r="190"
+          stroke={ring}
+          strokeOpacity={0.15 + 0.5 * i}
+          strokeWidth="1"
+          fill="none"
+          style={{ strokeDasharray: tone?.dash, transition: ease }}
+        />
         {Array.from({ length: 72 }).map((_, k) => {
           const a = (k / 72) * Math.PI * 2
           const long = k % 6 === 0
@@ -79,9 +123,10 @@ export function Portal({
               y1={(200 + Math.sin(a) * r1).toFixed(2)}
               x2={(200 + Math.cos(a) * 188).toFixed(2)}
               y2={(200 + Math.sin(a) * 188).toFixed(2)}
-              stroke={long ? '#E9C77B' : '#94A3B8'}
+              stroke={long ? ring : '#94A3B8'}
               strokeOpacity={long ? 0.4 + 0.6 * i : 0.35}
               strokeWidth={long ? 2 : 1}
+              style={{ transition: ease }}
             />
           )
         })}
@@ -91,21 +136,22 @@ export function Portal({
           cx="200"
           cy="200"
           r="150"
-          stroke="#54E6E7"
+          stroke={tone ? tone.accent : '#54E6E7'}
           strokeOpacity={0.25 + 0.6 * i}
           strokeWidth="1.5"
           strokeDasharray={`${40 + 200 * i} ${60 - 40 * i}`}
           fill="none"
+          style={{ transition: ease }}
         />
         <circle cx="200" cy="200" r="122" stroke="#50C99A" strokeOpacity={0.15 + 0.6 * i} strokeWidth="1" strokeDasharray="4 8" fill="none" />
       </svg>
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full">
         <circle cx="200" cy="200" r="96" fill="#080D16" stroke="#54E6E7" strokeOpacity={0.3 + 0.5 * i} />
-        <circle cx="200" cy="200" r="96" fill="url(#portal-core)" opacity={0.3 + 0.7 * i} />
+        <circle cx="200" cy="200" r="96" fill={`url(#${coreId})`} opacity={0.3 + 0.7 * i} />
         <defs>
-          <radialGradient id="portal-core">
-            <stop offset="0%" stopColor="#F4F5F7" stopOpacity="0.9" />
-            <stop offset="30%" stopColor="#54E6E7" stopOpacity="0.5" />
+          <radialGradient id={coreId}>
+            <stop offset="0%" stopColor="#F4F5F7" stopOpacity={tone ? 0 : 0.9} />
+            <stop offset="30%" stopColor={tone ? tone.core : '#54E6E7'} stopOpacity={tone ? tone.coreA : 0.5} />
             <stop offset="75%" stopColor="#101B2B" stopOpacity="0.2" />
             <stop offset="100%" stopColor="#080D16" stopOpacity="0" />
           </radialGradient>
