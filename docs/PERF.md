@@ -106,3 +106,89 @@ Usages de `<Image>` (propriété d'autres agents) :
 Références de chemin dans `lib/museum-data.ts` (propriété de T03) : **aucun changement requis** avec l'optimiseur actif (les chemins `/images/*.png` restent valides). Si le repli statique du § 3 est retenu, remplacer `.png` par `.webp` aux lignes 50, 73, 96, 119, 142, 165 (salles), 701, 714, 727 (portraits), et `/images/earth-2046.png` par `.webp` dans `intro-experience.tsx:159`. Les PNG ne pourront être supprimés qu'après ce changement.
 
 Route avec plusieurs `priority` : aucune (une seule image `priority` par route dans le dépôt actuel).
+
+## 7. T15b : performance mobile (hall, flux, salles)
+
+Tâche T15b (agent Quality/Perf), mesures du 2026-12-02. Environnement : build de production local (`pnpm build && next start`), Chromium 159 (Playwright 1.65.2), Lighthouse 12.8.2 mobile émulé, machine de développement **partagée avec d'autres agents** (charge système de 10 à 24 sur 12 cœurs pendant la tâche). Aucune valeur estimée ; ce qui n'a pas été mesuré est signalé.
+
+### 7.1 Constat : le TBT de 2 000 à 2 800 ms est un artefact de contention CPU
+
+Lighthouse utilise par défaut le throttling **simulé** : la trace est enregistrée sans ralentissement puis les tâches sont multipliées par 4. Quand la machine est saturée (autres suites Playwright en parallèle), les tâches de la trace sont déjà allongées et le TBT simulé explose.
+
+- Trois exécutions successives de `/musee` sur le **même build de départ**, en charge variable : perf 93 / 72 / 58, TBT 82 / 1 370 / 2 298 ms.
+- Quatre exécutions de départ, machine moins chargée : `/musee` perf 91 à 96, TBT 61 à 174 ms ; `/flux` perf 92-93, TBT 54 à 75 ms ; `/salles/gaia` perf 93-94, TBT 59 à 74 ms.
+- Trace CDP du thread principal avec CPU ×4 appliqué en vrai : `/musee` 2 tâches > 50 ms (TBT équivalent 88 ms), `/flux` 123 ms, `/salles/gaia` 87 ms. Les seules tâches longues sont l'évaluation de react-dom (`1ycwu…js`, environ 110 ms à ×4, hors périmètre) et la première mise en page (76 à 107 ms à ×4).
+- Lighthouse avec throttling `devtools` (ralentissement réellement appliqué, reproductible d'une exécution à l'autre) : perf 98, TBT 72 à 97 ms sur les trois routes.
+
+Conclusion : la cible TBT < 600 ms est **déjà atteinte au départ** (TBT 54 à 174 ms) dès que la mesure n'est pas faussée par la charge de la machine. Les valeurs de 2 230 à 2 830 ms rapportées au départ ne sont pas reproductibles sur une machine au repos et ne sont pas imputables au code du hall. Recommandation : mesurer avec `--throttling-method=devtools` ou sur une machine sans autre charge, et toujours sur au moins 3 exécutions.
+
+### 7.2 LCP : plancher du mode simulé hors périmètre
+
+LCP simulé médian, mêmes exécutions : `/musee` 3 181 ms, `/flux` 3 258 ms, `/salles/gaia` 3 131 ms. Pages les plus légères du site (`/capsule` 3 022 ms, `/passeport` 3 036 ms, 2 exécutions) : le plancher du mode simulé est donc d'environ **3,0 s quel que soit le contenu de la page**. Cause (lecture du code Lantern de Lighthouse 12) : le LCP pessimiste traite comme bloquantes toutes les ressources terminées avant le LCP observé, soit environ 320 Ko de transfert (21 Ko de HTML, 94 Ko de polices, 14 Ko de CSS, 190 Ko de JS dont react-dom 74 Ko et le client Next 47 Ko) sur le profil Slow 4G (1,6 Mbit/s, RTT 150 ms). Les polices (`app/layout.tsx`) et les chunks du framework ne font pas partie du périmètre T15b. Le code applicatif du hall pèse environ 17 Ko bruts, le shell 11 Ko, les primitives 31 Ko.
+
+Cibles : **LCP simulé ≤ 2,5 s non atteint** (3,1 à 3,3 s, inchangé par T15b). LCP avec throttling `devtools` : 1,83 à 1,87 s sur les trois routes, soit **≤ 2,5 s atteint** (voir 7.5). Pistes hors périmètre pour descendre le LCP simulé sous 2,5 s : retirer la police IBM Plex Mono 500 et ne précharger que les graisses utilisées (`app/layout.tsx`, environ 10 Ko), sous-ensemble ou une seule police variable, réduire le JS partagé de `lib/museum-data.ts` (42 Ko bruts) chargé par le shell. Non mesuré : l'effet de chacune.
+
+### 7.3 Causes de coût réel identifiées (preuves CDP)
+
+Mesure : temps CPU des processus Chromium (`SystemInfo.getProcessInfo`), profil Pixel 7, au repos 8 s après `networkidle`, 3 exécutions, build de départ.
+
+- 44 animations CSS infinies sur `/musee` au palier 0 (40 particules `animate-drift` dont 34 invisibles à opacité 0, une pulsation, deux rotations) ; 165 animations au palier 4 (transitions comprises). Désactiver toutes les animations fait tomber le thread principal de 130 ms/s à 2 ms/s et le processus GPU de 800 ms/s à 2 ms/s (rendu logiciel de Chromium sans GPU : valeurs absolues surestimées, rapports valables).
+- 792 nœuds DOM dont environ 330 de motifs SVG (`Motif` : jusqu'à 98 `<circle>`/`<line>` par vitrail) et 72 `<line>` par portail.
+- `animate-enter` (entrée de page, `filter: blur(6px)`) appliqué à tout le contenu de chaque route : animation non composée signalée par Lighthouse (« Filter-related property may move pixels »).
+- `backdrop-blur` sur l'en-tête fixe et la barre de repères du flux, `blur-3xl` du halo du portail, couche de grain plein écran : coûts de composition par image au défilement sur mobile.
+- Flux : chaque changement d'année au défilement re-rendait les 41 lignes et 20 cartes.
+- Hall : l'ouverture de la visite guidée re-rendait tout le hall ; son code (3 Ko) était dans le chemin critique.
+
+### 7.4 Changements (aspect perçu conservé)
+
+| Changement | Fichiers |
+|---|---|
+| Seules les particules visibles dérivent ; sur mobile la dérive est limitée aux 16 premières (les autres restent immobiles, points de 4 à 12 px) ; `contain: layout paint style` sur l'atmosphère ; atmosphère mémoïsée | `components/hall/hall-atmosphere.tsx`, `app/globals.css` |
+| Entrée de page en opacité + transform seulement (`animate-route-enter`, nouvelle classe ; `animate-enter` reste inchangée pour l'introduction et les dialogues) | `app/globals.css`, `app/(musee)/template.tsx` |
+| En-tête : `backdrop-blur` réservé à md+ (fond plein à 90 % sur mobile) ; grain masqué sur mobile (opacité 4 %) ; ambiance vivante mémoïsée | `components/chronos/museum-shell.tsx` |
+| Portail : 72 `<line>` remplacées par 2 `<path>`, halo flouté seulement à md+ ; motifs de salle : un `<path>` par famille d'éléments (rayons conservés en lignes) | `components/chronos/primitives.tsx` |
+| Flux : lignes d'année et cartes mémoïsées, ensemble des archives restaurées stable, motifs d'onde calculés une fois, barre de repères sans `backdrop-blur` sur mobile | `components/timeline/time-stream.tsx` |
+| Visite guidée : `next/dynamic` (`ssr: false`), chargée à la première ouverture, préchargée au survol ou au focus du bouton, état « ouvert » isolé du hall | `components/hall/museum-hall.tsx` |
+
+Non retenu : `content-visibility: auto` sur les lignes du flux et les sections des salles. Le confinement de peinture rognerait l'anneau de focus (contour décalé de 3 px) des cartes et liens qui touchent le bord de leur conteneur, et fausserait `scrollIntoView` vers des années non encore rendues. `will-change` : non ajouté (les animations de `transform` sont déjà composées ; aucun gain mesuré).
+
+### 7.5 Mesures avant / après
+
+Lighthouse 12.8.2 mobile émulé (simulé), exécutions **entrelacées** avant/après (deux serveurs, même machine, mêmes minutes), 4 exécutions par cellule, médiane (plage). « Avant » : commit 1d75f74 ; « après » : branche `feat/T15b`.
+
+| Route | Perf avant | Perf après | LCP avant | LCP après | TBT avant | TBT après | CLS |
+|---|---|---|---|---|---|---|---|
+| /musee | 93 (91-96) | 92 (90-92) | 3 181 ms | 3 184 ms | 110 ms (61-174) | 119 ms (110-181) | 0 / 0 |
+| /flux | 93 (92-93) | 93 (92-97) | 3 258 ms | 3 262 ms | 60 ms (54-75) | 64 ms (55-80) | 0 / 0 |
+| /salles/gaia | 93 (93-94) | 93 (93-93) | 3 131 ms | 3 178 ms | 70 ms (59-74) | 59 ms (55-63) | 0 / 0 |
+
+Les écarts entre avant et après sont dans le bruit de mesure : **T15b ne modifie pas les scores Lighthouse simulés**. Aucune amélioration de ces scores n'est revendiquée.
+
+Lighthouse avec throttling `devtools` (ralentissement appliqué), 3 exécutions entrelacées, médiane :
+
+| Route | Perf avant / après | LCP avant / après | TBT avant / après | CLS |
+|---|---|---|---|---|
+| /musee | 98 / 98 | 1 870 / 1 854 ms | 94 / 92 ms | 0 / 0 |
+| /flux | 98 / 98 | 1 865 / 1 838 ms | 77 / 83 ms | 0 / 0 |
+| /salles/gaia | 98 / 98 | 1 839 / 1 832 ms | 72 / 83 ms | 0 / 0 |
+
+Ce que T15b améliore de façon mesurée (profil Pixel 7, CPU 1x, temps CPU des processus Chromium, au repos, 2 à 3 exécutions) :
+
+| Mesure `/musee` | Avant | Après |
+|---|---|---|
+| Nœuds DOM | 792 | 427 (-46 %) |
+| Animations infinies, palier 0 / 4 | 44 / 44 | 10 / 19 |
+| Thread principal au repos, palier 0 (ms de CPU par seconde) | 80 | 53 (-34 %) |
+| Processus GPU au repos, palier 0 | 335 | 283 (-15 %) |
+| Thread principal au repos, paliers 2 et 4 | 73 / 72 | 75 / 81 (inchangé, dans le bruit) |
+| Processus GPU au repos, paliers 2 et 4 | 330 / 340 | 305 / 315 (-8 %) |
+
+Le gain au repos est net uniquement aux paliers bas (6 particules animées au lieu de 40) ; aux paliers hauts le coût résiduel est surtout un coût fixe par image (désactiver les 16 dérives restantes ne retire que 20 ms/s). Non mesuré : appareil réel (aucun mobile physique), batterie, fluidité du défilement (images par seconde).
+
+### 7.6 Vérification visuelle
+
+Captures avant/après (`/musee` aux 5 paliers 0, 25, 50, 75, 100 % en bureau 1440 et mobile 390, mouvement réduit ; `/flux`, `/salles/gaia`, `/exposition/grande-muraille-verte` pleine page ; `/musee` palier 50 en mouvement normal), comparées par différence de pixels puis regardées : bureau identique (écart moyen ≤ 0,02/255, aucun pixel > 24, max 27 en mouvement normal : phase d'animation) ; mobile : écart moyen 0,3 à 1,4/255, max 24 : halo du portail un peu plus resserré (flou retiré), en-tête légèrement plus opaque, grain absent. Les cinq paliers restent distincts (pénombre dorée, lueurs, cyan, vert, musée illuminé). `scripts/capture.mjs` : aucun débordement horizontal, aucune erreur de console (hors 404 attendu de `/inexistante`). Mouvement réduit : les dérives restent désactivées (`reduced`), la règle globale `prefers-reduced-motion` est inchangée.
+
+### 7.7 Tests
+
+`pnpm typecheck` OK ; `pnpm lint` 0 erreur (1 avertissement préexistant dans `scripts/make-mrna-illustration.mjs`) ; `pnpm test` 238/238 ; `pnpm build` OK (39/39 pages) ; `pnpm exec playwright test` 150 réussis, 2 échecs : l'échec axe connu `color-contrast` sur `/exposition/grande-muraille-verte` (bureau et mobile, `components/exhibition/*`, hors périmètre, non corrigé ici).
