@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useState } from 'react'
 import { ArrowUpRight, Compass } from 'lucide-react'
@@ -7,7 +8,6 @@ import { ARCHIVES, ROOMS, archivesByRoom, formatCoords } from '@/lib/museum-data
 import { useProgress } from '@/lib/progress'
 import { Eyebrow, Portal, StatusBadge } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
-import { GuidedTour } from './guided-tour'
 import { HallAtmosphere } from './hall-atmosphere'
 import { LIVING_STATES } from './living-states'
 import { RoomDoor } from './room-door'
@@ -22,6 +22,36 @@ const DOOR_PLACEMENT = [
   'xl:col-start-7 xl:min-h-[17rem]',
 ]
 
+/**
+ * La visite guidée n'est chargée qu'à la première ouverture (T15b) : hors du chemin critique, préchargée au survol
+ * ou au focus du bouton. `ssr: false` : le dialogue n'est jamais rendu fermé.
+ */
+const loadTour = () => import('./guided-tour').then((m) => m.GuidedTour)
+const GuidedTour = dynamic(loadTour, { ssr: false })
+
+/** Bouton et dialogue de la visite : l'état « ouvert » vit ici, l'ouverture ne re-rend donc pas tout le hall. */
+function TourLauncher() {
+  const [tourOpen, setTourOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setMounted(true)
+          setTourOpen(true)
+        }}
+        onPointerEnter={() => void loadTour()}
+        onFocus={() => void loadTour()}
+        className="flex min-h-11 items-center justify-center gap-2 border border-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
+      >
+        <Compass className="h-4 w-4" aria-hidden="true" /> Lancer la visite guidée
+      </button>
+      {mounted && <GuidedTour open={tourOpen} onClose={() => setTourOpen(false)} />}
+    </>
+  )
+}
+
 const OTHER_SPACES = [
   { href: '/flux', t: 'Flux temporel', d: '2006 → 2046, la rivière des archives', c: 'text-cyan' },
   { href: '/labo', t: 'Future Lab', d: 'Simulez votre 2046', c: 'text-hope' },
@@ -32,7 +62,6 @@ const OTHER_SPACES = [
 export function MuseumHall() {
   const { restoredCount, total, remaining, percent, ratio, livingState, roomProgress, isRestored, visitedRooms } =
     useProgress()
-  const [tourOpen, setTourOpen] = useState(false)
   const nextArchive = ARCHIVES.find((a) => !isRestored(a.id))
   const cfg = LIVING_STATES[livingState]
   const stable = remaining === 0
@@ -159,13 +188,7 @@ export function MuseumHall() {
                 Cinq étapes pour comprendre le musée, ses symboles et votre mission.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setTourOpen(true)}
-              className="flex min-h-11 items-center justify-center gap-2 border border-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
-            >
-              <Compass className="h-4 w-4" aria-hidden="true" /> Lancer la visite guidée
-            </button>
+            <TourLauncher />
           </div>
         </section>
 
@@ -192,8 +215,6 @@ export function MuseumHall() {
           </Link>
         </p>
       </div>
-
-      <GuidedTour open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   )
 }
