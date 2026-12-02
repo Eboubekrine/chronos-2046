@@ -106,3 +106,12 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - **Commit** : voir `git log` (commit « docs: synchronisation v1.1 »).
 - **Prochaine tâche éligible** : aucune tant que B1 n'est pas levé ; ensuite T01b (G0), puis la vague 1 de G1 (T02a, T03, T02c).
 
+
+### T02a — Outillage et intégrité du build (2026-12-02)
+
+- **Résumé** : `ignoreBuildErrors` retiré ; scripts `typecheck`, `lint`, `test`, `test:e2e` ; ESLint 9 (flat config, eslint-config-next 16.4.6), Vitest 3, Playwright + axe (devDependencies) ; headers de sécurité (CSP, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy) ; `tsconfig.tsbuildinfo` ignoré.
+- **Fichiers** : package.json, pnpm-lock.yaml, pnpm-workspace.yaml (`esbuild: false`, binaire fourni par dépendance optionnelle), next.config.mjs, eslint.config.mjs, vitest.config.ts, playwright.config.ts, tests/smoke.test.ts, .gitignore.
+- **Tests réels** : `pnpm typecheck` 0 erreur ; `pnpm lint` 0 erreur, 5 avertissements ; `pnpm test` 1/1 ; `pnpm build` OK (37 pages, sans `ignoreBuildErrors`) ; `curl -I /musee` sur `next start` : les 5 headers présents. **Playwright et rendu navigateur : non vérifiés** (navigateurs pas encore installés).
+- **Décisions** : CSP avec `script-src 'unsafe-inline'` (inline de Next ; nonce à étudier plus tard, documenté dans next.config.mjs). Règles React Compiler `set-state-in-effect` et `refs` en **avertissement** : 5 occurrences dans museum-shell (T02c), final-experience (T05c), intro-experience et particle-field (T06) ; à repasser en erreur à G3.
+- **Problèmes restants** : la CSP n'est pas encore validée dans un vrai navigateur (aucune erreur console vérifiée).
+- **Prochaine tâche éligible** : T02b, T03, T02c, T01b.

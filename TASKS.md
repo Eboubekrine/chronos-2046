@@ -11,7 +11,7 @@ Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sou
 | T00 | P0 | G0 | Confirmer règlement et périmètre (réutilisation du prototype, date de début, IA, outils, défis) | — | Coordinateur | Décision écrite documentée dans STATUS | ⚠ Éligibilité non confirmée (ne bloque pas le développement) |
 | T01 | P0 | G0 | Audit et build initial | T00 | Lead | `docs/AUDIT.md`, preuves de build | ✅ Fait (statique et build) |
 | T01b | P0 | G0 | Rendu navigateur v0 / Stitch, captures de référence | T00 | Lead | Captures et décisions visuelles | ⏸ |
-| T02a | P0 | G1 | Outillage : scripts typecheck/lint/test/e2e, sans `ignoreBuildErrors`, headers de sécurité | T00 | Core | Typecheck, lint, tests, build verts | ⏸ |
+| T02a | P0 | G1 | Outillage : scripts typecheck/lint/test/e2e, sans `ignoreBuildErrors`, headers de sécurité | T00 | Core | Typecheck, lint, tests, build verts | ✅ Fait (voir STATUS) |
 | T02b | P0 | G1 | Dépendances : retrait de `shadcn` en dépendance d'exécution, nettoyage de `ui/`, retrait de Vercel Analytics | T02a | Core | Audit prod : 0 haute ou critique ; rendu inchangé | ⏸ |
 | T02c | P0 | G1 | Dialog accessible commun et `useReducedMotion` ; menu migré | T00 | Core | Clavier, focus, Échap testés en navigateur | ⏸ |
 | T03 | P0 | G1 | Données : invariants, registre des sources, intégrité (retrait de la citation Karikó, mention visible des illustrations, format des coordonnées, couleurs des salles, vérification des 20 archives) | T00 | Data | Tests des données, `docs/SOURCES.md` | ⏸ |
