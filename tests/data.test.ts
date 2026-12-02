@@ -220,7 +220,7 @@ describe('illustrations : mention visible et texte alternatif', () => {
       expect(i.alt.trim().length, `${i.id} alt`).toBeGreaterThan(10)
       expect(['photo', 'illustration', 'generated'], i.id).toContain(i.kind)
       if (i.kind !== 'photo') {
-        expect(i.note, `${i.id} note`).toMatch(/^Illustration (générée|artistique)/)
+        expect(i.note, `${i.id} note`).toMatch(/^Illustration (générée|artistique|abstraite)/)
       }
     }
   })
@@ -231,7 +231,8 @@ describe('illustrations : mention visible et texte alternatif', () => {
     expect(kariko.imageKind).not.toBe('photo')
     expect(kariko.imageNote).toMatch(/ne représente pas Katalin Karikó/)
     expect(kariko.image).not.toMatch(/portrait-scientist/)
-    expect(kariko.imageAlt).toMatch(/ne représente pas Katalin Karikó/)
+    // l'illustration ne montre aucune personne : l'alt décrit un motif abstrait
+    expect(kariko.imageAlt).toMatch(/abstraite/)
   })
 
   it('les illustrations de personnes fictives sont signalées comme telles', () => {

@@ -105,10 +105,12 @@ export const progressActions = {
   visitRoom: (slug: string) => void real.update((s) => coreVisitRoom(s, slug, universe)),
   completeMission: (id: MissionId) => void real.update((s) => coreCompleteMission(s, id)),
   sealCapsule: (c: Capsule) => void real.update((s) => coreSealCapsule(s, c)),
-  reset: () => void real.reset(),
-  /** @deprecated Transitoire : à retirer en T05c (remplacé par le mode démo isolé `demoActions`). */
-  restoreAll: () =>
-    void real.update((s) => ARCHIVES.reduce((acc, a) => restoreArchive(acc, a.id, universe), s)),
+  reset: () => {
+    real.reset()
+    try {
+      safeLocal()?.removeItem(LEGACY_KEY) // sinon l'ancien schéma serait re-migré au prochain chargement
+    } catch {}
+  },
 }
 
 /** Mode démonstration (CHR-17) : état séparé, session uniquement, n'écrit jamais dans la progression réelle. */
