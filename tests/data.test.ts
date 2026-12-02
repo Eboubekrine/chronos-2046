@@ -230,6 +230,7 @@ describe('illustrations : mention visible et texte alternatif', () => {
     expect(kariko.status).toBe('historique')
     expect(kariko.imageKind).not.toBe('photo')
     expect(kariko.imageNote).toMatch(/ne représente pas Katalin Karikó/)
+    expect(kariko.image).not.toMatch(/portrait-scientist/)
     expect(kariko.imageAlt).toMatch(/ne représente pas Katalin Karikó/)
   })
 

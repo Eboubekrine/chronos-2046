@@ -783,11 +783,11 @@ export const HUMAN_STORIES: HumanStory[] = [
     place: 'Hongrie → États-Unis',
     year: '2023',
     status: 'historique',
-    image: '/images/portrait-scientist.png',
+    image: '/images/illustration-mrna.png',
     imageAlt:
-      'Illustration d’une chercheuse âgée prenant des notes dans un laboratoire éclairé de lumière cyan ; cette image ne représente pas Katalin Karikó',
-    imageKind: 'generated',
-    imageNote: 'Illustration générée, ne représente pas Katalin Karikó',
+      'Illustration abstraite : un brin d’ARN messager lumineux, ponctué de perles colorées, au milieu de sphères translucides',
+    imageKind: 'illustration',
+    imageNote: 'Illustration abstraite dessinée en code ; ne représente pas Katalin Karikó',
     body:
       "D'après le comité Nobel, les travaux de Katalin Karikó et de Drew Weissman sur les modifications des bases nucléosidiques de l'ARN ont rendu possible la mise au point de vaccins à ARNm efficaces contre la COVID-19. Née en Hongrie, elle a mené une partie de sa carrière aux États-Unis. Ils ont reçu le prix Nobel de physiologie ou médecine 2023.",
     sources: [

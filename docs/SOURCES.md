@@ -146,10 +146,10 @@ Aucune source factuelle requise : ces archives portent « scénario imaginé »,
 | `room-aqua.png` | Salle AQUA | Bassins et cultures verticales | generated | Illustration générée | à confirmer | À confirmer |
 | `portrait-teacher.png` | Mariem (fiction) | Institutrice, salle de classe | generated | Illustration générée, personnage fictif | à confirmer | À confirmer |
 | `portrait-students.png` | Élèves de Kaédi (fiction) | Trois élèves, pompe solaire | generated | Illustration générée, personnages fictifs | à confirmer | À confirmer |
-| `portrait-scientist.png` | Carte Katalin Karikó | Chercheuse âgée en laboratoire, badge « ROSTOVA Molecular Biology » | generated | Illustration générée, ne représente pas Katalin Karikó | à confirmer | **Problème** : voir ci-dessous |
+| `illustration-mrna.png` | Carte Katalin Karikó | Brin d'ARN messager abstrait, sans personne | illustration | Illustration abstraite dessinée en code ; ne représente pas Katalin Karikó | Création du projet (`scripts/make-mrna-illustration.mjs`), aucune licence tierce | Remplace `portrait-scientist.png` (retirée le 2026-12-02) |
 | `earth-2046.png` | Hors `museum-data.ts` (usage dans les composants) | Globe terrestre, couronne de satellites, champs solaires sur l'Afrique | non renseigné ici | à renseigner par le module qui l'utilise | à confirmer | À confirmer |
 
-Point d'attention : `portrait-scientist.png` est une image générée d'une personne fictive (badge « ROSTOVA »), placée sur la carte d'une personne réelle. Elle ne doit pas être lue comme son portrait : la mention visible le dit, mais **il est recommandé de la remplacer** par une image sans personne (par exemple un laboratoire ou une illustration d'ARN) ou par une photographie sous licence ouverte attribuée (T09/T15). Les composants doivent afficher `imageNote` à proximité immédiate de l'image (voir le rapport T03).
+Résolu (2026-12-02) : `portrait-scientist.png` (image générée d'une personne fictive, badge « ROSTOVA », sur la carte d'une personne réelle) a été supprimée et remplacée par une illustration abstraite sans personne. L'historique git conserve l'ancien fichier.
 
 ## 5. Éléments non vérifiés restant à traiter par le responsable contenu
 
