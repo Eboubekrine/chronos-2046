@@ -190,3 +190,22 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - `pnpm typecheck` 0 erreur ; `pnpm lint` 0 erreur, 1 avertissement (`final-experience.tsx:26`, corrigé par T05c selon l'agent, à revérifier) ; `pnpm test` **125/125** ; `pnpm exec playwright test` (desktop + mobile, serveur propre) **88/88**.
 - Premier passage : 4 échecs — 2 tests e2e périmés après le changement d'image de Karikó (corrigés), 2 par arrondi sous-pixel (43,99997 px) — pas de régression produit.
 - **T05a (hall, salles, expositions) toujours en cours** ; **G2 non validé** tant qu'il n'est pas intégré. Tests e2e Lab et Dialog inclus dans les 88.
+
+### T05a — Hall, salles, expositions, musée vivant (2026-12-02) — testé
+
+- **Résumé** : hall en nef (6 portes voûtées autour du portail, colonnade ≥ 1280 px, lignes en dessous) ; **5 paliers visuels** distincts (halo, voile, faisceaux, anneaux, particules, texte « Palier n/5 ») ; visite guidée sur `Dialog` ; `imageNote` visible, `alt` des données, un seul `priority` par route ; étiquette « Témoignage fictif » ; couleurs de salle de `room.accent` sur plaque opaque ; plus aucun total en dur (hall « 0/3 », VITA et NEXUS « /4 », « 20 fragments perdus » avec accord singulier/pluriel).
+- **Tests réels** : 11 e2e `museum.spec.ts` (parcours intro → hall → VITA → exposition → restauration → rechargement, compteurs, 5 paliers, 6 portes au clavier, visite guidée, images, 320 px).
+- **Vérifié visuellement par le lead** : captures du hall à 0 % et 100 % en 1440 px (rendu cohérent, lisible).
+- **Non vérifié** : contraste calculé par formule, pas mesuré en rendu ; axe et lecteur d'écran (G5) ; captures 390 px des paliers 25/75/100 %. Le hall n'a toujours pas de lien « Revoir l'introduction ».
+
+### T14a — Moteur et contenu du Memory Challenge (2026-12-02) — testé (unitaire)
+
+- `lib/challenges.ts` (moteur pur : `evaluate`, `isAnswerComplete`, `emptyAnswer`, `presentationOrder`, …) et `lib/challenge-data.ts` : **27 défis** couvrant les 20 archives, 5 types (fait ou fiction 6, fragments 5, frise 5, innovation 5, décision 6) ; essais illimités, sans pénalité ; chaque nombre d'un défi doit figurer dans les fiches sources (test) ; aucune citation. 113 tests.
+- **Limites** : solutions dans le bundle client (inévitable sans backend) ; `items` révèle les éléments faux après un échec (choix pédagogique) ; **contenu à relire par un humain** avant soumission.
+
+### Porte G2 — résultats (2026-12-02)
+
+- Après fusion de T05a, T14a (et T15, T05b, T05c, T06 plus tôt) : `pnpm typecheck` 0 erreur ; `pnpm lint` 0 erreur, 1 avertissement ; `pnpm test` **238/238** ; `pnpm build` OK ; `pnpm exec playwright test` desktop + mobile **110/110**.
+- Critères G2 : parcours hall → salle → exposition → restauration → reload ✅ ; compteurs VITA/NEXUS ✅ ; 5 états ✅ ; timeline à 320 px ✅ (e2e) ; démo isolée ✅ ; persistance du passeport ✅ (e2e).
+- **Réserves** : axe/lecteur d'écran/zoom 200 % non faits (G5) ; vérification humaine du contraste en navigateur non faite ; un seul navigateur (Chromium).
+- **Prochaines tâches** : T14b (interface du Memory Challenge) ; puis T08 (qualité), T09–T11 (P1).
