@@ -209,3 +209,22 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - Critères G2 : parcours hall → salle → exposition → restauration → reload ✅ ; compteurs VITA/NEXUS ✅ ; 5 états ✅ ; timeline à 320 px ✅ (e2e) ; démo isolée ✅ ; persistance du passeport ✅ (e2e).
 - **Réserves** : axe/lecteur d'écran/zoom 200 % non faits (G5) ; vérification humaine du contraste en navigateur non faite ; un seul navigateur (Chromium).
 - **Prochaines tâches** : T14b (interface du Memory Challenge) ; puis T08 (qualité), T09–T11 (P1).
+
+### T11a — 404, erreurs, métadonnées, navigation (2026-12-02) — testé
+
+- 404 en français (deux : adresse inconnue et salle/exposition inconnue, un seul `<main>`/skip link chacune), `error.tsx` et `global-error.tsx` (aucun détail interne affiché, progression intacte), métadonnées OpenGraph/Twitter sans image, `robots.ts`/`sitemap.ts` (origine via `NEXT_PUBLIC_SITE_URL`), lien « Revoir l'introduction » dans le hall. 20 e2e `errors.spec.ts`.
+- **Non vérifié** : `global-error.tsx` jamais déclenché ; `error.tsx` vérifié à la main (routes temporaires) sans test e2e ; sitemap sans variable d'environnement = URL relatives (définir `NEXT_PUBLIC_SITE_URL` au déploiement) ; le titre de la 404 d'exposition inconnue reste « Exposition · CHRONOS 2046 ».
+
+### Mesures Lighthouse (2026-12-02) — build de production local, Lighthouse 12, Chromium 159
+
+| Route | Profil | Perf | Access. | Bonnes prat. | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| /musee | mobile | 65 | 100 | 100 | 100 | 2,9 s | 2 830 ms | 0 |
+| /musee | desktop | 100 | 100 | 100 | 100 | 0,7 s | 30 ms | 0 |
+| /salles/gaia | mobile | 67 | 100 | 100 | 100 | 3,7 s | 1 030 ms | 0 |
+| /exposition/grande-muraille-verte | mobile | 81 | 96 | 100 | 100 | 3,3 s | 460 ms | 0 |
+| /flux | mobile | 67 | 100 | 100 | 100 | 2,9 s | 2 230 ms | 0 |
+| /labo | mobile | 84 | 100 | 100 | 100 | 3,1 s | 420 ms | 0 |
+
+- **Constat** : desktop excellent ; **mobile en dessous de l'objectif** (LCP ≤ 2,5 s non atteint ; TBT élevé sur hall et timeline). Causes principales : évaluation de scripts et style/layout. Passe d'optimisation **T15b lancée** ; mesures finales à consigner après fusion. Rapports JSON : `artifacts/lighthouse/`.
+- L'accessibilité 96 de l'exposition correspond au contraste des numéros (en cours de correction par T14b).
