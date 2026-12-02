@@ -1,114 +1,122 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { ARCHIVES } from './museum-data'
+import { ARCHIVES, ROOMS, type RoomSlug } from './museum-data'
+import {
+  EMPTY_PROGRESS,
+  completeMission as coreCompleteMission,
+  derive,
+  parseStored,
+  restoreArchive,
+  sealCapsule as coreSealCapsule,
+  visitRoom as coreVisitRoom,
+  type Capsule,
+  type MissionId,
+  type ProgressState,
+  type Universe,
+} from './progress-core'
 
-export type MissionId = 'intro' | 'timeline' | 'lab' | 'earth' | 'capsule' | 'humans'
+export type { Capsule, LivingState, MissionId, ProgressState } from './progress-core'
 
-export type Capsule = {
-  code: string
-  problem: string
-  innovation: string
-  action: string
-  signature: string
-  sealedAt: string
+const KEY = 'chronos-2046:progress:v1'
+const LEGACY_KEY = 'chronos-2046-progress' // schéma v0 : lu pour migration, jamais supprimé
+const DEMO_KEY = 'chronos-2046:demo:v1' // sessionStorage uniquement, jamais fusionné avec la progression réelle
+
+const universe: Universe = {
+  archiveIds: new Set(ARCHIVES.map((a) => a.id)),
+  roomSlugs: new Set(ROOMS.map((r) => r.slug)),
 }
+const TOTAL = ARCHIVES.length
 
-export type ProgressState = {
-  restored: { id: string; at: string }[]
-  visitedRooms: string[]
-  missions: MissionId[]
-  capsule: Capsule | null
-}
+function createStore(storage: () => Storage | null, keys: string[], persistKey: string) {
+  let state: ProgressState = EMPTY_PROGRESS
+  let loaded = false
+  const listeners = new Set<() => void>()
 
-const KEY = 'chronos-2046-progress'
-const EMPTY: ProgressState = { restored: [], visitedRooms: [], missions: [], capsule: null }
-
-let state: ProgressState = EMPTY
-let loaded = false
-const listeners = new Set<() => void>()
-
-function load() {
-  if (loaded || typeof window === 'undefined') return
-  loaded = true
-  try {
-    const raw = window.localStorage.getItem(KEY)
-    if (raw) state = { ...EMPTY, ...JSON.parse(raw) }
-  } catch {
-    state = EMPTY
+  const load = () => {
+    if (loaded || typeof window === 'undefined') return
+    loaded = true
+    try {
+      const st = storage()
+      if (!st) return
+      for (const k of keys) {
+        const parsed = parseStored(st.getItem(k), universe)
+        if (parsed) {
+          state = parsed
+          break
+        }
+      }
+    } catch {
+      state = EMPTY_PROGRESS // stockage indisponible : la visite continue en mémoire
+    }
+  }
+  const commit = (next: ProgressState) => {
+    if (next === state) return false
+    state = next
+    try {
+      storage()?.setItem(persistKey, JSON.stringify(next))
+    } catch {} // quota ou mode privé : non bloquant
+    listeners.forEach((l) => l())
+    return true
+  }
+  return {
+    get: () => (load(), state),
+    server: () => EMPTY_PROGRESS,
+    subscribe(l: () => void) {
+      load()
+      listeners.add(l)
+      return () => void listeners.delete(l)
+    },
+    update(fn: (s: ProgressState) => ProgressState) {
+      load()
+      return commit(fn(state))
+    },
+    reset: () => (load(), commit({ ...EMPTY_PROGRESS })),
   }
 }
 
-function commit(next: ProgressState) {
-  state = next
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {}
-  listeners.forEach((l) => l())
+const safeLocal = () => (typeof window === 'undefined' ? null : window.localStorage)
+const safeSession = () => (typeof window === 'undefined' ? null : window.sessionStorage)
+
+const real = createStore(safeLocal, [KEY, LEGACY_KEY], KEY)
+const demo = createStore(safeSession, [DEMO_KEY], DEMO_KEY)
+
+export function roomLitCount(s: ProgressState, slug: RoomSlug) {
+  const ids = ARCHIVES.filter((a) => a.room === slug).map((a) => a.id)
+  return { lit: ids.filter((id) => s.restored.some((r) => r.id === id)).length, total: ids.length }
 }
 
-function subscribe(listener: () => void) {
-  load()
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-function getSnapshot() {
-  load()
-  return state
-}
-
-function getServerSnapshot() {
-  return EMPTY
+function view(s: ProgressState) {
+  const d = derive(s, TOTAL)
+  return {
+    ...s,
+    ...d,
+    isRestored: (id: string) => s.restored.some((r) => r.id === id),
+    roomProgress: (slug: RoomSlug) => roomLitCount(s, slug),
+  }
 }
 
 export function useProgress() {
-  const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
-  const ratio = s.restored.length / ARCHIVES.length
-  return {
-    ...s,
-    ratio,
-    percent: Math.round(ratio * 100),
-    isRestored: (id: string) => s.restored.some((r) => r.id === id),
-  }
+  return view(useSyncExternalStore(real.subscribe, real.get, real.server))
 }
 
 export const progressActions = {
-  restore(id: string) {
-    load()
-    if (state.restored.some((r) => r.id === id)) return
-    commit({ ...state, restored: [...state.restored, { id, at: new Date().toISOString() }] })
-  },
-  visitRoom(slug: string) {
-    load()
-    if (state.visitedRooms.includes(slug)) return
-    commit({ ...state, visitedRooms: [...state.visitedRooms, slug] })
-  },
-  completeMission(id: MissionId) {
-    load()
-    if (state.missions.includes(id)) return
-    commit({ ...state, missions: [...state.missions, id] })
-  },
-  sealCapsule(capsule: Capsule) {
-    load()
-    const missions: MissionId[] = state.missions.includes('capsule')
-      ? state.missions
-      : [...state.missions, 'capsule']
-    commit({ ...state, capsule, missions })
-  },
-  restoreAll() {
-    load()
-    const now = new Date().toISOString()
-    const existing = new Set(state.restored.map((r) => r.id))
-    commit({
-      ...state,
-      restored: [
-        ...state.restored,
-        ...ARCHIVES.filter((a) => !existing.has(a.id)).map((a) => ({ id: a.id, at: now })),
-      ],
-    })
-  },
-  reset() {
-    commit(EMPTY)
-  },
+  restore: (id: string) => real.update((s) => restoreArchive(s, id, universe)),
+  visitRoom: (slug: string) => void real.update((s) => coreVisitRoom(s, slug, universe)),
+  completeMission: (id: MissionId) => void real.update((s) => coreCompleteMission(s, id)),
+  sealCapsule: (c: Capsule) => void real.update((s) => coreSealCapsule(s, c)),
+  reset: () => void real.reset(),
+  /** @deprecated Transitoire : à retirer en T05c (remplacé par le mode démo isolé `demoActions`). */
+  restoreAll: () =>
+    void real.update((s) => ARCHIVES.reduce((acc, a) => restoreArchive(acc, a.id, universe), s)),
+}
+
+/** Mode démonstration (CHR-17) : état séparé, session uniquement, n'écrit jamais dans la progression réelle. */
+export function useDemoMode() {
+  return view(useSyncExternalStore(demo.subscribe, demo.get, demo.server))
+}
+export const demoActions = {
+  restoreAll: () =>
+    void demo.update((s) => ARCHIVES.reduce((acc, a) => restoreArchive(acc, a.id, universe), s)),
+  reset: () => void demo.reset(),
 }

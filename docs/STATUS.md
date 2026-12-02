@@ -122,3 +122,11 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - **Tests réels** : `pnpm audit --prod` : « No known vulnerabilities found » (avant : 31 dont 1 critique et 2 hautes) ; typecheck 0 erreur ; lint 0 erreur ; build OK.
 - **Problèmes restants** : « rendu identique avant/après » **non vérifié visuellement** (pas encore de rendu navigateur) ; à confirmer dans T01b/T08. Les polices Google passent par `next/font` (téléchargées au build, auto-hébergées).
 - **Prochaine tâche éligible** : T04 (après T03), T01b.
+
+### T04 — Contrat de progression (2026-12-02) — partiellement terminé
+
+- **Résumé** : cœur pur `lib/progress-core.ts` (schéma v1, assainissement, migration v0, `livingStateFor` à 5 paliers, `derive`) ; `lib/progress.ts` en couche hook : `useProgress()` expose `restoredCount`, `total`, `remaining`, `percent`, `livingState`, `isRestored`, `roomProgress` ; `progressActions.restore` renvoie un booléen ; `useDemoMode()` / `demoActions` isolés (sessionStorage, clé distincte, jamais fusionnés). Nouvelle clé `chronos-2046:progress:v1` ; l'ancienne `chronos-2046-progress` est lue pour migration et jamais supprimée. Stockage indisponible ou JSON corrompu : état vide, sans exception.
+- **Fichiers** : lib/progress-core.ts, lib/progress.ts, tests/progress.test.ts.
+- **Tests réels** : `pnpm test` 26/26 (doublons, inconnus, types invalides, JSON corrompu, bornes, 5 paliers, capsule) ; typecheck 0 erreur ; lint 0 erreur. Reload e2e et `localStorage` en navigateur : **non vérifiés**.
+- **Restant** : (1) brancher `TOTAL` sur `TOTAL_ARCHIVES`/`roomTotal` de T03 à la fusion ; (2) `progressActions.restoreAll` laissé en `@deprecated` car utilisé par passeport et épilogue : retrait en T05c.
+- **Prochaine tâche éligible** : fusion T03 et T02c, puis T05a/b/c, T06, T07, T15.

@@ -15,7 +15,7 @@ Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sou
 | T02b | P0 | G1 | Dépendances : retrait de `shadcn` en dépendance d'exécution, nettoyage de `ui/`, retrait de Vercel Analytics | T02a | Core | Audit prod : 0 haute ou critique ; rendu inchangé | ✅ Fait (rendu non comparé en navigateur) |
 | T02c | P0 | G1 | Dialog accessible commun et `useReducedMotion` ; menu migré | T00 | Core | Clavier, focus, Échap testés en navigateur | ⏸ |
 | T03 | P0 | G1 | Données : invariants, registre des sources, intégrité (retrait de la citation Karikó, mention visible des illustrations, format des coordonnées, couleurs des salles, vérification des 20 archives) | T00 | Data | Tests des données, `docs/SOURCES.md` | ⏸ |
-| T04 | P0 | G1 | Progression robuste : schéma v1, migration, bornes, 5 états du musée vivant, démo isolée | T03 | Progress | Tests unitaires (doublons, inconnus, corruption, reload) | ⏸ |
+| T04 | P0 | G1 | Progression robuste : schéma v1, migration, bornes, 5 états du musée vivant, démo isolée | T03 | Progress | Tests unitaires (doublons, inconnus, corruption, reload) | 🟡 Cœur et tests faits ; branchement sur `TOTAL_ARCHIVES` (T03) et retrait de `restoreAll` (T05c) restants |
 | T05a | P0 | G2 | Hall, salles, expositions : compteurs dérivés, musée vivant, visite guidée sur Dialog | T02c, T03, T04 | Museum | E2E hall → exposition → restauration → reload | ⏸ |
 | T05b | P0 | G2 | Timeline : Dialog, filtres, liens, mobile | T02c, T03 | Timeline | E2E et 320 px | ⏸ |
 | T05c | P0 | G2 | Passeport et épilogue : compteurs, épilogue court pour tous et complet à 100 %, mode démo isolé (CHR-17) | T04 | Progress | E2E | ⏸ |
