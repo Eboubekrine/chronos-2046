@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { ChronosMark } from './primitives'
+import { Dialog } from './dialog'
 import { useProgress } from '@/lib/progress'
 import { ARCHIVES, ROOMS } from '@/lib/museum-data'
 import { cn } from '@/lib/utils'
@@ -25,23 +26,11 @@ export const NAV = [
 
 export function MuseumShell({ children }: { children: React.ReactNode }) {
   const { ratio, restored } = useProgress()
-  const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => setOpen(false), [pathname])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    menuRef.current?.querySelector<HTMLElement>('a')?.focus()
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [open])
+  // Le menu est ouvert pour un chemin donné : toute navigation de route le referme sans effet.
+  const [openedAt, setOpenedAt] = useState<string | null>(null)
+  const open = openedAt === pathname
+  const close = () => setOpenedAt(null)
 
   return (
     <div className="relative min-h-dvh" style={{ ['--r' as string]: ratio }}>
@@ -55,7 +44,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
 
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-void/70 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-8">
-          <Link href="/musee" className="flex items-center gap-3 text-gold">
+          <Link href="/musee" className="flex min-h-11 items-center gap-3 text-gold">
             <ChronosMark className="h-8 w-8" />
             <span className="font-display text-sm font-bold tracking-[0.2em] text-ink">
               CHRONOS<span className="text-cyan"> 2046</span>
@@ -64,7 +53,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
 
           <Link
             href="/passeport"
-            className="hidden items-center gap-3 md:flex"
+            className="hidden min-h-11 items-center gap-3 md:flex"
             aria-label={`Restauration des archives : ${restored.length} sur ${ARCHIVES.length}. Ouvrir le passeport.`}
           >
             <span className="font-mono text-[11px] uppercase tracking-widest text-mist">Mémoire restaurée</span>
@@ -84,74 +73,80 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
 
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpenedAt(pathname)}
+            aria-haspopup="dialog"
             aria-expanded={open}
-            aria-controls="menu-chronos"
-            className="flex items-center gap-2 border border-white/15 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+            className="flex min-h-11 min-w-11 items-center gap-2 border border-white/15 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
           >
-            {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-            {open ? 'Fermer' : 'Explorer'}
+            <Menu className="h-4 w-4" aria-hidden="true" />
+            Explorer
           </button>
         </div>
       </header>
 
-      {open && (
-        <div
-          id="menu-chronos"
-          ref={menuRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation du musée"
-          className="fixed inset-0 z-40 overflow-y-auto bg-void/95 pt-20 backdrop-blur-lg animate-enter"
-        >
-          <nav className="mx-auto grid max-w-[1440px] gap-10 px-4 pb-16 md:grid-cols-[1.4fr_1fr] md:px-8">
-            <ol className="flex flex-col">
-              {NAV.map((item) => {
-                const active =
-                  item.href.split('?')[0] === pathname ||
-                  (item.n === '03' && pathname.startsWith('/salles')) ||
-                  (item.n === '05' && pathname.startsWith('/exposition'))
-                return (
-                  <li key={item.n} className="border-b border-white/5">
-                    <Link
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'group flex items-baseline gap-4 py-3 font-display text-2xl font-medium transition-colors md:text-4xl',
-                        active ? 'text-cyan' : 'text-ink hover:text-gold',
-                      )}
-                    >
-                      <span className="font-mono text-xs text-mist">{item.n}</span>
-                      {item.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ol>
-            <div>
-              <p className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-mist">Salles du musée</p>
-              <ul className="grid grid-cols-2 gap-px bg-white/5">
-                {ROOMS.map((r) => (
-                  <li key={r.slug} className="bg-void">
-                    <Link
-                      href={`/salles/${r.slug}`}
-                      className="flex flex-col gap-1 p-4 hover:bg-deep"
-                      style={{ borderLeft: `2px solid ${r.accent}` }}
-                    >
-                      <span className="font-display text-lg font-bold tracking-wider">{r.name}</span>
-                      <span className="text-xs text-mist">{r.domain}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-8 max-w-sm text-sm leading-relaxed text-mist">
-                Votre progression est conservée sur cet appareil uniquement. Aucun compte n&apos;est nécessaire
-                pour explorer le musée.
-              </p>
-            </div>
-          </nav>
+      <Dialog open={open} onClose={close} labelledBy="menu-chronos-titre">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-8">
+          <p id="menu-chronos-titre" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
+            Navigation du musée
+          </p>
+          <button
+            type="button"
+            onClick={close}
+            className="flex min-h-11 min-w-11 items-center gap-2 border border-white/15 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+            Fermer
+          </button>
         </div>
-      )}
+        <nav aria-label="Menu principal" className="mx-auto grid max-w-[1440px] gap-10 px-4 pb-16 md:grid-cols-[1.4fr_1fr] md:px-8">
+          <ol className="flex flex-col">
+            {NAV.map((item) => {
+              const active =
+                item.href.split('?')[0] === pathname ||
+                (item.n === '03' && pathname.startsWith('/salles')) ||
+                (item.n === '05' && pathname.startsWith('/exposition'))
+              return (
+                <li key={item.n} className="border-b border-white/5">
+                  <Link
+                    href={item.href}
+                    onClick={close}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'group flex items-baseline gap-4 py-3 font-display text-2xl font-medium transition-colors md:text-4xl',
+                      active ? 'text-cyan' : 'text-ink hover:text-gold',
+                    )}
+                  >
+                    <span className="font-mono text-xs text-mist">{item.n}</span>
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
+          <div>
+            <p className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-mist">Salles du musée</p>
+            <ul className="grid grid-cols-2 gap-px bg-white/5">
+              {ROOMS.map((r) => (
+                <li key={r.slug} className="bg-void">
+                  <Link
+                    href={`/salles/${r.slug}`}
+                    onClick={close}
+                    className="flex min-h-11 flex-col gap-1 p-4 hover:bg-deep"
+                    style={{ borderLeft: `2px solid ${r.accent}` }}
+                  >
+                    <span className="font-display text-lg font-bold tracking-wider">{r.name}</span>
+                    <span className="text-xs text-mist">{r.domain}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 max-w-sm text-sm leading-relaxed text-mist">
+              Votre progression est conservée sur cet appareil uniquement. Aucun compte n&apos;est nécessaire
+              pour explorer le musée.
+            </p>
+          </div>
+        </nav>
+      </Dialog>
 
       <main id="contenu" className="relative z-10 pt-16">
         {children}
