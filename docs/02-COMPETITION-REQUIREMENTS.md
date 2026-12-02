@@ -1,0 +1,4 @@
+# Sujet et traçabilité
+Source : « La Nuit de l’Info 2026 - Sujet.pdf », page 1, document fourni. Le texte demande d'imaginer un musée des réussites de l'humanité entre 2006 et 2046, inventions, découvertes, innovations et aventures humaines, ouvert à tous, pour transmettre et inspirer. Visites guidées, salles et collections sont des suggestions, pas toutes des obligations.
+Correspondances : musée → CHR-02/03/04 ; période → CHR-05 ; aventures humaines → CHR-04/09 ; accessibilité → exigences transversales ; inspiration → CHR-06/10. Scénario temporel → CHR-01.
+Le document annonce trois sujets, deux anciens et un nouveau. Modalités, grille de jury, authenticité du PDF et règles de préparation/réutilisation à vérifier sur les canaux officiels avant toute utilisation en compétition. Ne pas prétendre qu'une fonctionnalité bonus est exigée.

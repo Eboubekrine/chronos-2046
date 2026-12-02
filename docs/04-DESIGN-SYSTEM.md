@@ -1,0 +1,5 @@
+# Direction artistique
+Fond #080D16 ; surface #101B2B ; temps #54E6E7 ; mémoire #E9C77B ; avenir #50C99A ; texte #F4F5F7 ; secondaire #94A3B8 ; anomalie #F87171. Space Grotesk titres, Inter texte, IBM Plex Mono dates. Vérifier disponibilité, licences et contraste effectif.
+Style muséal éditorial, asymétrique, images cinématographiques, espaces généreux. Éviter dashboard SaaS, gradients violets, glassmorphism excessif, cartes répétitives et néons décoratifs. Couleur jamais seule porteuse de sens. Navigation constante, focus visible, boutons et titres explicites.
+Signature : fragments dorés → portail cyan → musée vert lumineux. États 0–24/25–49/50–74/75–99/100 %. Les animations de restauration n'interrompent pas la lecture. Prévoir images responsives, placeholders stables, chargement différé, alternative statique. Comparer v0 et Stitch en navigateur avant arbitrage visuel ; conserver tokens et composants cohérents.
+Salles : GAÏA vert, ENERGIA ambre, VITA turquoise, NEXUS bleu, HUMANIA terracotta, AQUA cyan. Ne pas introduire de bibliothèque d'animation si CSS suffit.
