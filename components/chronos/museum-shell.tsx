@@ -25,7 +25,7 @@ export const NAV = [
 ]
 
 export function MuseumShell({ children }: { children: React.ReactNode }) {
-  const { ratio, restored } = useProgress()
+  const { ratio, restoredCount, total, percent } = useProgress()
   const pathname = usePathname()
   // Le menu est ouvert pour un chemin donné : toute navigation de route le referme sans effet.
   const [openedAt, setOpenedAt] = useState<string | null>(null)
@@ -54,7 +54,6 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/passeport"
             className="hidden min-h-11 items-center gap-3 md:flex"
-            aria-label={`Restauration des archives : ${restored.length} sur ${ARCHIVES.length}. Ouvrir le passeport.`}
           >
             <span className="font-mono text-[11px] uppercase tracking-widest text-mist">Mémoire restaurée</span>
             <span className="flex gap-0.5" aria-hidden="true">
@@ -63,12 +62,15 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
                   key={a.id}
                   className={cn(
                     'h-3 w-1.5 transition-colors duration-700',
-                    i < restored.length ? 'bg-gold' : 'bg-white/10',
+                    i < restoredCount ? 'bg-gold' : 'bg-white/10',
                   )}
                 />
               ))}
             </span>
-            <span className="font-mono text-xs text-gold">{Math.round(ratio * 100)}%</span>
+            <span className="font-mono text-xs text-gold">{percent}%</span>
+            <span className="sr-only">
+              , {restoredCount} archives sur {total}. Ouvrir le passeport.
+            </span>
           </Link>
 
           <button

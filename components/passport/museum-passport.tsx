@@ -172,8 +172,8 @@ export function MuseumPassport() {
               <li key={r.slug}>
                 <Link href={`/salles/${r.slug}`} className="group flex flex-col items-center text-center">
                   <span
-                    className={cn('flex aspect-square w-full max-w-36 items-center justify-center rounded-full border-2 transition', v ? '' : 'border-dashed opacity-40')}
-                    style={{ borderColor: v ? r.accent : '#94A3B8', transform: `rotate(${(i % 3) * 7 - 7}deg)` }}
+                    className={cn('flex aspect-square w-full max-w-36 items-center justify-center rounded-full border-2 transition', v ? '' : 'border-dashed')}
+                    style={{ borderColor: v ? r.accent : 'rgba(148,163,184,0.45)', transform: `rotate(${(i % 3) * 7 - 7}deg)` }}
                   >
                     <span className="flex flex-col items-center">
                       <span className="font-display text-xl font-bold" style={{ color: v ? r.accent : '#94A3B8' }}>
