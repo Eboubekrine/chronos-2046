@@ -3,6 +3,7 @@
 - **Date** : 2026-12-02
 - **Périmètre** : prototype v0 (commit `0e3eea1`), sujet Nuit de l'Info 2026, maquettes Google Stitch.
 - **Nature** : audit en lecture seule. Aucune modification du code n'a été faite pour le produire.
+- **Suite** : réconcilié avec le Blueprint v1.0 dans [EXECUTION-PLAN.md](EXECUTION-PLAN.md), qui fait foi pour les priorités et les identifiants de tâches.
 
 ## 0. Réconciliation avec la documentation du projet
 

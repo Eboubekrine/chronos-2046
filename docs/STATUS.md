@@ -19,15 +19,28 @@ D'après le site officiel (https://www.nuitdelinfo.com/ et https://www.nuitdelin
 
 ## Tâches
 
+Le Blueprint v1.0 a été intégré par l'équipe (commit `26004d4`) et réconcilié avec l'audit dans [EXECUTION-PLAN.md](EXECUTION-PLAN.md). Le backlog de référence est désormais [TASKS.md](../TASKS.md), avec les identifiants du Blueprint.
+
 | Tâche | État | Notes |
 |---|---|---|
-| Audit (lecture seule) | ✅ Terminé | `docs/AUDIT.md` |
-| T0 : git et commit de référence | ✅ Terminé | `0e3eea1`, prototype non modifié, aucun secret détecté |
-| T0 : Blueprint | ❌ Introuvable | à fournir par l'équipe |
-| T0 : scripts typecheck, lint, test | ⏸ En pause | garde-fou de conformité |
-| T1 Contrats données et progression | ⏸ En pause | garde-fou de conformité |
-| T2 Dépendances et build | ⏸ En pause | garde-fou de conformité |
-| T3 Dialog et motion | ⏸ En pause | garde-fou de conformité |
+| T00 Règlement et périmètre | ⛔ Bloqué | B1 : décision écrite de l'organisation attendue |
+| T01 Audit et build initial | ✅ Terminé | `docs/AUDIT.md` ; build OK en copie isolée |
+| Git et commit de référence | ✅ Terminé | `0e3eea1`, prototype non modifié, aucun secret détecté |
+| Intégration du Blueprint | ✅ Terminé | `26004d4` (équipe) |
+| Réconciliation et plan d'exécution | ✅ Terminé | `docs/EXECUTION-PLAN.md`, `TASKS.md` v1.1 |
+| T01b à T15 | ⏸ En pause | garde-fou de conformité ; voir TASKS.md |
+
+## Blocages ouverts
+
+Le détail est dans la section 8 d'EXECUTION-PLAN.md.
+
+- **B1** Conformité (sujet, réutilisation du prototype, début, IA, outils autorisés).
+- **B2** Équipe et propriétaires.
+- **B3** Déploiement Vercel autorisé.
+- **B4** Défis partenaires.
+- **B5** Licences des images.
+- **B6** Arbitrage visuel en navigateur.
+- **B7** Citation de Karikó.
 
 ## Résultats de référence (copie isolée, 2026-12-02)
 
