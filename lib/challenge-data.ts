@@ -1,0 +1,934 @@
+/**
+ * Contenu du Memory Challenge (CHR-16) : un défi au moins par archive, cinq types de défis.
+ *
+ * Règles éditoriales (docs/10 et docs/12) :
+ *  - les faits viennent uniquement des fiches du musée (`lib/museum-data.ts`) et de docs/SOURCES.md ;
+ *    aucun chiffre ni fait nouveau (un test le vérifie) ;
+ *  - aucune citation attribuée à une personne réelle (pas de guillemets) ;
+ *  - une archive de fiction est toujours présentée comme fiction ;
+ *  - les explications sont constructives et distinguent fait sourcé et fiction du musée ;
+ *  - dans chaque défi, l'ordre déclaré n'est jamais l'ordre de la solution.
+ *
+ * Le premier défi listé d'une archive est son défi principal (`getPrimaryChallenge`) : celui qui permet
+ * la restauration. Les défis suivants sont des défis bonus.
+ */
+import {
+  archivesWithoutChallenge,
+  challengesForArchive,
+  primaryChallenge,
+  type Challenge,
+  type FragmentSegment,
+} from '@/lib/challenges'
+
+const t = (text: string): FragmentSegment => ({ kind: 'text', text })
+const blank = (id: string): FragmentSegment => ({ kind: 'blank', id })
+
+/* ------------------------------------------------------------------ */
+/* Défis principaux : un par archive, dans l'ordre des salles          */
+/* ------------------------------------------------------------------ */
+
+const PRIMARY: Challenge[] = [
+  // GAÏA
+  {
+    id: 'grande-muraille-verte--fragments',
+    archiveId: 'grande-muraille-verte',
+    sourceArchiveIds: ['grande-muraille-verte'],
+    type: 'fragments',
+    prompt:
+      'Un fragment de la mémoire de la Grande Muraille Verte s’est effacé. Replace les morceaux manquants pour reconstituer son histoire.',
+    hint: 'Le musée précise que ce n’est pas un simple mur d’arbres. Pour le chiffre, pense à l’objectif affiché pour 2030.',
+    explanation:
+      'Mémoire reconstituée. La Grande Muraille Verte n’est pas un simple mur d’arbres : c’est une mosaïque de pratiques de restauration des terres, adaptées à chaque territoire. L’objectif affiché est de restaurer 100 millions d’hectares d’ici 2030. Les résultats varient selon les pays. Tout cela est un fait sourcé (CNULCD).',
+    segments: [
+      t('La désertification menace la sécurité alimentaire de millions de personnes. Lancée en 2007, l’initiative est conçue comme '),
+      blank('vision'),
+      t('. Elle repose sur une '),
+      blank('methode'),
+      t(' entre les États africains participants. L’objectif affiché est de restaurer '),
+      blank('objectif'),
+      t(' d’ici 2030.'),
+    ],
+    fragments: [
+      { id: 'f-isolee', text: 'action isolée de chaque pays' },
+      { id: 'f-mur', text: 'un mur continu d’arbres' },
+      { id: 'f-100', text: '100 millions d’hectares de terres dégradées' },
+      { id: 'f-coordonnee', text: 'mise en œuvre coordonnée' },
+      { id: 'f-million', text: 'un million d’hectares de forêt' },
+      { id: 'f-mosaique', text: 'une mosaïque de pratiques de restauration des terres, adaptées à chaque territoire' },
+    ],
+    solution: { vision: 'f-mosaique', methode: 'f-coordonnee', objectif: 'f-100' },
+  },
+  {
+    id: 'cadre-kunming-montreal--fact-or-fiction',
+    archiveId: 'cadre-kunming-montreal',
+    sourceArchiveIds: ['cadre-kunming-montreal', 'canopee-sahelienne'],
+    type: 'fact-or-fiction',
+    prompt:
+      'Dans la salle GAÏA, des affirmations se sont mélangées. Pour chacune, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+    hint: 'Une affirmation datée de 2041 ou issue d’un scénario imaginé est une fiction du musée. Les faits viennent de la fiche et de ses sources.',
+    explanation:
+      'Bien classé. Trois affirmations sont des faits sourcés (CBD et IPBES). Les deux autres viennent du scénario imaginé de la Canopée sahélienne : c’est une fiction du musée, un futur possible et non un résultat mesuré. Savoir les distinguer, c’est garder l’esprit critique.',
+    statements: [
+      {
+        id: 's-fiction-capteurs',
+        text: 'En 2041, des capteurs d’humidité open source fabriqués localement signalent en temps réel les parcelles en stress hydrique.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ces capteurs appartiennent au scénario imaginé de la Canopée sahélienne (2041).',
+      },
+      {
+        id: 's-cadre',
+        text: 'En décembre 2022, les Parties à la Convention sur la diversité biologique adoptent un cadre mondial à la COP15.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : le cadre de Kunming-Montréal est décrit par la Convention sur la diversité biologique (CBD).',
+      },
+      {
+        id: 's-cibles',
+        text: 'Le cadre fixe 23 cibles pour 2030, dont l’objectif 30x30.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : 23 cibles pour 2030, dont 30x30, selon la CBD.',
+      },
+      {
+        id: 's-fiction-donnees',
+        text: 'Des données ouvertes sur les arbres, relevées par les écoles, sont partagées entre les pays du Sahel.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ce partage de données vient du scénario imaginé de la Canopée sahélienne.',
+      },
+      {
+        id: 's-ipbes',
+        text: 'Selon l’IPBES (2019), environ un million d’espèces sont menacées d’extinction.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : c’est le constat de l’IPBES publié en 2019.',
+      },
+    ],
+  },
+  {
+    id: 'canopee-sahelienne--decision',
+    archiveId: 'canopee-sahelienne',
+    sourceArchiveIds: ['canopee-sahelienne'],
+    type: 'decision',
+    prompt:
+      'Scénario imaginé, fiction du musée : en 2041, des capteurs signalent les arbres en stress hydrique. Une école du corridor doit décider comment partager ces données. Que choisis-tu, et pourquoi ?',
+    hint: 'Plusieurs choix se défendent. Demande-toi qui profite de l’information, et qui pourrait en subir les conséquences.',
+    explanation:
+      'Dans ce futur possible, il n’existe pas une seule bonne réponse : l’important est de dire ce que l’on gagne et ce que l’on risque. Rappel : la Canopée sahélienne est une fiction du musée.',
+    criteria: [
+      { id: 'cooperer', text: 'Coopérer entre pays' },
+      { id: 'respecter', text: 'Respecter les familles gardiennes' },
+      { id: 'agir-vite', text: 'Agir vite sur le terrain' },
+    ],
+    options: [
+      {
+        id: 'o-secret',
+        text: 'Garder les données secrètes, pour que personne ne puisse les mal utiliser.',
+        defensible: false,
+        strengths: [],
+        tradeoff:
+          'Sans partage, personne ne peut vérifier les données ni coordonner l’action. Cela va à l’encontre des données ouvertes du scénario.',
+      },
+      {
+        id: 'o-ouvert',
+        text: 'Publier les données en accès ouvert, pour tous les pays du Sahel.',
+        defensible: true,
+        strengths: ['cooperer'],
+        tradeoff:
+          'Les données ouvertes facilitent la coopération et le suivi, mais il faut veiller à protéger les familles gardiennes.',
+      },
+      {
+        id: 'o-local',
+        text: 'Envoyer les alertes seulement aux familles gardiennes, sans publier les données.',
+        defensible: true,
+        strengths: ['respecter', 'agir-vite'],
+        tradeoff:
+          'Les familles agissent vite et gardent la maîtrise de l’information, mais les autres pays ne peuvent pas apprendre de ces données.',
+      },
+    ],
+  },
+  // ENERGIA
+  {
+    id: 'accord-de-paris--timeline',
+    archiveId: 'accord-de-paris',
+    sourceArchiveIds: ['accord-de-paris', 'ignition-fusion', 'hydrogene-nouakchott'],
+    type: 'timeline',
+    prompt:
+      'Trois jalons de la salle ENERGIA sont tombés en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+    hint: 'Repère d’abord la fiction : elle se situe dans le futur. Compare ensuite les deux faits : un accord diplomatique et une expérience de laboratoire.',
+    explanation:
+      'Dans l’ordre : l’Accord de Paris (2015), l’ignition de la fusion (2022), puis le port d’hydrogène de Nouakchott (2039), un futur possible imaginé par le musée. Ces liens sont des relations plausibles, pas des causalités établies.',
+    events: [
+      { id: 'e-hydrogene', text: 'Le port d’hydrogène vert de Nouakchott (fiction)', year: 2039, status: 'fiction', ref: 'hydrogene-nouakchott' },
+      { id: 'e-paris', text: 'L’Accord de Paris', year: 2015, status: 'historique', ref: 'accord-de-paris' },
+      { id: 'e-fusion', text: 'L’ignition de la fusion', year: 2022, status: 'historique', ref: 'ignition-fusion' },
+    ],
+  },
+  {
+    id: 'ignition-fusion--innovation',
+    archiveId: 'ignition-fusion',
+    sourceArchiveIds: ['ignition-fusion'],
+    type: 'innovation',
+    prompt:
+      'Le 5 décembre 2022, à Livermore, une expérience de fusion a battu un record. Relie chaque élément de l’expérience à son rôle.',
+    hint: 'Deux énergies s’opposent : l’une est délivrée à la cible, l’autre est produite par la fusion. Le chiffre le plus élevé est celui de la fusion.',
+    explanation:
+      'Fait sourcé (LLNL) : 2,05 MJ d’énergie laser délivrés à la cible ont produit 3,15 MJ d’énergie de fusion. C’est une preuve scientifique majeure, même si produire de l’électricité par fusion à l’échelle commerciale reste un défi considérable.',
+    components: [
+      { id: 'c-isotopes', text: 'Les isotopes d’hydrogène de la capsule' },
+      { id: 'c-fusion', text: '3,15 MJ d’énergie de fusion' },
+      { id: 'c-laser', text: 'Jusqu’à 192 faisceaux laser' },
+      { id: 'c-energie-laser', text: '2,05 MJ d’énergie laser' },
+    ],
+    roles: [
+      { id: 'r-delivre', text: 'sont délivrés à la cible' },
+      { id: 'r-electricite', text: 'sont déjà convertis en électricité commerciale' },
+      { id: 'r-produit', text: 'sont produits, soit plus que ce qui a été délivré à la cible' },
+      { id: 'r-comprimes', text: 'sont comprimés jusqu’à la fusion' },
+      { id: 'r-cylindre', text: 'sont tirés dans un petit cylindre creux d’environ un centimètre' },
+    ],
+    solution: {
+      'c-laser': 'r-cylindre',
+      'c-isotopes': 'r-comprimes',
+      'c-energie-laser': 'r-delivre',
+      'c-fusion': 'r-produit',
+    },
+  },
+  {
+    id: 'hydrogene-nouakchott--decision',
+    archiveId: 'hydrogene-nouakchott',
+    sourceArchiveIds: ['hydrogene-nouakchott'],
+    type: 'decision',
+    prompt:
+      'Scénario imaginé, fiction du musée : en 2039, un port d’hydrogène vert fonctionne à Nouakchott. Une coopérative énergétique doit décider de la part de la production à réserver aux habitant·es. Que choisis-tu, et pourquoi ?',
+    hint: 'Souviens-toi du problème de départ : des grands projets exportaient l’énergie sans toujours bénéficier aux populations locales.',
+    explanation:
+      'Dans ce scénario, le modèle imaginé réserve 30 % de la production aux foyers, écoles et dispensaires. Mais plusieurs choix se défendent, à condition de nommer ce que l’on gagne et ce que l’on risque. Rappel : le port d’hydrogène de Nouakchott est une fiction du musée.',
+    criteria: [
+      { id: 'equite', text: 'Servir d’abord les habitant·es' },
+      { id: 'financement', text: 'Financer le projet' },
+      { id: 'redevabilite', text: 'Rendre des comptes' },
+    ],
+    options: [
+      {
+        id: 'o-tout-export',
+        text: 'Exporter toute la production, sans rien réserver au territoire.',
+        defensible: false,
+        strengths: [],
+        tradeoff:
+          'C’est exactement le problème que le scénario veut éviter : exporter l’énergie sans que les populations locales en bénéficient.',
+      },
+      {
+        id: 'o-export-reinvestir',
+        text: 'Exporter d’abord, puis réinvestir une part des revenus dans l’accès local à l’électricité.',
+        defensible: true,
+        strengths: ['financement', 'redevabilite'],
+        tradeoff:
+          'L’export peut financer le projet, mais l’accès local dépend d’une promesse tenue dans la durée : la coopérative doit rendre des comptes.',
+      },
+      {
+        id: 'o-local-prioritaire',
+        text: 'Réserver d’abord une part aux foyers, aux écoles et aux dispensaires, puis exporter le reste.',
+        defensible: true,
+        strengths: ['equite'],
+        tradeoff:
+          'Les habitant·es sont servis en priorité, mais il reste moins à exporter pour financer le projet.',
+      },
+    ],
+  },
+  // VITA
+  {
+    id: 'crispr--innovation',
+    archiveId: 'crispr',
+    sourceArchiveIds: ['crispr', 'vaccins-arnm'],
+    type: 'innovation',
+    prompt:
+      'En 2012, un mécanisme de défense des bactéries est reprogrammé pour couper l’ADN à un endroit choisi : c’est CRISPR-Cas9. Relie chaque acteur moléculaire à son rôle.',
+    hint: 'Imagine une paire de ciseaux guidée : qui indique l’endroit, qui coupe, et qui répare ensuite ?',
+    explanation:
+      'Fait sourcé : un ARN guide repère la séquence cible, la protéine Cas9 coupe l’ADN, puis la cellule répare la coupure, ce qui permet la modification. Les travaux d’Emmanuelle Charpentier et de Jennifer Doudna ont reçu le prix Nobel de chimie 2020. À ne pas confondre avec l’ARN messager des vaccins, qui est un autre mécanisme.',
+    components: [
+      { id: 'c-cellule', text: 'La cellule' },
+      { id: 'c-guide', text: 'L’ARN guide' },
+      { id: 'c-cas9', text: 'La protéine Cas9' },
+    ],
+    roles: [
+      { id: 'r-coupe', text: 'coupe l’ADN' },
+      { id: 'r-instructions', text: 'transmet aux cellules les instructions pour fabriquer une protéine du virus' },
+      { id: 'r-repere', text: 'repère la séquence cible' },
+      { id: 'r-repare', text: 'répare la coupure, ce qui permet la modification' },
+    ],
+    solution: { 'c-guide': 'r-repere', 'c-cas9': 'r-coupe', 'c-cellule': 'r-repare' },
+  },
+  {
+    id: 'vaccins-arnm--fragments',
+    archiveId: 'vaccins-arnm',
+    sourceArchiveIds: ['vaccins-arnm', 'crispr'],
+    type: 'fragments',
+    prompt:
+      'Un fragment de la salle VITA s’est effacé. Reconstitue l’histoire des vaccins à ARN messager en replaçant les morceaux manquants.',
+    hint: 'Pense au rôle de l’ARNm dans la cellule, à ce qu’il devient ensuite, et à la distinction décernée en 2023.',
+    explanation:
+      'Mémoire reconstituée. Fait sourcé (comité Nobel) : les travaux de Katalin Karikó et de Drew Weissman sur les modifications des bases nucléosidiques ont rendu l’ARNm utilisable comme vaccin. Ils ont reçu le prix Nobel de physiologie ou médecine 2023. Le prix Nobel de chimie 2020 récompense, lui, CRISPR-Cas9.',
+    segments: [
+      t('Une pandémie mondiale exigeait un vaccin en un temps record. Les travaux sur '),
+      blank('decouverte'),
+      t(' rendent l’ARNm utilisable comme vaccin. L’ARNm '),
+      blank('instructions'),
+      t(', et le système immunitaire apprend à la reconnaître. Ensuite, l’ARNm '),
+      blank('devenir'),
+      t('. Ces travaux ont reçu le '),
+      blank('nobel'),
+      t('.'),
+    ],
+    fragments: [
+      { id: 'f-nobel-chimie', text: 'prix Nobel de chimie 2020' },
+      { id: 'f-degrade', text: 'se dégrade naturellement' },
+      { id: 'f-bases', text: 'les modifications des bases nucléosidiques' },
+      { id: 'f-toujours', text: 'reste dans les cellules pour toujours' },
+      { id: 'f-nobel-medecine', text: 'prix Nobel de physiologie ou médecine 2023' },
+      { id: 'f-transmet', text: 'transmet aux cellules les instructions pour fabriquer une protéine du virus' },
+    ],
+    solution: {
+      decouverte: 'f-bases',
+      instructions: 'f-transmet',
+      devenir: 'f-degrade',
+      nobel: 'f-nobel-medecine',
+    },
+  },
+  {
+    id: 'vaccin-paludisme--decision',
+    archiveId: 'vaccin-paludisme',
+    sourceArchiveIds: ['vaccin-paludisme'],
+    type: 'decision',
+    prompt:
+      'Le 6 octobre 2021, l’OMS recommande le vaccin RTS,S pour les enfants des régions à transmission modérée à élevée. Exercice de réflexion, pas une consigne médicale : imagine une équipe de santé communautaire qui dispose de peu de doses. Que choisit-elle, et pourquoi ?',
+    hint: 'Souviens-toi de ce que dit la fiche : le vaccin vise certaines régions et s’utilise en complément des autres mesures de lutte contre le paludisme.',
+    explanation:
+      'Fait sourcé : l’OMS recommande le vaccin pour les régions à transmission modérée à élevée, en complément des autres mesures. Dans la situation imaginée, plusieurs choix se défendent, chacun avec un compromis. Ce n’est qu’un exercice de réflexion.',
+    criteria: [
+      { id: 'proteger', text: 'Protéger d’abord les enfants les plus exposés' },
+      { id: 'simplicite', text: 'Garder une organisation simple et équitable' },
+      { id: 'prevention', text: 'Continuer les autres mesures de prévention' },
+    ],
+    options: [
+      {
+        id: 'o-remplacer',
+        text: 'Utiliser le vaccin à la place des autres mesures de prévention, pour simplifier.',
+        defensible: false,
+        strengths: [],
+        tradeoff:
+          'Selon l’OMS, le vaccin s’utilise en complément des autres mesures de lutte contre le paludisme : les remplacer fragiliserait la protection des enfants.',
+      },
+      {
+        id: 'o-village',
+        text: 'Vacciner les enfants d’un village après l’autre, pour garder une organisation simple.',
+        defensible: true,
+        strengths: ['simplicite', 'prevention'],
+        tradeoff:
+          'L’organisation est claire et équitable, mais le vaccin n’arrive pas d’abord là où le risque est le plus fort.',
+      },
+      {
+        id: 'o-priorite',
+        text: 'Donner la priorité aux enfants des zones où le paludisme circule le plus, tout en poursuivant les autres mesures de prévention.',
+        defensible: true,
+        strengths: ['proteger', 'prevention'],
+        tradeoff:
+          'Les enfants les plus exposés sont protégés en premier, mais d’autres familles attendent plus longtemps.',
+      },
+    ],
+  },
+  {
+    id: 'diagnostic-universel--fact-or-fiction',
+    archiveId: 'diagnostic-universel',
+    sourceArchiveIds: ['diagnostic-universel', 'crispr', 'vaccins-arnm'],
+    type: 'fact-or-fiction',
+    prompt:
+      'Scénario imaginé, fiction du musée : le diagnostic universel de poche de 2044 n’existe pas. Ses voisines de la salle VITA, elles, sont réelles. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+    hint: 'Le futur de 2044 est une fiction du musée. Les prix Nobel et les approbations de la FDA sont des faits sourcés.',
+    explanation:
+      'Bien classé. Dans le musée, le diagnostic de poche reste un futur possible, donc une fiction. L’approbation de Casgevy, le prix Nobel de chimie 2020 et les travaux sur l’ARNm sont des faits sourcés. La frontière entre les deux est toujours indiquée dans l’exposition.',
+    statements: [
+      {
+        id: 's-nobel',
+        text: 'Emmanuelle Charpentier et Jennifer Doudna ont reçu le prix Nobel de chimie 2020.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : ce prix Nobel figure dans la fiche de CRISPR-Cas9 et dans sa source (comité Nobel).',
+      },
+      {
+        id: 's-puce',
+        text: 'Une puce en papier détecte 40 maladies à partir d’une goutte de sang, pour moins d’un euro.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : c’est le scénario imaginé du diagnostic universel de poche (2044).',
+      },
+      {
+        id: 's-casgevy',
+        text: 'En décembre 2023, la FDA américaine approuve Casgevy, première thérapie fondée sur CRISPR/Cas9, pour certains patients atteints de drépanocytose.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : approbation annoncée par la FDA le 8 décembre 2023.',
+      },
+      {
+        id: 's-telephone',
+        text: 'Les résultats se lisent avec la caméra d’un téléphone, puis sont partagés de façon chiffrée avec un soignant.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ce mécanisme appartient au scénario imaginé de 2044.',
+      },
+      {
+        id: 's-arnm',
+        text: 'Les travaux de Karikó et Weissman sur les modifications des bases nucléosidiques ont rendu l’ARNm utilisable comme vaccin.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : c’est la découverte décrite par le comité Nobel pour le prix 2023.',
+      },
+    ],
+  },
+  // NEXUS
+  {
+    id: 'm-pesa--timeline',
+    archiveId: 'm-pesa',
+    sourceArchiveIds: ['m-pesa', 'rgpd', 'cryptographie-post-quantique', 'bouclier-citoyen'],
+    type: 'timeline',
+    prompt:
+      'Le fil du temps de la salle NEXUS s’est emmêlé. Remets ces quatre jalons du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+    hint: 'Un seul jalon est dans le futur : c’est une fiction. Pour les trois faits, pense au téléphone mobile, au règlement européen puis aux standards du NIST.',
+    explanation:
+      'Dans l’ordre : M-Pesa (mars 2007), le RGPD (2016), les standards post-quantiques du NIST (2024), puis le Bouclier numérique citoyen (2040), un futur possible imaginé par le musée. On peut relier ces jalons par le thème de la confiance dans les services numériques, mais ce sont des relations plausibles, pas des causalités établies.',
+    events: [
+      { id: 'e-pq', text: 'Les standards de cryptographie post-quantique', year: 2024, status: 'historique', ref: 'cryptographie-post-quantique' },
+      { id: 'e-bouclier', text: 'Le Bouclier numérique citoyen (fiction)', year: 2040, status: 'fiction', ref: 'bouclier-citoyen' },
+      { id: 'e-mpesa', text: 'M-Pesa', year: 2007, status: 'historique', ref: 'm-pesa' },
+      { id: 'e-rgpd', text: 'Le RGPD', year: 2016, status: 'historique', ref: 'rgpd' },
+    ],
+  },
+  {
+    id: 'rgpd--fact-or-fiction',
+    archiveId: 'rgpd',
+    sourceArchiveIds: ['rgpd', 'bouclier-citoyen'],
+    type: 'fact-or-fiction',
+    prompt:
+      'Dans la salle NEXUS, des affirmations sur les données personnelles se sont mélangées. Pour chacune, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+    hint: 'Les dates et les montants viennent de la fiche du RGPD. Une affirmation située en 2040 est une fiction du musée.',
+    explanation:
+      'Bien classé. Trois éléments sont des faits sourcés (CNIL). L’identité numérique souveraine de 2040 est le scénario imaginé du Bouclier numérique citoyen : une fiction du musée, pas une prévision.',
+    statements: [
+      {
+        id: 's-identite',
+        text: 'En 2040, chaque personne dispose d’une identité numérique souveraine qu’elle contrôle entièrement.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : c’est le scénario imaginé du Bouclier numérique citoyen (2040).',
+      },
+      {
+        id: 's-date',
+        text: 'Le RGPD est un règlement du 27 avril 2016, applicable depuis le 25 mai 2018.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : ces dates figurent dans le texte du RGPD présenté par la CNIL.',
+      },
+      {
+        id: 's-droits',
+        text: 'Il renforce les droits des personnes, dont un droit d’accès et un droit d’effacement de leurs données.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : droits d’accès, d’effacement et à la portabilité, selon la CNIL.',
+      },
+      {
+        id: 's-age',
+        text: 'Prouver son âge ne révèle plus sa date de naissance.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : cet exemple vient du scénario imaginé du Bouclier numérique citoyen.',
+      },
+      {
+        id: 's-amendes',
+        text: 'Les amendes peuvent atteindre 20 millions d’euros ou 4 % du chiffre d’affaires annuel mondial.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : ce plafond d’amendes est indiqué par la CNIL.',
+      },
+    ],
+  },
+  {
+    id: 'cryptographie-post-quantique--innovation',
+    archiveId: 'cryptographie-post-quantique',
+    sourceArchiveIds: ['cryptographie-post-quantique', 'rgpd'],
+    type: 'innovation',
+    prompt:
+      'Le 13 août 2024, le NIST publie ses trois premiers standards de chiffrement conçus pour résister aux ordinateurs quantiques. Relie chaque élément à son rôle.',
+    hint: 'Un standard sert à chiffrer et à échanger des clés, l’autre à signer. Le troisième élément n’est pas un standard : c’est la menace.',
+    explanation:
+      'Fait sourcé (NIST) : FIPS 203 (ML-KEM) sert au chiffrement général et à l’échange de clés ; FIPS 204 (ML-DSA) et FIPS 205 (SLH-DSA) servent aux signatures numériques. Ils répondent au risque qu’un ordinateur quantique puissant casse une grande partie du chiffrement actuel.',
+    components: [
+      { id: 'c-menace', text: 'Un ordinateur quantique puissant' },
+      { id: 'c-dsa', text: 'FIPS 204 (ML-DSA)' },
+      { id: 'c-kem', text: 'FIPS 203 (ML-KEM)' },
+    ],
+    roles: [
+      { id: 'r-signatures', text: 'sert aux signatures numériques' },
+      { id: 'r-reglement', text: 'est un règlement européen sur les données personnelles' },
+      { id: 'r-chiffrement', text: 'sert au chiffrement général et à l’échange de clés' },
+      { id: 'r-casser', text: 'pourrait casser une grande partie du chiffrement actuel' },
+    ],
+    solution: { 'c-kem': 'r-chiffrement', 'c-dsa': 'r-signatures', 'c-menace': 'r-casser' },
+  },
+  {
+    id: 'bouclier-citoyen--decision',
+    archiveId: 'bouclier-citoyen',
+    sourceArchiveIds: ['bouclier-citoyen'],
+    type: 'decision',
+    prompt:
+      'Scénario imaginé, fiction du musée : en 2040, chaque personne garde ses clés d’identité sur son propre appareil. Une équipe doit choisir comment aider quelqu’un qui a perdu cet appareil. Que choisis-tu, et pourquoi ?',
+    hint: 'Pense à ce que le scénario promet : des clés sur l’appareil de la personne et des audits publics. Quel choix reste fidèle à cette promesse ?',
+    explanation:
+      'Dans ce futur possible, plusieurs choix se défendent : chacun protège une valeur et en fragilise une autre. Rappel : le Bouclier numérique citoyen est une fiction du musée, pas une technologie existante.',
+    criteria: [
+      { id: 'controle', text: 'Garder le contrôle de ses données' },
+      { id: 'recuperer', text: 'Pouvoir récupérer son accès' },
+      { id: 'transparence', text: 'Être transparent et auditable' },
+    ],
+    options: [
+      {
+        id: 'o-copie-cachee',
+        text: 'Garder en secret une copie des clés dans un service central, pour faciliter l’assistance.',
+        defensible: false,
+        strengths: [],
+        tradeoff:
+          'Une copie cachée contredit les clés stockées sur l’appareil et les audits publics du scénario : elle retire la confiance, et la personne ne contrôle plus ses données.',
+      },
+      {
+        id: 'o-proches',
+        text: 'Permettre à la personne de désigner des proches de confiance qui l’aideront à récupérer son accès.',
+        defensible: true,
+        strengths: ['controle', 'recuperer'],
+        tradeoff:
+          'La personne garde la main et ne dépend pas d’un organisme central, mais la récupération repose sur des proches et demande de la vigilance.',
+      },
+      {
+        id: 'o-sauvegarde',
+        text: 'Prévoir une sauvegarde chiffrée que la personne conserve elle-même, avec des règles publiques et auditables.',
+        defensible: true,
+        strengths: ['controle', 'transparence'],
+        tradeoff:
+          'Aucun intermédiaire n’a accès aux clés, mais si la personne perd aussi sa sauvegarde, l’accès peut disparaître pour de bon.',
+      },
+    ],
+  },
+  // HUMANIA
+  {
+    id: 'khan-academy--fragments',
+    archiveId: 'khan-academy',
+    sourceArchiveIds: ['khan-academy'],
+    type: 'fragments',
+    prompt:
+      'Un fragment de la salle HUMANIA s’est effacé. Reconstitue l’histoire de l’école ouverte en ligne en replaçant les morceaux manquants.',
+    hint: 'Relis la fiche : le statut de l’organisation, la forme des leçons, et l’origine du chiffre des apprenants.',
+    explanation:
+      'Mémoire reconstituée. Fait sourcé : Khan Academy est une organisation à but non lucratif fondée par Salman Khan. Elle propose des leçons gratuites en ligne. Le chiffre de plus de 100 millions d’apprenants vient d’organismes tiers : il est à prendre avec prudence.',
+    segments: [
+      t('Un enseignement de qualité restait inaccessible à des millions d’élèves. Salman Khan fonde la Khan Academy, une organisation '),
+      blank('statut'),
+      t('. Elle propose des leçons vidéo '),
+      blank('lecons'),
+      t(', ainsi que des exercices de pratique en ligne. Plus de 100 millions d’apprenants y sont inscrits dans le monde, '),
+      blank('origine'),
+      t('.'),
+    ],
+    fragments: [
+      { id: 'f-lucratif', text: 'à but lucratif' },
+      { id: 'f-courtes', text: 'courtes, gratuites et à son rythme' },
+      { id: 'f-tiers', text: 'selon des chiffres publiés par des organismes tiers' },
+      { id: 'f-onu', text: 'selon un décompte officiel de l’ONU' },
+      { id: 'f-nonlucratif', text: 'à but non lucratif' },
+      { id: 'f-payantes', text: 'payantes, réservées aux abonné·es' },
+    ],
+    solution: { statut: 'f-nonlucratif', lecons: 'f-courtes', origine: 'f-tiers' },
+  },
+  {
+    id: 'odd-2030--timeline',
+    archiveId: 'odd-2030',
+    sourceArchiveIds: ['odd-2030', 'khan-academy', 'droit-eau', 'universite-sahel'],
+    type: 'timeline',
+    prompt:
+      'Dans la salle HUMANIA, les jalons du partage des savoirs et des droits sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+    hint: 'Une université nomade du Sahel n’existe pas encore : c’est la fiction, la plus lointaine. Les trois faits se suivent à quelques années d’écart.',
+    explanation:
+      'Dans l’ordre : la Khan Academy (2008), le droit à l’eau reconnu par l’ONU (2010), l’Agenda 2030 (2015), puis l’Université ouverte du Sahel (2036), un futur possible imaginé par le musée. Ces liens sont des relations plausibles, pas des causalités établies.',
+    events: [
+      { id: 'e-odd', text: 'L’Agenda 2030 et ses 17 objectifs', year: 2015, status: 'historique', ref: 'odd-2030' },
+      { id: 'e-universite', text: 'L’Université ouverte du Sahel (fiction)', year: 2036, status: 'fiction', ref: 'universite-sahel' },
+      { id: 'e-khan', text: 'La Khan Academy', year: 2008, status: 'historique', ref: 'khan-academy' },
+      { id: 'e-eau', text: 'Le droit à l’eau reconnu par l’ONU', year: 2010, status: 'historique', ref: 'droit-eau' },
+    ],
+  },
+  {
+    id: 'universite-sahel--fact-or-fiction',
+    archiveId: 'universite-sahel',
+    sourceArchiveIds: ['universite-sahel', 'khan-academy', 'odd-2030'],
+    type: 'fact-or-fiction',
+    prompt:
+      'Scénario imaginé, fiction du musée : l’Université ouverte du Sahel de 2036 n’existe pas. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+    hint: 'Les campus itinérants et la date de 2036 appartiennent au scénario imaginé. La Khan Academy et l’Agenda 2030 sont des faits sourcés.',
+    explanation:
+      'Bien classé. L’Université ouverte du Sahel est une fiction du musée : un futur possible, pas une institution existante. La Khan Academy et l’Agenda 2030 sont, eux, des faits sourcés.',
+    statements: [
+      {
+        id: 's-agenda',
+        text: 'En septembre 2015, les États membres de l’ONU adoptent l’Agenda 2030 et ses 17 objectifs de développement durable.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : c’est l’Agenda 2030 présenté par l’ONU.',
+      },
+      {
+        id: 's-campus',
+        text: 'Des campus solaires itinérants relient des bibliothèques numérisées en arabe, pulaar, soninké, wolof et français.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ces campus sont imaginés dans le scénario de l’Université ouverte du Sahel.',
+      },
+      {
+        id: 's-khan',
+        text: 'Salman Khan fonde la Khan Academy, une organisation à but non lucratif qui propose des leçons gratuites en ligne.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : c’est ainsi que Khan Academy se présente sur son blog.',
+      },
+      {
+        id: 's-partir',
+        text: 'En 2036, apprendre ne signifie plus partir.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : c’est la conclusion du scénario imaginé de 2036.',
+      },
+    ],
+  },
+  // AQUA
+  {
+    id: 'droit-eau--fragments',
+    archiveId: 'droit-eau',
+    sourceArchiveIds: ['droit-eau'],
+    type: 'fragments',
+    prompt:
+      'Un fragment de la salle AQUA s’est effacé. Reconstitue l’histoire du droit à l’eau en replaçant les morceaux manquants.',
+    hint: 'Relis le résultat du vote, ce que le droit reconnaît, et la nature de cette résolution : elle ne crée pas d’obligation.',
+    explanation:
+      'Mémoire reconstituée. Fait sourcé (ONU) : le 28 juillet 2010, la résolution 64/292 reconnaît le droit à une eau potable salubre et propre et à l’assainissement. Elle appelle à fournir des financements et des transferts de technologie. Elle est non contraignante, mais sert de référence aux politiques d’accès à l’eau.',
+    segments: [
+      t('Le 28 juillet 2010, l’Assemblée générale de l’ONU adopte la résolution '),
+      blank('vote'),
+      t('. Elle reconnaît '),
+      blank('droit'),
+      t('. Elle appelle les États et les organisations internationales à fournir '),
+      blank('moyens'),
+      t(' aux pays en développement. C’est une résolution '),
+      blank('nature'),
+      t('.'),
+    ],
+    fragments: [
+      { id: 'f-contraignante', text: 'juridiquement contraignante pour tous les États' },
+      { id: 'f-droit', text: 'le droit à une eau potable salubre et propre et à l’assainissement' },
+      { id: 'f-gratuite', text: 'un droit à l’eau gratuite et illimitée' },
+      { id: 'f-vote', text: '64/292, avec 122 voix pour, aucune contre et 41 abstentions' },
+      { id: 'f-moyens', text: 'des financements et des transferts de technologie' },
+      { id: 'f-non-contraignante', text: 'non contraignante, qui sert de référence aux politiques d’accès à l’eau' },
+    ],
+    solution: {
+      vote: 'f-vote',
+      droit: 'f-droit',
+      moyens: 'f-moyens',
+      nature: 'f-non-contraignante',
+    },
+  },
+  {
+    id: 'day-zero--timeline',
+    archiveId: 'day-zero',
+    sourceArchiveIds: ['day-zero', 'droit-eau', 'oasis-atmospheriques'],
+    type: 'timeline',
+    prompt:
+      'Dans la salle AQUA, trois jalons de la mémoire de l’eau sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+    hint: 'Les oasis atmosphériques sont une fiction : elles se situent dans le futur. Pour les deux faits, un vote de l’ONU précède la crise du Cap.',
+    explanation:
+      'Dans l’ordre : le droit à l’eau reconnu par l’ONU (2010), la crise du Jour zéro au Cap (2018), puis les oasis atmosphériques (2043), un futur possible imaginé par le musée. Ces liens sont des relations plausibles, pas des causalités établies.',
+    events: [
+      { id: 'e-oasis', text: 'Les oasis atmosphériques (fiction)', year: 2043, status: 'fiction', ref: 'oasis-atmospheriques' },
+      { id: 'e-capetown', text: 'Le Cap évite le Jour zéro', year: 2018, status: 'historique', ref: 'day-zero' },
+      { id: 'e-droit', text: 'Le droit à l’eau reconnu par l’ONU', year: 2010, status: 'historique', ref: 'droit-eau' },
+    ],
+  },
+  {
+    id: 'oasis-atmospheriques--decision',
+    archiveId: 'oasis-atmospheriques',
+    sourceArchiveIds: ['oasis-atmospheriques'],
+    type: 'decision',
+    prompt:
+      'Scénario imaginé, fiction du musée : en 2043, des tours solaires récoltent l’humidité de l’air pour irriguer des fermes de l’Adrar et du Tagant. L’eau récoltée reste limitée. Comment la répartir, et pourquoi ?',
+    hint: 'Le scénario prévoit une gestion communautaire des quotas. Demande-toi qui décide, et quels besoins passent en premier.',
+    explanation:
+      'Dans ce futur possible, plusieurs choix se défendent : décider ensemble ou protéger d’abord les besoins essentiels, avec chaque fois un compromis. Rappel : les oasis atmosphériques sont une fiction du musée.',
+    criteria: [
+      { id: 'ensemble', text: 'Décider ensemble' },
+      { id: 'essentiel', text: 'Protéger d’abord les besoins essentiels' },
+      { id: 'durable', text: 'Préserver la ressource' },
+    ],
+    options: [
+      {
+        id: 'o-premier',
+        text: 'Laisser la tour la plus proche prendre toute l’eau, selon le principe du premier arrivé, premier servi.',
+        defensible: false,
+        strengths: [],
+        tradeoff:
+          'Cela risque d’épuiser la ressource et de priver les autres oasis, alors que le scénario repose sur une gestion communautaire des quotas.',
+      },
+      {
+        id: 'o-essentiel',
+        text: 'Réserver d’abord l’eau aux besoins essentiels, puis partager le reste entre les fermes.',
+        defensible: true,
+        strengths: ['essentiel', 'durable'],
+        tradeoff:
+          'Les besoins vitaux sont couverts d’abord, mais les autres usages doivent attendre et chacun·e n’a pas son mot à dire.',
+      },
+      {
+        id: 'o-quotas',
+        text: 'Fixer des quotas décidés collectivement par les agriculteurs et agricultrices de chaque oasis.',
+        defensible: true,
+        strengths: ['ensemble', 'durable'],
+        tradeoff:
+          'Chacun·e participe aux règles, mais les discussions prennent du temps et les désaccords restent possibles.',
+      },
+    ],
+  },
+]
+
+/* ------------------------------------------------------------------ */
+/* Défis bonus : types variés, mêmes règles éditoriales                */
+/* ------------------------------------------------------------------ */
+
+const BONUS: Challenge[] = [
+  {
+    id: 'grande-muraille-verte--fact-or-fiction',
+    archiveId: 'grande-muraille-verte',
+    sourceArchiveIds: ['grande-muraille-verte', 'canopee-sahelienne'],
+    type: 'fact-or-fiction',
+    prompt:
+      'Dans la salle GAÏA, le présent et un futur imaginé se confondent autour de la Grande Muraille Verte. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+    hint: 'L’objectif de 2030 et la date de lancement viennent de la CNULCD. Les capteurs et les alertes SMS appartiennent à un scénario de 2041.',
+    explanation:
+      'Bien classé. Le lancement en 2007, l’objectif de 100 millions d’hectares et les plus de vingt pays sont des faits sourcés (CNULCD). Les capteurs et les alertes SMS viennent du scénario imaginé de la Canopée sahélienne : une fiction du musée.',
+    statements: [
+      {
+        id: 's-alertes',
+        text: 'Des alertes SMS sont envoyées aux familles gardiennes des jeunes arbres.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ces alertes sont imaginées dans le scénario de la Canopée sahélienne (2041).',
+      },
+      {
+        id: 's-lancement',
+        text: 'L’initiative est lancée en 2007 par l’Union africaine.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : la CNULCD indique un lancement en 2007 par l’Union africaine.',
+      },
+      {
+        id: 's-objectif',
+        text: 'Son objectif affiché est de restaurer 100 millions d’hectares de terres dégradées d’ici 2030.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : c’est l’objectif affiché, que la fiche présente comme un immense défi.',
+      },
+      {
+        id: 's-capteurs',
+        text: 'En 2041, un réseau de capteurs solaires entretenu par les écoles signale en temps réel les parcelles en stress hydrique.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ce réseau de capteurs est un scénario imaginé pour 2041.',
+      },
+      {
+        id: 's-pays',
+        text: 'Elle est mise en œuvre dans plus de vingt pays africains.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : la CNULCD parle d’une mise en œuvre dans plus de vingt pays africains.',
+      },
+    ],
+  },
+  {
+    id: 'cadre-kunming-montreal--innovation',
+    archiveId: 'cadre-kunming-montreal',
+    sourceArchiveIds: ['cadre-kunming-montreal'],
+    type: 'innovation',
+    prompt:
+      'Le cadre de Kunming-Montréal fixe 23 cibles pour 2030. Relie chaque élément du cadre à ce qu’il prévoit.',
+    hint: 'La cible 3 parle de conserver, la cible 2 de restaurer. Une troisième exigence concerne les droits de certaines communautés.',
+    explanation:
+      'Fait sourcé (CBD) : la cible 3 vise au moins 30 % des zones terrestres, côtières et marines conservées et gérées efficacement ; la cible 2 vise au moins 30 % des écosystèmes dégradés en restauration effective. Le cadre prévoit aussi la reconnaissance et le respect des droits des peuples autochtones et des communautés locales.',
+    components: [
+      { id: 'c-cible2', text: 'La cible 2' },
+      { id: 'c-autochtones', text: 'Les peuples autochtones et les communautés locales' },
+      { id: 'c-cible3', text: 'La cible 3' },
+    ],
+    roles: [
+      { id: 'r-conserver', text: 'au moins 30 % des zones terrestres, côtières et marines conservées et gérées efficacement' },
+      { id: 'r-interdire', text: 'toute activité humaine interdite sur un tiers du territoire' },
+      { id: 'r-restaurer', text: 'au moins 30 % des écosystèmes dégradés en restauration effective' },
+      { id: 'r-droits', text: 'leurs droits sont reconnus et respectés' },
+    ],
+    solution: { 'c-cible3': 'r-conserver', 'c-cible2': 'r-restaurer', 'c-autochtones': 'r-droits' },
+  },
+  {
+    id: 'ignition-fusion--fact-or-fiction',
+    archiveId: 'ignition-fusion',
+    sourceArchiveIds: ['ignition-fusion', 'hydrogene-nouakchott'],
+    type: 'fact-or-fiction',
+    prompt:
+      'Dans la salle ENERGIA, un record de laboratoire côtoie un futur imaginé. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+    hint: 'Les mesures de Livermore viennent du laboratoire LLNL. Tout ce qui se passe en 2039 à Nouakchott est une fiction du musée.',
+    explanation:
+      'Bien classé. Le record de Livermore et les 192 faisceaux sont des faits sourcés (LLNL). Le port d’hydrogène de Nouakchott est un scénario imaginé : une fiction du musée.',
+    statements: [
+      {
+        id: 's-village',
+        text: 'En 2039, un port d’hydrogène vert alimente aussi les villages voisins en électricité.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ce port est un scénario imaginé pour 2039.',
+      },
+      {
+        id: 's-record',
+        text: 'Le 5 décembre 2022, 2,05 MJ d’énergie laser délivrés à la cible produisent 3,15 MJ d’énergie de fusion.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : ces mesures sont publiées par le Lawrence Livermore National Laboratory.',
+      },
+      {
+        id: 's-faisceaux',
+        text: 'Jusqu’à 192 faisceaux laser sont tirés dans un petit cylindre creux d’environ un centimètre.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : c’est le dispositif décrit par le laboratoire.',
+      },
+      {
+        id: 's-local',
+        text: 'Dans ce scénario, 30 % de la production est réservée aux foyers, aux écoles et aux dispensaires.',
+        verdict: 'fiction',
+        explanation: 'Fiction du musée : ce chiffre vient du scénario imaginé de Nouakchott, pas d’une mesure.',
+      },
+      {
+        id: 's-defi',
+        text: 'Produire de l’électricité par fusion à l’échelle commerciale reste un défi considérable.',
+        verdict: 'fait',
+        explanation: 'Fait sourcé : la fiche présente ce record comme une preuve scientifique, sans production d’électricité commerciale.',
+      },
+    ],
+  },
+  {
+    id: 'vaccins-arnm--timeline',
+    archiveId: 'vaccins-arnm',
+    sourceArchiveIds: ['vaccins-arnm', 'crispr', 'vaccin-paludisme', 'diagnostic-universel'],
+    type: 'timeline',
+    prompt:
+      'Dans la salle VITA, quatre jalons de la santé sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+    hint: 'Le diagnostic de poche est une fiction : il est le plus lointain. Les deux vaccins se suivent de près, et CRISPR vient avant eux.',
+    explanation:
+      'Dans l’ordre : CRISPR-Cas9 (2012), les vaccins à ARNm (2020), le vaccin contre le paludisme (2021), puis le diagnostic universel de poche (2044), un futur possible imaginé par le musée. Ces liens sont des relations plausibles, pas des causalités établies.',
+    events: [
+      { id: 'e-paludisme', text: 'Le premier vaccin contre le paludisme', year: 2021, status: 'historique', ref: 'vaccin-paludisme' },
+      { id: 'e-diagnostic', text: 'Le diagnostic universel de poche (fiction)', year: 2044, status: 'fiction', ref: 'diagnostic-universel' },
+      { id: 'e-crispr', text: 'CRISPR-Cas9', year: 2012, status: 'historique', ref: 'crispr' },
+      { id: 'e-arnm', text: 'Les vaccins à ARN messager', year: 2020, status: 'historique', ref: 'vaccins-arnm' },
+    ],
+  },
+  {
+    id: 'm-pesa--innovation',
+    archiveId: 'm-pesa',
+    sourceArchiveIds: ['m-pesa'],
+    type: 'innovation',
+    prompt:
+      'En mars 2007, Safaricom lance M-Pesa au Kenya, sur de simples téléphones mobiles. Relie chaque étape du service à ce qui s’y passe.',
+    hint: 'Suis le trajet de l’argent : il entre chez un agent, voyage vers un autre numéro, puis ressort chez un autre agent.',
+    explanation:
+      'Fait sourcé (Vodafone) : on dépose des espèces chez un agent local, converties en argent électronique ; on les envoie à un autre numéro de téléphone ; le destinataire les retire chez son agent. Le service est conçu pour des téléphones basiques.',
+    components: [
+      { id: 'c-retrait', text: 'Le retrait d’espèces' },
+      { id: 'c-depot', text: 'Le dépôt d’espèces' },
+      { id: 'c-envoi', text: 'L’envoi' },
+    ],
+    roles: [
+      { id: 'r-agent-destinataire', text: 'se fait chez l’agent du destinataire' },
+      { id: 'r-agent-local', text: 'se fait chez un agent local, puis l’argent est converti en argent électronique' },
+      { id: 'r-guichet', text: 'se fait à un guichet automatique' },
+      { id: 'r-numero', text: 'se fait vers un autre numéro de téléphone' },
+    ],
+    solution: { 'c-depot': 'r-agent-local', 'c-envoi': 'r-numero', 'c-retrait': 'r-agent-destinataire' },
+  },
+  {
+    id: 'odd-2030--fragments',
+    archiveId: 'odd-2030',
+    sourceArchiveIds: ['odd-2030'],
+    type: 'fragments',
+    prompt:
+      'Un fragment de la salle HUMANIA s’est effacé. Reconstitue l’histoire de l’Agenda 2030 en replaçant les morceaux manquants.',
+    hint: 'Relis la fiche : le nombre d’objectifs et de cibles, l’idée de départ, et le bilan nuancé de la fin.',
+    explanation:
+      'Mémoire reconstituée. Fait sourcé (ONU) : en septembre 2015, l’Agenda 2030 fixe 17 objectifs et 169 cibles. Il relie éducation, santé, climat et égalité. C’est un langage commun pour l’action, même si beaucoup de cibles restent hors d’atteinte.',
+    segments: [
+      t('Les défis sociaux et environnementaux étaient traités séparément. En septembre 2015, les États membres de l’ONU adoptent l’Agenda 2030 : '),
+      blank('structure'),
+      t('. Il propose '),
+      blank('vision'),
+      t('. Son bilan est nuancé : c’est '),
+      blank('bilan'),
+      t('.'),
+    ],
+    fragments: [
+      { id: 'f-separes', text: 'une vision où chaque défi est traité séparément' },
+      { id: 'f-langage', text: 'un langage commun pour l’action, même si beaucoup de cibles restent hors d’atteinte' },
+      { id: 'f-17', text: '17 objectifs et 169 cibles, avec un suivi régulier des progrès' },
+      { id: 'f-lie', text: 'une vision commune où éducation, santé, climat et égalité sont liés' },
+      { id: 'f-atteints', text: 'un traité dont toutes les cibles sont déjà atteintes' },
+    ],
+    solution: { structure: 'f-17', vision: 'f-lie', bilan: 'f-langage' },
+  },
+  {
+    id: 'day-zero--decision',
+    archiveId: 'day-zero',
+    sourceArchiveIds: ['day-zero'],
+    type: 'decision',
+    prompt:
+      'En 2018, Le Cap limite la consommation à 50 litres par personne et par jour à partir de février, pour éviter le Jour zéro. Exercice de réflexion : imagine une autre ville en sécheresse. Comment encourager les économies d’eau, et pourquoi ?',
+    hint: 'Les mesures du Cap combinaient des restrictions par paliers et une tarification progressive. Chacune sert une valeur différente.',
+    explanation:
+      'Fait sourcé : au Cap, la sobriété collective a permis de réduire fortement la consommation en 2018, avec des restrictions par paliers et une tarification progressive. Pour une autre ville, plusieurs choix se défendent, avec chacun un compromis.',
+    criteria: [
+      { id: 'equite', text: 'Appliquer la même règle à toutes et tous' },
+      { id: 'inciter', text: 'Inciter plutôt qu’imposer' },
+      { id: 'urgence', text: 'Agir vite face à l’urgence' },
+    ],
+    options: [
+      {
+        id: 'o-pluie',
+        text: 'Ne rien changer et attendre la pluie.',
+        defensible: false,
+        strengths: [],
+        tradeoff:
+          'Sans action collective, le risque de manquer d’eau reste entier : au Cap, c’est la sobriété collective qui a permis de réduire fortement la consommation.',
+      },
+      {
+        id: 'o-tarif',
+        text: 'Mettre en place une tarification progressive : plus on consomme, plus l’eau coûte.',
+        defensible: true,
+        strengths: ['inciter'],
+        tradeoff:
+          'Elle incite à économiser tout en laissant le choix, mais elle pèse davantage sur les foyers modestes si la facture augmente.',
+      },
+      {
+        id: 'o-limite',
+        text: 'Fixer une limite de consommation identique par personne.',
+        defensible: true,
+        strengths: ['equite', 'urgence'],
+        tradeoff:
+          'La règle est simple, juste et rapide à appliquer, mais elle ne tient pas compte des besoins différents des foyers.',
+      },
+    ],
+  },
+]
+
+/** Tous les défis : les défis principaux d'abord (un par archive), puis les défis bonus. */
+export const CHALLENGES: readonly Challenge[] = [...PRIMARY, ...BONUS]
+
+/** Un défi par identifiant, ou `undefined`. */
+export function getChallenge(id: string): Challenge | undefined {
+  return CHALLENGES.find((c) => c.id === id)
+}
+
+/** Défis d'une archive (principal en premier). Tableau vide si l'archive n'a pas de défi. */
+export function getChallengesForArchive(archiveId: string): Challenge[] {
+  return challengesForArchive(CHALLENGES, archiveId)
+}
+
+/** Défi principal d'une archive : celui qui permet la restauration. */
+export function getPrimaryChallenge(archiveId: string): Challenge | undefined {
+  return primaryChallenge(CHALLENGES, archiveId)
+}
+
+/** Identifiants d'archives sans défi (doit être vide pour les archives du musée). */
+export function archivesMissingChallenge(archiveIds: readonly string[]): string[] {
+  return archivesWithoutChallenge(CHALLENGES, archiveIds)
+}
