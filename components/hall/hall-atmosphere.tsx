@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import type { LivingState } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -40,19 +40,22 @@ function particleColor(pick: number, state: LivingState) {
 
 const SLOW = 'duration-[2500ms]'
 
+/** Nombre de particules qui dérivent sur mobile (sur PARTICLE_MAX). */
+const DRIFT_MOBILE_MAX = 16
+
 /**
  * Atmosphère du hall (décor, `aria-hidden`) : lumière, anneaux de sol, faisceaux, particules et voile
  * changent à chaque palier. Les transitions sont des fondus CSS (jamais bloquants) ; en mouvement réduit,
  * la dérive des particules est supprimée mais les cinq états restent visuellement distincts.
  */
-export function HallAtmosphere({ state }: { state: LivingState }) {
+export const HallAtmosphere = memo(function HallAtmosphere({ state }: { state: LivingState }) {
   const reduced = useReducedMotion()
   const cfg = LIVING_STATES[state]
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [contain:layout_paint_style]"
       data-testid="hall-atmosphere"
       data-state={state}
       data-particles={cfg.particles}
@@ -139,10 +142,18 @@ export function HallAtmosphere({ state }: { state: LivingState }) {
           animationDelay: reduced ? undefined : `${p.delay}s`,
           animationDuration: reduced ? undefined : `${p.duration}s`,
         }
+        // T15b : seules les particules visibles dérivent (les autres sont à opacité 0 : une animation infinie
+        // y serait du travail perdu). Sur mobile, la dérive de ±10 px est limitée aux DRIFT_MOBILE_MAX premières :
+        // les autres restent immobiles (points de 4 à 12 px, écart imperceptible) pour borner les couches animées.
+        const drifting = !reduced && i < cfg.particles
         return (
           <span
             key={i}
-            className={cn('absolute transition-[opacity,background-color] duration-[2000ms]', !reduced && 'animate-drift')}
+            className={cn(
+              'absolute transition-[opacity,background-color] duration-[2000ms]',
+              drifting && 'animate-drift',
+              drifting && i >= DRIFT_MOBILE_MAX && 'drift-static-mobile',
+            )}
             style={style}
           />
         )
@@ -157,4 +168,4 @@ export function HallAtmosphere({ state }: { state: LivingState }) {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,#080D16_100%)]" />
     </div>
   )
-}
+})

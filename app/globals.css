@@ -136,6 +136,16 @@
     filter: none;
   }
 }
+@keyframes chronos-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes chronos-glitch {
   0%,
   100% {
@@ -189,6 +199,16 @@
 }
 .animate-enter {
   animation: chronos-enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* T15b : entrée de page sans filtre (opacity + transform : composité, sans repeinture de toute la page). */
+.animate-route-enter {
+  animation: chronos-route-enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* T15b : sur mobile, certaines particules du hall restent immobiles (borne le nombre de couches animées). */
+@media (max-width: 767.98px) {
+  .drift-static-mobile {
+    animation: none;
+  }
 }
 .animate-glitch {
   animation: chronos-glitch 0.35s steps(2) infinite;

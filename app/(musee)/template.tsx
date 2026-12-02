@@ -7,7 +7,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
       >
         <div className="h-full w-full bg-gradient-to-r from-transparent via-cyan to-transparent [animation:chronos-sweep_0.9s_ease-out_both]" />
       </div>
-      <div className="animate-enter">{children}</div>
+      <div className="animate-route-enter">{children}</div>
     </div>
   )
 }
