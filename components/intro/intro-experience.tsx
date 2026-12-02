@@ -1,137 +1,247 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ParticleField, type FieldMode } from './particle-field'
-import { ChronosMark } from '@/components/chronos/primitives'
-import { progressActions } from '@/lib/progress'
+import {
+  AnomalyScene,
+  AwakenScene,
+  CONTROL_CLASS,
+  Coordinates,
+  EarthImage,
+  FutureScene,
+  MissionPanel,
+  ReturningScreen,
+  SKIP_CLASS,
+  StaticIntro,
+  TransmissionLines,
+  WarpScene,
+  markIntroDone,
+  readEntry,
+} from './intro-panels'
+import { TITLES, TRANSMISSION } from './narrative'
+import {
+  AUTO_TOTAL_MS,
+  GATE_MS,
+  STEP_COUNT,
+  TICK_MS,
+  linesAt,
+  sceneAt,
+  sceneProgress,
+  stepNumber,
+  yearAt,
+  type Scene,
+} from './timeline'
+import { useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-type Scene = 'awaken' | 'transmission' | 'warp' | 'future' | 'anomaly' | 'mission'
-const ORDER: Scene[] = ['awaken', 'transmission', 'warp', 'future', 'anomaly', 'mission']
+const KEYFRAMES = `
+@keyframes intro-letter{from{opacity:0;transform:translateY(.4em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes intro-flash{from{opacity:1}to{opacity:0}}
+@keyframes intro-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+`
 
-const TRANSMISSION = [
-  '> Signal entrant détecté…',
-  '> Origine : 12.02.2046 — 04:17:09 UTC',
-  "> Je suis CHRONOS, l'intelligence gardienne du Musée de Demain.",
-  "> En 2046, l'humanité a trouvé des réponses. Je souhaite vous les montrer.",
-  '> Portail temporel prêt. Autorisation requise.',
-]
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReduced(mq.matches)
-    const on = () => setReduced(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return reduced
+const FLASH: Partial<Record<Scene, string>> = {
+  warp: 'rgba(84,230,231,0.28)',
+  future: 'rgba(244,245,247,0.3)',
+  anomaly: 'rgba(248,113,113,0.3)',
 }
 
+const MODE: Record<Scene, FieldMode> = {
+  awaken: 'form',
+  transmission: 'portal',
+  warp: 'warp',
+  future: 'stars',
+  anomaly: 'anomaly',
+  mission: 'stars',
+}
+
+const noopSubscribe = () => () => {}
+
 export function IntroExperience() {
+  // Faux côté serveur / vrai après hydratation : évite tout écart de balisage avec le contenu dépendant du navigateur.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false)
   const reduced = useReducedMotion()
-  const [scene, setScene] = useState<Scene>('awaken')
-  const [year, setYear] = useState(2026)
-  const [lines, setLines] = useState(0)
+  const [entry] = useState(readEntry)
+  const [returning, setReturning] = useState(entry.seen && !entry.replay)
+  const [textMode, setTextMode] = useState(false)
+  const [run, setRun] = useState(0)
 
-  const next = () => setScene((s) => ORDER[Math.min(ORDER.indexOf(s) + 1, ORDER.length - 1)])
+  if (!hydrated) {
+    return (
+      <main className="relative h-dvh w-full overflow-hidden bg-void text-ink">
+        <h1 className="sr-only">CHRONOS 2046 — Introduction temporelle</h1>
+        <div className="absolute right-4 top-4 md:right-8">
+          <Link href="/musee" className={SKIP_CLASS}>
+            Passer l&apos;introduction
+          </Link>
+        </div>
+      </main>
+    )
+  }
 
+  const replay = () => {
+    setReturning(false)
+    setTextMode(false)
+    setRun((r) => r + 1)
+  }
+
+  if (returning) return <ReturningScreen onReplay={replay} />
+  if (reduced) return <StaticIntro />
+  if (textMode) return <StaticIntro onReplay={replay} />
+  return <Sequence key={run} onReplay={replay} onText={() => setTextMode(true)} />
+}
+
+function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => void }) {
+  const [t, setT] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [activated, setActivated] = useState(false)
+  const [skipped, setSkipped] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
+  const activateRef = useRef<HTMLButtonElement>(null)
+  const lastScene = useRef<Scene>('awaken')
+
+  const scene: Scene = skipped ? 'mission' : sceneAt(t, activated)
+  const running = !paused && scene !== 'mission'
+  const lines = linesAt(t)
+  const canActivate = scene === 'transmission' && lines >= TRANSMISSION.length
+
+  // Horloge unique de la séquence. Gelée en pause, hors onglet visible et tant que le portail attend le visiteur.
   useEffect(() => {
-    if (reduced) {
-      if (scene === 'transmission') setLines(TRANSMISSION.length)
-      if (scene === 'warp') setYear(2046)
-      if (scene === 'anomaly') setYear(2026)
-      return
-    }
-    let t: ReturnType<typeof setTimeout> | undefined
-    let iv: ReturnType<typeof setInterval> | undefined
-    if (scene === 'awaken') t = setTimeout(next, 3800)
-    if (scene === 'transmission') {
-      setLines(0)
-      iv = setInterval(() => setLines((l) => (l >= TRANSMISSION.length ? l : l + 1)), 900)
-    }
-    if (scene === 'warp') {
-      setYear(2026)
-      iv = setInterval(() => setYear((y) => (y >= 2046 ? 2046 : y + 1)), 140)
-      t = setTimeout(next, 3600)
-    }
-    if (scene === 'future') t = setTimeout(next, 5200)
-    if (scene === 'anomaly') {
-      setYear(2046)
-      iv = setInterval(() => setYear((y) => (y <= 2026 ? 2026 : y - 2)), 90)
-      t = setTimeout(next, 2800)
-    }
-    if (scene === 'mission') progressActions.completeMission('intro')
-    return () => {
-      clearTimeout(t)
-      clearInterval(iv)
-    }
-  }, [scene, reduced])
+    if (!running) return
+    let last = performance.now()
+    const id = setInterval(() => {
+      const now = performance.now()
+      const dt = Math.min(now - last, 120)
+      last = now
+      if (document.hidden) return
+      setT((prev) => Math.min(prev + dt, activated ? AUTO_TOTAL_MS : GATE_MS))
+    }, TICK_MS)
+    return () => clearInterval(id)
+  }, [running, activated])
 
+  // Échap : passage immédiat.
   useEffect(() => {
-    if (scene === 'mission') progressActions.completeMission('intro')
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSkipped(true)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Arrivée : mission « intro » (seule écriture dans la progression) et mémorisation du passage.
+  useEffect(() => {
+    if (scene === 'mission') markIntroDone()
   }, [scene])
 
-  const mode: FieldMode =
-    scene === 'awaken' ? 'form' : scene === 'warp' ? 'warp' : scene === 'anomaly' ? 'anomaly' : 'stars'
+  // Focus à chaque étape : titre de la scène, sauf si le visiteur est sur la barre de contrôles.
+  useEffect(() => {
+    if (lastScene.current === scene) return
+    lastScene.current = scene
+    // À l'arrivée les contrôles disparaissent : le focus doit alors aller au titre de la mission.
+    if (scene !== 'mission' && document.activeElement?.closest('[data-intro-controls]')) return
+    mainRef.current?.querySelector<HTMLElement>('[data-intro-heading]')?.focus({ preventScroll: true })
+  }, [scene])
+
+  // Quand le portail est prêt, le bouton d'activation reçoit le focus si le visiteur n'est pas ailleurs.
+  useEffect(() => {
+    if (!canActivate) return
+    const a = document.activeElement
+    if (a === document.body || a?.hasAttribute('data-intro-heading')) activateRef.current?.focus({ preventScroll: true })
+  }, [canActivate])
+
+  const activate = () => {
+    setActivated(true)
+    setT((prev) => Math.max(prev, GATE_MS))
+  }
+
+  const intensity = scene === 'warp' ? sceneProgress(t, 'warp') : scene === 'anomaly' ? 1 : 0
+  const year = yearAt(t, scene)
+  const showEarth = scene === 'transmission' || scene === 'warp' || scene === 'future'
+  const flash = FLASH[scene]
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-void text-ink">
+    <main
+      ref={mainRef}
+      className={cn(
+        'relative h-dvh w-full overflow-hidden bg-void text-ink [&_[data-intro-heading]]:outline-none',
+        paused && '[&_*]:[animation-play-state:paused]!',
+      )}
+    >
+      <style>{KEYFRAMES}</style>
       <h1 className="sr-only">CHRONOS 2046 — Introduction temporelle</h1>
-      {scene !== 'future' && <ParticleField mode={mode} reduced={reduced} />}
+      <p role="status" className="sr-only">
+        {`Étape ${stepNumber(scene)} sur ${STEP_COUNT} : ${TITLES[scene]}`}
+      </p>
 
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-4 md:px-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-mist" aria-live="polite">
-          Séquence {ORDER.indexOf(scene) + 1}/6
+      <ParticleField mode={MODE[scene]} reduced={false} paused={paused || scene === 'future'} intensity={intensity} />
+
+      {showEarth && (
+        <div
+          className={cn('absolute inset-0 z-[5] transition-opacity duration-700', scene === 'future' ? 'opacity-100' : 'opacity-0')}
+          aria-hidden={scene !== 'future'}
+        >
+          <div className="absolute inset-0" style={scene === 'future' ? { animation: 'intro-zoom 3.4s ease-out both' } : undefined}>
+            <EarthImage />
+          </div>
+        </div>
+      )}
+
+      {flash && (
+        <div
+          key={scene}
+          className="pointer-events-none absolute inset-0 z-30"
+          style={{ background: flash, animation: 'intro-flash 0.8s ease-out both' }}
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-4 md:px-8">
+        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-mist" aria-hidden="true">
+          Séquence {stepNumber(scene)}/{STEP_COUNT}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2" data-intro-controls>
           {scene !== 'mission' && (
-            <button
-              type="button"
-              onClick={() => setScene('mission')}
-              className="border border-white/20 bg-void/60 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
-            >
-              Passer l&apos;introduction
-            </button>
+            <>
+              <button type="button" onClick={() => setSkipped(true)} className={SKIP_CLASS} aria-label="Passer l'introduction">
+                <span className="sm:hidden" aria-hidden="true">Passer</span>
+                <span className="hidden sm:inline" aria-hidden="true">Passer l&apos;introduction</span>
+              </button>
+              <button type="button" onClick={() => setPaused((p) => !p)} className={CONTROL_CLASS}>
+                {paused ? 'Reprendre' : 'Pause'}
+              </button>
+              <button type="button" onClick={onText} className={CONTROL_CLASS}>
+                Version texte
+              </button>
+            </>
           )}
         </div>
       </div>
 
-      {scene === 'awaken' && (
-        <section className="absolute inset-x-0 bottom-[14%] z-10 flex flex-col items-center gap-6 px-6 text-center animate-enter">
-          <p className="font-display text-4xl font-bold tracking-[0.35em] md:text-6xl">CHRONOS</p>
-          <p className="font-mono text-xs uppercase tracking-[0.4em] text-gold">Le Musée de Demain</p>
-          {reduced && <NextButton onClick={next}>Continuer</NextButton>}
-        </section>
-      )}
+      {scene === 'awaken' && <AwakenScene />}
 
       {scene === 'transmission' && (
         <section className="absolute inset-0 z-10 flex items-center justify-center px-4">
           <div className="w-full max-w-2xl border border-cyan/30 bg-void/80 backdrop-blur-sm animate-enter">
-            <div className="flex items-center justify-between border-b border-cyan/20 px-4 py-2 font-mono text-[11px] uppercase tracking-widest">
-              <span className="flex items-center gap-2 text-cyan">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan/20 px-4 py-2 font-mono text-[11px] uppercase tracking-widest">
+              <h2 data-intro-heading tabIndex={-1} className="flex items-center gap-2 font-mono text-[11px] font-normal uppercase tracking-widest text-cyan">
                 <span className="h-2 w-2 rounded-full bg-cyan animate-pulse-soft" aria-hidden="true" />
                 Transmission · 2046
-              </span>
-              <Coordinates />
+              </h2>
+              <Coordinates t={t} />
             </div>
-            <div className="min-h-56 space-y-3 p-5 font-mono text-sm leading-relaxed md:p-8 md:text-base" aria-live="polite">
-              {TRANSMISSION.slice(0, lines).map((l, i) => (
-                <p key={i} className={cn('animate-enter', i === 2 || i === 3 ? 'text-ink' : 'text-mist')}>
-                  {l}
-                </p>
-              ))}
+            <div className="min-h-56 space-y-3 p-5 font-mono text-sm leading-relaxed md:p-8 md:text-base">
+              <TransmissionLines lines={lines} />
             </div>
             <div className="flex flex-col items-start gap-3 border-t border-cyan/20 p-5 md:flex-row md:items-center md:justify-between md:p-8">
               <p className="text-sm text-mist">Destination : 2046 · Durée estimée : 20 ans</p>
               <button
+                ref={activateRef}
                 type="button"
-                onClick={next}
-                disabled={lines < TRANSMISSION.length}
-                className="group relative bg-cyan px-6 py-3 font-display text-sm font-bold uppercase tracking-[0.2em] text-void transition disabled:opacity-30"
+                onClick={activate}
+                disabled={!canActivate}
+                className={cn(
+                  'bg-cyan px-6 py-3 font-display text-sm font-bold uppercase tracking-[0.2em] text-void transition disabled:opacity-30',
+                  canActivate && 'animate-pulse-soft shadow-[0_0_32px_rgba(84,230,231,0.45)]',
+                )}
               >
                 Activer le portail
               </button>
@@ -140,166 +250,15 @@ export function IntroExperience() {
         </section>
       )}
 
-      {scene === 'warp' && (
-        <section className="absolute inset-0 z-10 flex flex-col items-center justify-center">
-          <p className="font-mono text-xs uppercase tracking-[0.4em] text-cyan">Traversée temporelle</p>
-          <p className="font-display text-[22vw] font-bold leading-none tabular-nums md:text-[14rem]" aria-live="polite">
-            {year}
-          </p>
-          <div className="mt-4 h-px w-64 bg-white/10">
-            <div className="h-full bg-cyan transition-all" style={{ width: `${((year - 2026) / 20) * 100}%` }} />
-          </div>
-          {reduced && <NextButton onClick={next}>Arriver en 2046</NextButton>}
-        </section>
-      )}
-
-      {scene === 'future' && (
-        <section className="absolute inset-0 z-10">
-          <Image
-            src="/images/earth-2046.png"
-            alt="La Terre en 2046 vue de l'orbite : un Sahara reverdi, des champs solaires et un anneau d'infrastructures lumineuses"
-            fill
-            priority
-            className="object-cover [animation:chronos-enter_2.4s_ease-out_both]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-6 pb-16 md:pb-24">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope animate-enter">
-              12.02.2046 · Orbite terrestre basse
-            </p>
-            <p className="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight text-balance md:text-7xl animate-enter">
-              Une planète qui a appris à <span className="text-hope">réparer</span>.
-            </p>
-            <p className="mt-4 max-w-xl text-mist animate-enter">
-              Forêts restaurées, énergie partagée, eau accessible. Ce futur n&apos;est pas une prédiction — c&apos;est une
-              possibilité.
-            </p>
-            {reduced && <NextButton onClick={next}>Continuer</NextButton>}
-          </div>
-        </section>
-      )}
-
-      {scene === 'anomaly' && (
-        <section className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-anomaly/5" role="alert">
-          <p className="font-mono text-sm uppercase tracking-[0.4em] text-anomaly">⚠ Anomalie temporelle</p>
-          <p className={cn('font-display text-[22vw] font-bold leading-none tabular-nums text-anomaly md:text-[14rem]', !reduced && 'animate-glitch')}>
-            {year}
-          </p>
-          <p className="max-w-md px-6 text-center text-mist">
-            Rupture du flux détectée. Retour forcé vers 2026. Intégrité des mémoires : 0 %.
-          </p>
-          {reduced && <NextButton onClick={next}>Continuer</NextButton>}
-        </section>
-      )}
+      {scene === 'warp' && <WarpScene year={year} progress={sceneProgress(t, 'warp')} />}
+      {scene === 'future' && <FutureScene />}
+      {scene === 'anomaly' && <AnomalyScene year={year} />}
 
       {scene === 'mission' && (
         <section className="absolute inset-0 z-10 overflow-y-auto">
-          <div className="mx-auto grid min-h-full max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-[1fr_1.1fr]">
-            <div className="relative mx-auto w-full max-w-sm animate-enter">
-              <Fragments />
-            </div>
-            <div className="animate-enter">
-              <p className="font-mono text-xs uppercase tracking-[0.3em] text-gold">2026 · Message de CHRONOS</p>
-              <h2 className="mt-4 font-display text-4xl font-bold leading-[1.05] text-balance md:text-6xl">
-                Les mémoires du futur se sont <span className="text-gold">fragmentées</span>.
-              </h2>
-              <p className="mt-6 max-w-lg leading-relaxed text-mist">
-                L&apos;anomalie a dispersé 18 archives dans les salles du musée. Certaines racontent des réussites
-                réelles de l&apos;humanité entre 2006 et 2026. D&apos;autres décrivent des futurs possibles, encore à
-                construire.
-              </p>
-              <div className="mt-8 border-l-2 border-hope pl-5">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-hope">Votre mission</p>
-                <p className="mt-2 font-display text-xl text-ink md:text-2xl">
-                  Explorer. Restaurer. Comprendre. Puis choisir le futur que vous voulez construire.
-                </p>
-              </div>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/musee"
-                  className="bg-gold px-7 py-4 font-display text-sm font-bold uppercase tracking-[0.2em] text-void hover:bg-ink"
-                >
-                  Entrer dans le musée
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setScene('awaken')}
-                  className="font-mono text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
-                >
-                  Revoir l&apos;introduction
-                </button>
-              </div>
-              <p className="mt-10 font-mono text-[11px] italic text-mist">
-                « Le futur ne se prédit pas. Il se construit. »
-              </p>
-            </div>
-          </div>
+          <MissionPanel onReplay={onReplay} />
         </section>
       )}
     </main>
-  )
-}
-
-function NextButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="mt-6 border border-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
-    >
-      {children}
-    </button>
-  )
-}
-
-function Coordinates() {
-  const [t, setT] = useState(0)
-  useEffect(() => {
-    const iv = setInterval(() => setT((x) => x + 1), 120)
-    return () => clearInterval(iv)
-  }, [])
-  const lat = (18.0735 + Math.sin(t / 9) * 0.0004).toFixed(4)
-  const lon = (15.9582 + Math.cos(t / 7) * 0.0004).toFixed(4)
-  return (
-    <span className="text-mist tabular-nums" aria-label="Coordonnées temporelles">
-      {lat}°N {lon}°O · T+{String(t).padStart(5, '0')}
-    </span>
-  )
-}
-
-function Fragments() {
-  const shards = [
-    'M200 40 L260 120 L200 150 Z',
-    'M260 120 L340 160 L300 230 L200 150 Z',
-    'M300 230 L320 320 L220 300 L200 150 Z',
-    'M220 300 L140 340 L100 260 L200 150 Z',
-    'M100 260 L60 170 L130 110 L200 150 Z',
-    'M130 110 L200 40 L200 150 Z',
-  ]
-  const colors = ['#E9C77B', '#54E6E7', '#50C99A', '#E9C77B', '#54E6E7', '#50C99A']
-  return (
-    <svg viewBox="0 0 400 380" className="w-full" aria-hidden="true">
-      {shards.map((d, i) => (
-        <g
-          key={i}
-          style={{
-            transform: `translate(${Math.cos(i) * 22}px, ${Math.sin(i * 1.7) * 22}px) rotate(${(i - 3) * 4}deg)`,
-            transformOrigin: '200px 190px',
-          }}
-          className="animate-drift"
-        >
-          <path d={d} fill={colors[i]} fillOpacity="0.08" stroke={colors[i]} strokeOpacity="0.7" />
-        </g>
-      ))}
-      <ChronosMarkInline />
-    </svg>
-  )
-}
-
-function ChronosMarkInline() {
-  return (
-    <foreignObject x="170" y="160" width="60" height="60">
-      <ChronosMark className="h-full w-full text-ink/60" />
-    </foreignObject>
   )
 }
