@@ -142,7 +142,7 @@ test.describe('Archives humaines : contenu honnête', () => {
     await page.goto('/archives-humaines')
     const kariko = page.locator('article', { hasText: 'Katalin Karikó' })
     await expect(kariko.locator('blockquote')).toHaveCount(0)
-    await expect(kariko.getByText('Illustration générée, ne représente pas Katalin Karikó')).toBeVisible()
+    await expect(kariko.getByText('Illustration abstraite dessinée en code ; ne représente pas Katalin Karikó')).toBeVisible()
     await expect(kariko.getByRole('link', { name: /Nobel Prize/ })).toBeVisible()
     // Les récits fictifs gardent leur citation et leur mention.
     const mariem = page.locator('article', { hasText: 'Mariem Ould' })

@@ -160,3 +160,33 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - Fusions : T02c, T07, T03 ; T04 branché sur `TOTAL_ARCHIVES`/`roomTotal`.
 - **G1 : validé sur les commandes** (install, typecheck, lint, test, build, audit prod, headers, Dialog en e2e navigateur). **Réserve** : les « 18 » et « /3 » écrits en dur subsistent dans passeport, épilogue, hall, exposition et intro ; leur correction est portée par T05a/T05c/T06 (critères de G2). Les captures avant/après de T02b n'ont pas été comparées.
 - **Prochaines tâches** : T05a, T05b, T05c, T06 (vague 2) ; T15 en cours ; puis T14.
+
+### T15 — Performance des images (2026-12-02) — testé (mesures de laboratoire)
+
+- **Résumé** : WebP/AVIF (960/640 px) générés par `scripts/optimize-images.mjs` (60 fichiers) ; optimiseur d'images Next activé (`formats` avif/webp, `deviceSizes`) ; `docs/PERF.md`, `scripts/measure-lcp.mjs`.
+- **Mesures réelles** (docs/PERF.md) : héros 12 957 374 o (PNG) → 747 320 o (WebP, ÷17) / 471 726 o (AVIF, ÷27). LCP de laboratoire, médiane de 5 exécutions, Chromium 159, Pixel 7, CPU ×4, 1,6 Mbit/s, 150 ms, `next start` local : `/salles/gaia` 10 768 → 1 572 ms ; `/salles/aqua` 11 824 → 1 996 ms ; exposition 10 844 → 1 588 ms.
+- **Non mesuré** : LCP de `/`, Lighthouse, desktop, terrain, comportement et quotas Vercel (transformation d'images).
+
+### T05b — Timeline (2026-12-02) — testé
+
+- Passé (« Faits vérifiés ») et futur (« Scénarios fictifs ») distincts par texte, trait et bordure ; filtres salle/nature (`aria-pressed`) ; aperçu sur `Dialog` ; bandeau unique sans recouvrement ; totaux dérivés. 11 tests unitaires + 12 e2e (320 et 1440 px, clavier, mouvement réduit). Limite : un test e2e 44 px avec tolérance sous-pixel (43,9). Axe et lecteur d'écran non faits.
+
+### T05c — Passeport, épilogue, démo (2026-12-02) — testé
+
+- Compteurs dérivés ; épilogue court dès 0 %, complet à 100 % ; mode démo isolé (`demoActions`, bandeau explicite, clé réelle strictement inchangée, vérifié en e2e) ; reset par `Dialog` ; données locales expliquées ; `humans/` : blockquote conditionnel, `imageNote` et sources visibles. 13 e2e. **Limites** : la démo ne s'applique qu'au passeport et à `/final` (hall et salles lisent la progression réelle) ; zoom 200 %, axe, lecteur d'écran non faits.
+
+### T06 — Portail temporel (2026-12-02) — testé
+
+- Séquence 19,4 s → 13,2 s (mesure temps réel 13,1–13,8 s) ; Passer en premier Tab, Échap, Pause/Reprendre, version texte, mouvement réduit ; un seul `role="status"` ; visiteur de retour (`chronos-2046:intro-seen`, `?intro=1`) ; TOTAL_ARCHIVES ; erreurs ESLint corrigées. 10 tests unitaires + 18 e2e (axe : aucune violation critique/sérieuse sur l'écran de mission). **Non mesuré** : fluidité (fps), lecteur d'écran. Le hall n'a pas de lien « Revoir l'introduction » (à ajouter en T05a/T11).
+
+### Intégrité des contenus (2026-12-02)
+
+- `portrait-scientist.png` (badge « ROSTOVA », sur la carte de Karikó) **supprimé** et remplacé par `illustration-mrna.png`, illustration abstraite dessinée en code (`scripts/make-mrna-illustration.mjs`), étiquetée comme telle. Aucune citation attribuée à une personne réelle (tests de données).
+- `progressActions.restoreAll` supprimé ; `reset()` efface aussi la clé v0.
+- **Liste de vérification manuelle** (SOURCES.md) : pages Nobel, ONU, Safaricom, EUR-Lex, UNFCCC (illisibles par l'outil) ; participation de la Mauritanie à la Grande Muraille Verte ; chiffres du Cap (source secondaire) ; origine/licence des illustrations des salles (« à confirmer, v0 probable »).
+
+### Régression après intégration (T15, T05b, T05c, T06) — 2026-12-02
+
+- `pnpm typecheck` 0 erreur ; `pnpm lint` 0 erreur, 1 avertissement (`final-experience.tsx:26`, corrigé par T05c selon l'agent, à revérifier) ; `pnpm test` **125/125** ; `pnpm exec playwright test` (desktop + mobile, serveur propre) **88/88**.
+- Premier passage : 4 échecs — 2 tests e2e périmés après le changement d'image de Karikó (corrigés), 2 par arrondi sous-pixel (43,99997 px) — pas de régression produit.
+- **T05a (hall, salles, expositions) toujours en cours** ; **G2 non validé** tant qu'il n'est pas intégré. Tests e2e Lab et Dialog inclus dans les 88.

@@ -61,14 +61,14 @@ test.describe('Timeline : mise en page', () => {
       expect(await filterButtons.count()).toBeGreaterThanOrEqual(9)
       for (const b of await filterButtons.all()) {
         const box = (await b.boundingBox())!
-        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.height).toBeGreaterThanOrEqual(43.9) // tolérance de rendu sous-pixel
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(size.width + 0.5)
       }
       for (const c of (await cards(page).all()).slice(0, 6)) {
         await c.scrollIntoViewIfNeeded()
         const box = (await c.boundingBox())!
-        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.height).toBeGreaterThanOrEqual(43.9) // tolérance de rendu sous-pixel
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(size.width + 0.5)
       }
@@ -156,7 +156,7 @@ test.describe('Timeline : aperçu sur le Dialog commun', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
       const box = (await dialog.getByRole('button', { name: 'Fermer' }).boundingBox())!
-      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(43.9) // tolérance de rendu sous-pixel
       expect(box.x + box.width).toBeLessThanOrEqual(size.width + 0.5)
 
       await page.keyboard.press('Escape')
