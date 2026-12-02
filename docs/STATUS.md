@@ -226,7 +226,7 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 | /flux | mobile | 67 | 100 | 100 | 100 | 2,9 s | 2 230 ms | 0 |
 | /labo | mobile | 84 | 100 | 100 | 100 | 3,1 s | 420 ms | 0 |
 
-- **Constat** : desktop excellent ; **mobile en dessous de l'objectif** (LCP ≤ 2,5 s non atteint ; TBT élevé sur hall et timeline). Causes principales : évaluation de scripts et style/layout. Passe d'optimisation **T15b lancée** ; mesures finales à consigner après fusion. Rapports JSON : `artifacts/lighthouse/`.
+- **⚠ CORRECTION (2026-12-02, après T15b)** : les valeurs de TBT de ce tableau (460 à 2 830 ms) et les scores de performance mobile (65 à 84) **sont des artefacts de charge machine** : elles ont été mesurées pendant que cinq agents tournaient en parallèle (charge 10 à 24 sur 12 cœurs). En mode simulé, Lighthouse enregistre la trace sans ralentissement puis la multiplie ×4 : la charge fait exploser le TBT. Trois exécutions successives du même build ont donné perf 93 / 72 / 58 (TBT 82 / 1 370 / 2 298 ms). **Ne pas utiliser ce tableau.** Mesures fiables : section suivante. Seule la mesure desktop (perf 100) et les scores d'accessibilité/bonnes pratiques/SEO restent valables.
 - L'accessibilité 96 de l'exposition correspond au contraste des numéros (en cours de correction par T14b).
 
 ### T10 — Capsule temporelle locale (2026-12-02) — testé (e2e Chromium, axe)
@@ -260,3 +260,26 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - Après intégration de T14b : `pnpm typecheck` 0 erreur ; `pnpm lint` 0 erreur, 1 avertissement (`scripts/make-mrna-illustration.mjs`) ; `pnpm test` **254/254** ; `pnpm audit --prod` aucune vulnérabilité ; `pnpm exec playwright test` desktop + mobile **249 réussis, 2 ignorés (clavier, réservés au desktop), 0 échec** après correction d'un test instable (voir ci-dessus).
 - Critères G3 : portail 13,2 s mesuré, pause/saut ✅ ; mouvement réduit (émulation) ✅ ; Future Engine 99/100/101, invalides, déterminisme ✅ ; mission du Lab seulement par simulation enregistrée ✅ ; Memory Challenge 27 défis, réussite et nouvel essai en e2e et au clavier ✅ ; poids des images mesuré ✅ (docs/PERF.md).
 - **Réserves** : LCP mobile hors objectif (voir Lighthouse ; T15b en cours) ; vérifications humaines non faites (lecteur d'écran, zoom 200 %, autres navigateurs).
+
+### T15b — Performance mobile (2026-12-02) — mesuré
+
+- **Changements** (agent, fusionnés) : particules visibles seulement et limitées à 16 sur mobile, `contain` sur l'atmosphère du hall, entrée de page en opacité + transform (plus de `blur`), `backdrop-blur` réservé à md+, grain masqué sur mobile, SVG du portail et des motifs fusionnés (72 `<line>` → 2 `<path>`), lignes de la timeline mémoïsées, visite guidée en `next/dynamic`. Mesuré (Pixel 7, CPU ×1, repos, `/musee`) : nœuds DOM 792 → 427 (−46 %) ; animations infinies au palier 0 : 44 → 10 ; thread principal au repos 80 → 53 ms/s. Comparaison de pixels avant/après : desktop identique, mobile écart moyen ≤ 1,4/255 ; les 5 paliers restent distincts. Risques visuels mobiles subtils : halo du portail plus resserré, en-tête plus opaque, grain absent, particules des paliers hauts immobiles.
+- **Non retenu** : `content-visibility:auto` (rogne les anneaux de focus, fausse `scrollIntoView`), `will-change` (aucun gain mesuré).
+
+### Mesures Lighthouse fiables (2026-12-02) — porte G5 partielle
+
+Conditions : build de production local, Lighthouse 12, Chromium 159, mobile, **machine au repos** (charge < 1,5), **médiane de 3 exécutions**, `scripts/lighthouse-run.mjs`. Détail : `artifacts/lighthouse/summary.json`.
+
+| Route | Simulé : Perf / LCP / TBT | Devtools : Perf / LCP / TBT | A11y | Bonnes prat. | SEO | CLS |
+|---|---|---|---|---|---|---|
+| /musee | 92 / 3,21 s / 133 ms | 97 / 1,87 s / 146 ms | 100 | 100 | 100 | 0 |
+| /salles/gaia | 93 / 3,14 s / 64 ms | 96 / 1,85 s / 134 ms | 100 | 100 | 100 | 0 |
+| /exposition/grande-muraille-verte | 92 / 3,27 s / 66 ms | 98 / 1,87 s / 114 ms | 100 | 100 | 100 | 0 |
+| /flux | 92 / 3,25 s / 68 ms | 95 / 1,87 s / 224 ms | 100 | 100 | 100 | 0 |
+| /labo | 93 / 3,03 s / 120 ms | 98 / 1,90 s / 92 ms | 100 | 100 | 100 | 0 |
+| /terre | **80 / 3,80 s / 366 ms** | 95 / 1,98 s / 211 ms | 100 | 100 | 100 | 0 |
+| /capsule | 91 / 3,10 s / 182 ms | 98 / 1,84 s / 101 ms | 100 | 100 | 100 | 0 |
+
+- **Objectif LCP ≤ 2,5 s** : **atteint avec la limitation devtools** (1,8 à 2,0 s), **non atteint en mode simulé** (3,0 à 3,8 s, plancher ≈ 3,0 s quelle que soit la page : ≈ 320 Ko critiques dont 94 Ko de polices et 190 Ko de JavaScript). Pistes (non mesurées) : docs/PERF.md § 7.2 (réduction des polices, JS du framework). `/terre` est la plus lourde (d3-geo + world-atlas) : chargement différé à envisager.
+- **Accessibilité Lighthouse 100 sur les 7 routes** (l'exposition, à 96 auparavant, est corrigée). Cela ne remplace ni axe sur les états interactifs, ni les vérifications humaines.
+- Ni mesure sur appareil réel ni mesure de terrain.
