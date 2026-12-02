@@ -4,8 +4,11 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Share2 } from 'lucide-react'
 import { ARCHIVES, getRoom } from '@/lib/museum-data'
-import { progressActions, useProgress } from '@/lib/progress'
+import { demoActions, useDemoMode, useProgress } from '@/lib/progress'
+import { useReducedMotion } from '@/lib/motion'
+import { MISSION_IDS } from '@/lib/progress-core'
 import { Portal } from '@/components/chronos/primitives'
+import { DemoBanner } from '@/components/passport/demo-banner'
 
 const LINES = [
   'Vous avez exploré notre passé.',
@@ -14,22 +17,57 @@ const LINES = [
   'Il commence avec vous.',
 ]
 
-export function FinalExperience() {
-  const { restored, ratio, isRestored, missions } = useProgress()
-  const [step, setStep] = useState(0)
-  const [copied, setCopied] = useState(false)
-  const complete = ratio === 1
+/** Épilogue complet : accomplissement supplémentaire à 100 %. Monté uniquement quand le portail est restauré. */
+function FullEpilogue({ reduced }: { reduced: boolean }) {
+  const [revealed, setRevealed] = useState(0)
+  // État dérivé : avec mouvement réduit, tout est visible immédiatement, sans effet ni minuterie.
+  const step = reduced ? LINES.length : revealed
 
   useEffect(() => {
-    if (!complete) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return setStep(LINES.length)
-    const iv = setInterval(() => setStep((s) => (s >= LINES.length ? s : s + 1)), 1700)
+    if (reduced) return
+    const iv = setInterval(() => setRevealed((s) => Math.min(LINES.length, s + 1)), 1700)
     return () => clearInterval(iv)
-  }, [complete])
+  }, [reduced])
+
+  const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(16px)' })
+  return (
+    <section aria-labelledby="epilogue-complet" className="mt-16 w-full border-t border-hope/30 pt-12">
+      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-hope">Accomplissement · portail restauré</p>
+      <h2 id="epilogue-complet" className="sr-only">
+        Épilogue complet
+      </h2>
+      <div className="mt-8 space-y-3">
+        {LINES.map((l, i) => (
+          <p
+            key={l}
+            className={`font-display text-3xl font-bold leading-tight text-balance md:text-6xl ${reduced ? '' : 'transition-all duration-1000'} ${
+              i === LINES.length - 1 ? 'text-hope' : 'text-ink'
+            }`}
+            style={fade(step > i)}
+          >
+            {l}
+          </p>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function FinalExperience() {
+  const real = useProgress()
+  const demo = useDemoMode()
+  const reduced = useReducedMotion()
+  const [copied, setCopied] = useState(false)
+
+  // Mode démonstration (CHR-17) : l'état affiché est celui de la session de démonstration ;
+  // la progression réelle n'est ni lue pour l'affichage ni modifiée.
+  const demoActive = demo.restoredCount > 0
+  const { restoredCount, total, remaining, isRestored, missions } = demoActive ? demo : real
+  const ratio = demoActive ? demo.ratio : real.ratio
+  const complete = total > 0 && remaining === 0
 
   const share = async () => {
-    const text = `J'ai restauré ${restored.length}/18 mémoires de l'humanité au musée CHRONOS 2046. Le futur ne se prédit pas. Il se construit.`
+    const text = `J'ai restauré ${restoredCount} mémoire${restoredCount > 1 ? 's' : ''} de l'humanité sur ${total} au musée CHRONOS 2046. Le futur ne se prédit pas. Il se construit.`
     try {
       if (navigator.share) await navigator.share({ title: 'CHRONOS 2046', text, url: window.location.origin })
       else {
@@ -39,9 +77,11 @@ export function FinalExperience() {
     } catch {}
   }
 
+  const btn = 'inline-flex min-h-11 items-center justify-center px-6 py-3.5 font-mono text-xs uppercase tracking-widest'
+
   return (
     <div
-      className="relative min-h-[calc(100dvh-4rem)] overflow-hidden transition-colors duration-[3000ms]"
+      className={`relative min-h-[calc(100dvh-4rem)] overflow-hidden ${reduced ? '' : 'transition-colors duration-[3000ms]'}`}
       style={{ background: complete ? 'radial-gradient(ellipse at 50% 40%, #1d4a48 0%, #102434 45%, #080D16 100%)' : undefined }}
     >
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -59,10 +99,10 @@ export function FinalExperience() {
                 x2="500"
                 y2="450"
                 stroke={color}
-                strokeOpacity={on ? 0.5 : 0.06}
+                strokeOpacity={on ? 0.3 : 0.06}
                 strokeDasharray="600"
                 strokeDashoffset={on ? 0 : 600}
-                style={{ transition: `stroke-dashoffset 2s ease-out ${i * 90}ms` }}
+                style={{ transition: reduced ? 'none' : `stroke-dashoffset 2s ease-out ${i * 90}ms` }}
               />
               <circle cx={x} cy={y} r={on ? 6 : 3} fill={on ? color : '#94A3B8'} opacity={on ? 1 : 0.3} />
             </g>
@@ -70,75 +110,74 @@ export function FinalExperience() {
         })}
       </svg>
 
-      <div className="relative mx-auto flex max-w-5xl flex-col items-center px-6 py-16 text-center md:py-24">
+      <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 py-12 text-center sm:px-6 md:py-24">
+        {demoActive && <DemoBanner className="mb-10 w-full text-left" />}
+
         <div className="w-60 md:w-80">
           <Portal intensity={ratio}>
             <span className="font-mono text-[10px] uppercase tracking-widest text-ink">
-              {complete ? 'Portail restauré' : `${restored.length}/18`}
+              {complete ? 'Portail restauré' : `${restoredCount}/${total}`}
             </span>
           </Portal>
         </div>
 
+        {/* Conclusion courte (CHR-12) : accessible à tout visiteur, quelle que soit sa progression. */}
+        <h1 className="mt-12 font-display text-4xl font-bold leading-tight text-balance md:text-6xl">
+          Le futur ne se prédit pas.
+          <br />
+          <span className="text-hope">Il se construit.</span>
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80">
+          Ce musée a mêlé des faits historiques sourcés et des scénarios imaginés, toujours distingués. Aucun n&apos;est une prédiction :
+          ce sont des pistes pour agir dès aujourd&apos;hui.
+        </p>
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Link href="/labo" className={`${btn} bg-hope text-void hover:bg-ink`}>
+            Construire mon futur
+          </Link>
+          <Link href="/musee" className={`${btn} border border-white/30 hover:border-cyan hover:text-cyan`}>
+            {complete ? "Continuer l'exploration" : 'Retourner au hall'}
+          </Link>
+          {restoredCount > 0 && !demoActive && (
+            <button type="button" onClick={share} className={`${btn} gap-2 border border-white/30 hover:border-hope hover:text-hope`}>
+              <Share2 className="h-4 w-4" aria-hidden="true" /> Partager mon voyage
+            </button>
+          )}
+        </div>
+        <p className="mt-4 text-sm text-hope" role="status">
+          {copied ? 'Message copié dans le presse-papiers.' : ''}
+        </p>
+
         {complete ? (
-          <>
-            <h1 className="sr-only">Épilogue — Le portail est restauré</h1>
-            <div className="mt-12 space-y-3" aria-live="polite">
-              {LINES.map((l, i) => (
-                <p
-                  key={l}
-                  className="font-display text-3xl font-bold leading-tight text-balance transition-all duration-1000 md:text-6xl"
-                  style={{
-                    opacity: step > i ? 1 : 0,
-                    transform: step > i ? 'none' : 'translateY(16px)',
-                    color: i === LINES.length - 1 ? '#50C99A' : '#F4F5F7',
-                  }}
-                >
-                  {l}
-                </p>
-              ))}
-            </div>
-            <div
-              className="mt-14 flex flex-wrap justify-center gap-4 transition-opacity duration-1000"
-              style={{ opacity: step >= LINES.length ? 1 : 0 }}
-            >
-              <button type="button" onClick={share} className="flex items-center gap-2 bg-hope px-6 py-3.5 font-mono text-xs uppercase tracking-widest text-void hover:bg-ink">
-                <Share2 className="h-4 w-4" aria-hidden="true" /> Partager mon voyage
-              </button>
-              <Link href="/labo" className="border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-widest hover:border-cyan hover:text-cyan">
-                Construire mon futur
-              </Link>
-              <Link href="/musee" className="px-6 py-3.5 font-mono text-xs uppercase tracking-widest text-mist hover:text-ink">
-                Continuer l&apos;exploration
-              </Link>
-            </div>
-            <p className="mt-4 text-sm text-hope" aria-live="polite">{copied ? 'Message copié dans le presse-papiers.' : ''}</p>
-            <p className="mt-10 font-mono text-[11px] text-mist">
-              {restored.length} archives · {missions.length}/6 missions · CHRONOS 2046 — Nuit de l&apos;Info 2026
-            </p>
-          </>
+          <FullEpilogue reduced={reduced} />
         ) : (
-          <>
-            <h1 className="mt-12 font-display text-4xl font-bold leading-tight md:text-6xl">
-              Le portail n&apos;est pas encore <span className="text-anomaly">restauré</span>.
-            </h1>
-            <p className="mt-6 max-w-lg text-mist">
-              Il reste {18 - restored.length} mémoires dispersées dans le musée. Chaque archive restaurée reconnecte un fil de
-              lumière vers le portail.
+          <section aria-labelledby="epilogue-verrou" className="mt-14 max-w-lg border border-dashed border-white/20 p-5 text-left sm:p-6">
+            <h2 id="epilogue-verrou" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
+              Épilogue complet
+            </h2>
+            <p className="mt-3 text-mist">
+              {restoredCount} mémoire{restoredCount > 1 ? 's' : ''} restaurée{restoredCount > 1 ? 's' : ''} sur {total}. Restaurer les {remaining}{' '}
+              {remaining > 1 ? 'dernières' : 'dernière'} débloque l&apos;épilogue complet, un accomplissement supplémentaire : la conclusion
+              ci-dessus vous est déjà acquise.
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-4">
-              <Link href="/musee" className="bg-gold px-6 py-3.5 font-mono text-xs uppercase tracking-widest text-void hover:bg-ink">
-                Retourner au hall
-              </Link>
-              <button
-                type="button"
-                onClick={() => progressActions.restoreAll()}
-                className="border border-white/20 px-6 py-3.5 font-mono text-xs uppercase tracking-widest hover:border-cyan hover:text-cyan"
-              >
-                Mode jury : restaurer toutes les mémoires
-              </button>
-            </div>
-          </>
+            <Link href="/musee" className="mt-4 inline-flex min-h-11 items-center text-cyan underline underline-offset-4">
+              Retourner au hall
+            </Link>
+            {!demoActive && (
+              <p className="mt-4 border-t border-white/10 pt-4 text-sm text-mist">
+                Pour une présentation, le{' '}
+                <button type="button" onClick={() => demoActions.restoreAll()} className="min-h-11 px-1 text-gold underline underline-offset-4">
+                  mode démonstration
+                </button>{' '}
+                affiche un musée restauré sans toucher à votre progression.
+              </p>
+            )}
+          </section>
         )}
+
+        <p className="mt-10 font-mono text-[11px] text-mist">
+          {restoredCount} archive{restoredCount > 1 ? 's' : ''} · {demoActive ? 'démonstration' : `${missions.length}/${MISSION_IDS.length} missions`} · CHRONOS 2046 — Nuit de l&apos;Info 2026
+        </p>
       </div>
     </div>
   )
