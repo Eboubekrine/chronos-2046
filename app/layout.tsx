@@ -10,13 +10,36 @@ const plexMono = IBM_Plex_Mono({
   variable: '--font-plex-mono',
 })
 
+/** URL publique du site, facultative : `NEXT_PUBLIC_SITE_URL` (aucun domaine n'est supposé). */
+function siteUrl(): URL | undefined {
+  const brut = process.env.NEXT_PUBLIC_SITE_URL
+  if (!brut) return undefined
+  try {
+    return new URL(brut)
+  } catch {
+    return undefined
+  }
+}
+
+const TITRE = 'CHRONOS 2046 — Le Musée de Demain'
+const DESCRIPTION =
+  "Une aventure temporelle immersive : restaurez les mémoires de l'humanité entre 2006 et 2046. Le futur ne se prédit pas. Il se construit."
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: {
-    default: 'CHRONOS 2046 — Le Musée de Demain',
+    default: TITRE,
     template: '%s · CHRONOS 2046',
   },
-  description:
-    "Une aventure temporelle immersive : restaurez les mémoires de l'humanité entre 2006 et 2046. Le futur ne se prédit pas. Il se construit.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    locale: 'fr_FR',
+    siteName: 'CHRONOS 2046',
+    title: TITRE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: 'summary', title: TITRE, description: DESCRIPTION },
   generator: 'v0.app',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],

@@ -182,6 +182,15 @@ export function MuseumHall() {
             ))}
           </ul>
         </nav>
+
+        <p className="mt-10 text-sm text-mist">
+          <Link
+            href="/?intro=1"
+            className="inline-flex min-h-11 items-center underline decoration-white/30 underline-offset-4 hover:text-cyan hover:decoration-cyan"
+          >
+            Revoir l&apos;introduction
+          </Link>
+        </p>
       </div>
 
       <GuidedTour open={tourOpen} onClose={() => setTourOpen(false)} />
