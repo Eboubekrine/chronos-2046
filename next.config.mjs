@@ -2,7 +2,7 @@ const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   {
     // Next injects inline bootstrap scripts; 'unsafe-inline' for scripts is the documented trade-off
     // (docs/11-SECURITY.md) until a nonce-based CSP is adopted. No third-party origins are allowed.
