@@ -196,7 +196,7 @@ test.describe('Memory Challenge : mouvement réduit', () => {
   })
 })
 
-test.describe('Memory Challenge : clavier et lecteur d’écran', () => {
+test.describe('Memory Challenge : clavier et sémantique ARIA (sans lecteur d’écran réel)', () => {
   test('fait ou fiction au clavier seul, focus sur le résultat, une seule région aria-live', async ({ page, browserName }, info) => {
     test.skip(info.project.name === 'mobile', 'parcours clavier : projet desktop')
     expect(browserName).toBeTruthy()

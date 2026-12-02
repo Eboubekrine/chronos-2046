@@ -28,6 +28,11 @@ for (const id of PICKS) {
     await root.scrollIntoViewIfNeeded()
     await page.waitForTimeout(500)
     const base = `${dir}/memory-challenge-${c.type}`
+    // Un header fixe est normalement utile pendant la visite, mais Playwright
+    // l'inclut au milieu d'une capture d'élément après scroll. On le masque
+    // uniquement pour ces deux gros plans afin que la preuve montre le défi.
+    const header = page.locator('header').first()
+    await header.evaluate((element) => { element.style.visibility = 'hidden' })
     await root.screenshot({ path: `${base}-1-initial.png` })
     // réponse incorrecte : vraie inversion pour fait/fiction ; pour les autres types, validation sans réponse correcte
     if (c.type === 'fact-or-fiction') {
@@ -42,6 +47,7 @@ for (const id of PICKS) {
     }
     await page.waitForTimeout(500)
     await root.screenshot({ path: `${base}-2-reponse-incorrecte.png` })
+    await header.evaluate((element) => { element.style.visibility = '' })
     await fillChallenge(page, c)
     await root.getByTestId('challenge-validate').click()
     await page.waitForTimeout(2600)

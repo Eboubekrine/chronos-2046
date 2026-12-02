@@ -213,9 +213,9 @@ export function FutureLab() {
           Aucun score global : un futur se lit indicateur par indicateur, car améliorer l&apos;un coûte souvent à un autre. Modèle
           pédagogique fictif, version {ENGINE_VERSION}.
         </p>
-        <ul className="mt-6 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-8 grid list-none gap-x-8 gap-y-7 p-0 md:grid-cols-2 xl:grid-cols-3">
           {sim.indicators.map((i) => (
-            <li key={i.key} className="min-w-0 border border-white/10 bg-void/80 p-4 sm:p-5">
+            <li key={i.key} className="min-w-0 border-t border-white/15 pt-4">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-medium">{i.label}</h3>
                 <p className="font-mono text-sm tabular-nums">

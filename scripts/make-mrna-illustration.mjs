@@ -2,7 +2,7 @@
 // Illustration abstraite « ARN messager » (sans visage, sans personne réelle), dessinée en code.
 // Sortie : public/images/illustration-mrna.png (1408×768), puis `node scripts/optimize-images.mjs` pour les variantes.
 import { createRequire } from 'node:module'
-import { readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { readdirSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 

@@ -24,6 +24,16 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Next 16.4 active le CLI TypeScript par défaut. Sous Node 24, son processus
+  // détaché peut terminer avant que `--showConfig` ait vidé stdout, ce qui fait
+  // échouer le build webpack alors que `tsc --noEmit` est vert. L'API du
+  // TypeScript 5.7.3 verrouillé fournit le même contrôle sans ce défaut.
+  experimental: {
+    useTypeScriptCli: false,
+    // Le worker webpack masque ses diagnostics et peut être bloqué dans les
+    // environnements CI/sandbox. Le build reste parallèle au niveau webpack.
+    webpackBuildWorker: false,
+  },
   // T15 : l'optimiseur Next est actif (hébergement Vercel / `next start`, pas d'export statique :
   // docs/14-DEPLOYMENT.md). Les sources (public/images/*.png, 1376-1408 px de large) sont servies en
   // AVIF puis WebP à la largeur demandée. Si un export statique devenait nécessaire, remettre

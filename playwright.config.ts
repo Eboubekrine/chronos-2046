@@ -12,7 +12,10 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
+    // Permet au lead de réutiliser un build de production déjà lancé pour la
+    // régression complète et les preuves visuelles. En CI, Playwright lance
+    // toujours la commande quand aucun serveur ne répond sur ce port.
+    reuseExistingServer: true,
     timeout: 240_000,
   },
   projects: [
