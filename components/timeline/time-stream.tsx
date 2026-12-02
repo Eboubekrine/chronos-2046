@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, getArchive, getRoom, type Archive, type RoomSlug } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
@@ -36,6 +36,9 @@ const waveTile = (color: string, dashed: boolean) =>
     `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='240'><path d='M60 0 C 100 60, 100 60, 60 120 S 20 180, 60 240' fill='none' stroke='${color}' stroke-width='2' ${dashed ? "stroke-dasharray='6 8'" : ''}/><path d='M60 0 C 90 60, 90 60, 60 120 S 30 180, 60 240' fill='none' stroke='${color}' stroke-opacity='0.35' stroke-width='8' ${dashed ? "stroke-dasharray='2 12'" : ''}/></svg>`,
   )}")`
 
+/** Motifs de la rivière, calculés une seule fois (et non à chaque rendu). */
+const WAVE = { gold: waveTile(GOLD, false), hope: waveTile(HOPE, true) }
+
 const PHASE_LABEL: Record<Phase, string> = {
   passe: '◆ Passé vérifié',
   present: '● Présent',
@@ -50,7 +53,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 ]
 
 export function TimeStream() {
-  const { isRestored } = useProgress()
+  const { restored } = useProgress()
   const reduced = useReducedMotion()
   const [themes, setThemes] = useState<RoomSlug[]>([])
   const [status, setStatus] = useState<StatusFilter>('tous')
@@ -68,6 +71,8 @@ export function TimeStream() {
     return m
   }, [byYear])
   const filtered = themes.length > 0 || status !== 'tous'
+  // T15b : références stables pour que les lignes mémoïsées ne se re-rendent pas à chaque changement d'année courante.
+  const restoredIds = useMemo(() => new Set(restored.map((r) => r.id)), [restored])
 
   useEffect(() => {
     const root = listRef.current
@@ -95,65 +100,17 @@ export function TimeStream() {
   const phase = phaseOf(current)
   const span = LAST_YEAR - FIRST_YEAR
 
-  const renderYear = (y: number) => {
-    const events = byYear.get(y) ?? []
-    const future = y > PRESENT_YEAR
-    const present = y === PRESENT_YEAR
-    const active = current === y
-    if (events.length === 0 && !present) {
-      const labelled = y % 10 === 0 || y === FIRST_YEAR || y === LAST_YEAR
-      return (
-        <li key={y} id={`annee-${y}`} data-year={y} aria-hidden="true" className="relative h-6 scroll-mt-36">
-          <span
-            className={cn(
-              'absolute left-[30px] top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full md:left-1/2',
-              future ? 'bg-hope/70' : 'bg-gold/70',
-              active && 'bg-cyan',
-            )}
-          />
-          {labelled && (
-            <span className="absolute left-16 top-1/2 -translate-y-1/2 font-mono text-[11px] tabular-nums text-mist md:left-1/2 md:ml-8">
-              {y}
-            </span>
-          )}
-        </li>
-      )
-    }
-    return (
-      <li key={y} id={`annee-${y}`} data-year={y} className={cn('relative scroll-mt-36 py-5', present && 'min-h-24')}>
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute left-[30px] top-5 z-10 flex h-8 min-w-[3.25rem] -translate-x-1/2 items-center justify-center border bg-void px-1.5 font-mono text-xs tabular-nums motion-safe:transition-colors md:left-1/2',
-            present
-              ? 'border-cyan text-cyan ring-4 ring-cyan/20'
-              : future
-                ? 'border-dashed border-hope text-hope'
-                : 'border-gold text-gold',
-            active && !present && 'bg-deep',
-          )}
-        >
-          {y}
-        </span>
-        {present && (
-          <p className="pb-4 pl-16 pt-1 font-mono text-xs uppercase tracking-widest text-cyan md:absolute md:left-1/2 md:top-5 md:ml-12 md:p-0 md:leading-8">
-            ● Vous êtes ici
-          </p>
-        )}
-        <div className={cn('space-y-4 pl-16 md:pl-0', present && events.length === 0 && 'hidden')}>
-          {events.map((a) => (
-            <EventCard
-              key={a.id}
-              archive={a}
-              left={sides.get(a.id) ?? true}
-              restored={isRestored(a.id)}
-              onOpen={() => setSelected(a)}
-            />
-          ))}
-        </div>
-      </li>
-    )
-  }
+  const renderYear = (y: number) => (
+    <YearRow
+      key={y}
+      y={y}
+      events={byYear.get(y)}
+      sides={sides}
+      restoredIds={restoredIds}
+      active={current === y}
+      onOpen={setSelected}
+    />
+  )
 
   return (
     <div className="relative">
@@ -259,7 +216,7 @@ export function TimeStream() {
 
       <nav
         aria-label="Repères temporels"
-        className="sticky top-[calc(4rem+1px)] z-30 mt-6 border-b border-white/10 bg-void/90 backdrop-blur-md"
+        className="sticky top-[calc(4rem+1px)] z-30 mt-6 border-b border-white/10 bg-void/90 md:backdrop-blur-md"
       >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 md:px-8">
           <p className="min-w-0 lg:hidden">
@@ -395,6 +352,75 @@ export function TimeStream() {
   )
 }
 
+const NO_EVENTS: Archive[] = []
+
+/** Une année de la rivière. Mémoïsée : seule la ligne qui devient (ou cesse d'être) active se re-rend au défilement. */
+const YearRow = memo(function YearRow({
+  y,
+  events = NO_EVENTS,
+  sides,
+  restoredIds,
+  active,
+  onOpen,
+}: {
+  y: number
+  events?: Archive[]
+  sides: Map<string, boolean>
+  restoredIds: Set<string>
+  active: boolean
+  onOpen: (a: Archive) => void
+}) {
+  const future = y > PRESENT_YEAR
+  const present = y === PRESENT_YEAR
+  if (events.length === 0 && !present) {
+    const labelled = y % 10 === 0 || y === FIRST_YEAR || y === LAST_YEAR
+    return (
+      <li id={`annee-${y}`} data-year={y} aria-hidden="true" className="relative h-6 scroll-mt-36">
+        <span
+          className={cn(
+            'absolute left-[30px] top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full md:left-1/2',
+            future ? 'bg-hope/70' : 'bg-gold/70',
+            active && 'bg-cyan',
+          )}
+        />
+        {labelled && (
+          <span className="absolute left-16 top-1/2 -translate-y-1/2 font-mono text-[11px] tabular-nums text-mist md:left-1/2 md:ml-8">
+            {y}
+          </span>
+        )}
+      </li>
+    )
+  }
+  return (
+    <li id={`annee-${y}`} data-year={y} className={cn('relative scroll-mt-36 py-5', present && 'min-h-24')}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute left-[30px] top-5 z-10 flex h-8 min-w-[3.25rem] -translate-x-1/2 items-center justify-center border bg-void px-1.5 font-mono text-xs tabular-nums motion-safe:transition-colors md:left-1/2',
+          present
+            ? 'border-cyan text-cyan ring-4 ring-cyan/20'
+            : future
+              ? 'border-dashed border-hope text-hope'
+              : 'border-gold text-gold',
+          active && !present && 'bg-deep',
+        )}
+      >
+        {y}
+      </span>
+      {present && (
+        <p className="pb-4 pl-16 pt-1 font-mono text-xs uppercase tracking-widest text-cyan md:absolute md:left-1/2 md:top-5 md:ml-12 md:p-0 md:leading-8">
+          ● Vous êtes ici
+        </p>
+      )}
+      <div className={cn('space-y-4 pl-16 md:pl-0', present && events.length === 0 && 'hidden')}>
+        {events.map((a) => (
+          <EventCard key={a.id} archive={a} left={sides.get(a.id) ?? true} restored={restoredIds.has(a.id)} onOpen={onOpen} />
+        ))}
+      </div>
+    </li>
+  )
+})
+
 function Era({
   id,
   title,
@@ -416,7 +442,7 @@ function Era({
         aria-hidden="true"
         className="absolute inset-y-0 left-0 w-[60px] md:left-1/2 md:w-[120px] md:-translate-x-1/2"
         style={{
-          backgroundImage: waveTile(future ? HOPE : GOLD, future),
+          backgroundImage: future ? WAVE.hope : WAVE.gold,
           backgroundRepeat: 'repeat-y',
           backgroundSize: '100% 240px',
           maskImage: 'linear-gradient(to bottom, transparent, black 3%, black 97%, transparent)',
@@ -455,14 +481,14 @@ function EventCard({
   archive: Archive
   left: boolean
   restored: boolean
-  onOpen: () => void
+  onOpen: (a: Archive) => void
 }) {
   const room = getRoom(a.room)!
   const fiction = a.status === 'fiction'
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={() => onOpen(a)}
       aria-haspopup="dialog"
       className={cn(
         'group relative block min-h-11 w-full border p-5 text-left motion-safe:transition motion-safe:hover:-translate-y-0.5 md:w-[calc(50%-4.5rem)]',
