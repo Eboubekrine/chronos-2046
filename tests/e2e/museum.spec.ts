@@ -254,9 +254,9 @@ test.describe('Images, témoignage, couleurs', () => {
     await page.goto('/musee')
     const humania = ROOMS.find((r) => r.slug === 'humania')!
     const name = page.getByTestId('door-humania').locator('span.font-display')
-    const rgb = await name.evaluate((e) => getComputedStyle(e).color)
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(humania.accent.slice(i, i + 2), 16))
-    expect(rgb).toBe(`rgb(${r}, ${g}, ${b})`)
+    // La couleur s'applique après hydratation, avec une transition CSS : assertion avec réessai (pas de lecture ponctuelle).
+    await expect(name).toHaveCSS('color', `rgb(${r}, ${g}, ${b})`)
   })
 })
 

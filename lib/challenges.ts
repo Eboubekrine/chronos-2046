@@ -194,6 +194,13 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 const has = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k)
 
+/** Accroche honnête selon le score : jamais « Presque » quand rien n'est juste. */
+export function lead(right: number, total: number): string {
+  if (right <= 0) return 'Pas encore'
+  if (right >= total - 1) return 'Presque'
+  return 'En bonne voie'
+}
+
 const plural = (n: number, word: string): string => (n > 1 ? `${word}s` : word)
 
 type Mapping = { ok: true; map: Record<string, string> } | { ok: false; reason: 'shape' | 'missing' | 'duplicate' }
@@ -274,7 +281,7 @@ function evalFactOrFiction(c: FactOrFictionChallenge, answer: unknown): Evaluati
     right,
     total,
     items,
-    `Presque : ${right} ${plural(right, 'affirmation')} sur ${total} ${right > 1 ? 'sont bien classées' : 'est bien classée'}. Relis les explications des affirmations à revoir.`,
+    `${lead(right, total)} : ${right} ${plural(right, 'affirmation')} sur ${total} ${right > 1 ? 'sont bien classées' : 'est bien classée'}. Relis les explications des affirmations à revoir.`,
   )
 }
 
@@ -302,7 +309,7 @@ function evalFragments(c: FragmentsChallenge, answer: unknown): EvaluationResult
     right,
     total,
     items,
-    `Presque : ${right} ${plural(right, 'trou')} sur ${total} ${right > 1 ? 'sont bien remplis' : 'est bien rempli'}. Relis le récit à voix haute : chaque fragment doit raconter la même histoire.`,
+    `${lead(right, total)} : ${right} ${plural(right, 'trou')} sur ${total} ${right > 1 ? 'sont bien remplis' : 'est bien rempli'}. Relis le récit à voix haute : chaque fragment doit raconter la même histoire.`,
   )
 }
 
@@ -332,7 +339,7 @@ function evalTimeline(c: TimelineChallenge, answer: unknown): EvaluationResult {
     right,
     total,
     items,
-    `Presque : ${right} ${plural(right, 'jalon')} sur ${total} ${right > 1 ? 'sont à la bonne place' : 'est à la bonne place'}. Cherche d’abord le jalon le plus ancien, puis celui qui vient juste après.`,
+    `${lead(right, total)} : ${right} ${plural(right, 'jalon')} sur ${total} ${right > 1 ? 'sont à la bonne place' : 'est à la bonne place'}. Cherche d’abord le jalon le plus ancien, puis celui qui vient juste après.`,
   )
 }
 
@@ -360,7 +367,7 @@ function evalInnovation(c: InnovationChallenge, answer: unknown): EvaluationResu
     right,
     total,
     items,
-    `Presque : ${right} ${plural(right, 'association')} sur ${total} ${right > 1 ? 'sont justes' : 'est juste'}. Relis la fiche de l’exposition : le mécanisme y est décrit étape par étape.`,
+    `${lead(right, total)} : ${right} ${plural(right, 'association')} sur ${total} ${right > 1 ? 'sont justes' : 'est juste'}. Relis la fiche de l’exposition : le mécanisme y est décrit étape par étape.`,
   )
 }
 

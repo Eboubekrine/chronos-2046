@@ -21,7 +21,7 @@ Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sou
 | T05c | P0 | G2 | Passeport et épilogue : compteurs, épilogue court pour tous et complet à 100 %, mode démo isolé (CHR-17) | T04 | Progress | E2E | ✅ Fait (13 e2e passeport, démo isolée) |
 | T06 | P0 | G3 | Portail accessible : ≤ 15 s, pause et saut, `aria-live`, alternative statique | T02c | Portal | Skip, mobile, mouvement réduit | ✅ Fait (13,2 s mesuré ; e2e desktop + mobile) |
 | T07 | P0 | G3 | Extraire et tester le Future Engine ; allocations de 0 à 100, somme = 100 ; pas de score global unique ; sémantique de la mission | T02a, T04 | Lab | Budget, déterminisme, 99/100/101 | ✅ Fait (e2e Chromium desktop 7/7 ; mobile non lancé) |
-| T14 | P0 | G3 | **Memory Challenge** : restauration par défi éducatif (explication, nouvel essai) | T05a, T04, T03 | Exhibits | Tests unitaires et e2e, clavier | 🟡 Moteur + 27 défis faits (T14a) ; interface et e2e (T14b) en cours |
+| T14 | P0 | G3 | **Memory Challenge** : restauration par défi éducatif (explication, nouvel essai) | T05a, T04, T03 | Exhibits | Tests unitaires et e2e, clavier | ✅ Moteur + 27 défis relus (T14a), interface 5 types, e2e desktop + mobile, axe |
 | T15 | P0 | G3 | Performance des images et du mobile | T02a | Quality/Core | Poids et LCP mesurés | ✅ Fait (voir docs/PERF.md) ; usages `<Image>` à ajuster |
 | T08 | P0 | G5 | Qualité (E2E, axe, Lighthouse mesuré) et premier déploiement **sur autorisation** | T05, T06, T07, T14, T15 | Quality | Smoke tests autorisés | ⏸ |
 | T09 | P1 | G4 | Globe (lentille sourcée) et archives humaines reliées | T03 | World/Human | Liste alternative, sources | ✅ Fait (Terre T09 : e2e + axe ; archives humaines T05c) |

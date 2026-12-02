@@ -246,3 +246,17 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - Relecteur indépendant (agent) : **8 OK, 17 corrigés, 2 à relire par un humain** (n° 18 `droit-eau--fragments`, n° 26 `odd-2030--fragments`). Corrections de fond : « record » (fusion) retiré, « premier vaccin » remplacé, Casgevy précisé « autorisée aux États-Unis », affirmations de fiction ancrées pour ne pas passer pour des faits, indices qui donnaient la réponse reformulés. Détail, sources et statut « page lue » / « extrait » / « jugement éditorial » : `docs/CHALLENGE-REVIEW.md`.
 - **Lead** : fiches d'archives ajustées de façon conservatrice (CRISPR « autorisée aux États-Unis », RGPD « pour les infractions les plus graves », GMV sans « millions de personnes » non sourcé, ODD « souvent traités séparément »). 250/250 tests verts après correction.
 - **Reste à faire par un humain** : liste de vérification manuelle en fin de `docs/SOURCES.md`.
+
+### T14b — Interface du Memory Challenge (2026-12-02) — testé (e2e Chromium desktop + mobile, axe, jsdom)
+
+- `components/challenge/*` : une interface distincte par type (fait ou fiction : cartes + radios natives ; fragments : récit à trous ; fil du temps : Monter/Descendre sans drag ; innovation : `select` natifs ; décision : choix + valeur, compromis dévoilés après réussite), région `aria-live` unique, retours texte + icône, plaque opaque à la couleur de la salle + Motif, lueur à la réussite.
+- **Restauration** : `progressActions.restore` seulement à la réussite du défi principal (ou à l'affichage de la solution) ; exposition **toujours lisible** avant le défi ; essais illimités, sans pénalité ; indice à la demande ; « Voir la réponse et restaurer » disponible dès l'ouverture (mis en avant après 3 essais) pour ne jamais bloquer un visiteur ; sur un bonus, « Voir la réponse » ne restaure rien. L'ancien délai de 1,4 s avant restauration est supprimé.
+- **Lead** : accroche honnête (« Pas encore » à 0 bonne réponse, « Presque » seulement à total−1, « En bonne voie » sinon) au lieu d'un « Presque » trompeur ; contraste des numéros d'exposition corrigé (`text-cyan/60`) ; test e2e de couleur de salle rendu stable (réessai).
+- **Non vérifié** : lecteur d'écran réel (risque de double lecture : panneau focalisé et région live), zoom 200 %, Firefox/WebKit ; l'archive déjà restaurée ne rejoue plus son défi principal (seuls les bonus) ; les bonus ne gardent pas d'état.
+- `tests/e2e/challenge-helpers.ts` (hors périmètre initial, validé : un `.spec` ne peut pas en importer un autre).
+
+### Porte G3 — résultats (2026-12-02)
+
+- Après intégration de T14b : `pnpm typecheck` 0 erreur ; `pnpm lint` 0 erreur, 1 avertissement (`scripts/make-mrna-illustration.mjs`) ; `pnpm test` **254/254** ; `pnpm audit --prod` aucune vulnérabilité ; `pnpm exec playwright test` desktop + mobile **249 réussis, 2 ignorés (clavier, réservés au desktop), 0 échec** après correction d'un test instable (voir ci-dessus).
+- Critères G3 : portail 13,2 s mesuré, pause/saut ✅ ; mouvement réduit (émulation) ✅ ; Future Engine 99/100/101, invalides, déterminisme ✅ ; mission du Lab seulement par simulation enregistrée ✅ ; Memory Challenge 27 défis, réussite et nouvel essai en e2e et au clavier ✅ ; poids des images mesuré ✅ (docs/PERF.md).
+- **Réserves** : LCP mobile hors objectif (voir Lighthouse ; T15b en cours) ; vérifications humaines non faites (lecteur d'écran, zoom 200 %, autres navigateurs).

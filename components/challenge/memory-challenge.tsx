@@ -17,6 +17,7 @@ import {
   type FragmentsAnswer,
   type InnovationAnswer,
   type TimelineAnswer,
+  lead,
 } from '@/lib/challenges'
 import type { Room } from '@/lib/museum-data'
 import { Motif } from '@/components/chronos/primitives'
@@ -151,7 +152,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
           ? 'Mémoire reconstituée'
           : 'Défi bonus relevé'
         : result.valid
-          ? 'Presque'
+          ? lead(result.score.right, result.score.total)
           : 'Il manque encore un élément'
   const emphasizeReveal = misses >= MISSES_BEFORE_REVEAL_PROMPT && !locked
 
