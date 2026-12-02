@@ -114,6 +114,12 @@ export function sealCapsule(s: ProgressState, c: Capsule) {
   return { ...completeMission(s, 'capsule'), capsule }
 }
 
+/** Retire la capsule et la mission `capsule` ; archives, salles et autres missions sont conservées. */
+export function clearCapsule(s: ProgressState): ProgressState {
+  if (!s.capsule && !s.missions.includes('capsule')) return s
+  return { ...s, capsule: null, missions: s.missions.filter((m) => m !== 'capsule') }
+}
+
 export type Derived = {
   restoredCount: number
   total: number

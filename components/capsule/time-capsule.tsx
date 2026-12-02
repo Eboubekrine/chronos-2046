@@ -34,7 +34,7 @@ const noopSubscribe = () => () => {}
 const useStorageAvailable = () => useSyncExternalStore(noopSubscribe, probeStorage, () => true)
 
 export function TimeCapsule() {
-  const { capsule, restoredCount } = useProgress()
+  const { capsule } = useProgress()
   const reduced = useReducedMotion()
   const storageOk = useStorageAvailable()
 
@@ -115,16 +115,14 @@ export function TimeCapsule() {
   }
 
   const erase = () => {
-    // Le contrat de progression n'expose pas d'effacement de la capsule seule : la capsule est stockée avec
-    // la progression, donc on la réinitialise ici (le dialogue le dit explicitement). Voir le rapport T10.
-    progressActions.reset()
+    progressActions.clearCapsule() // archives, salles et autres missions sont conservées
     setConfirmErase(false)
     setSealed(null)
     setFresh(false)
     setErrors([])
     setMode('idle')
     setFormFocusTick((t) => t + 1)
-    announce('Capsule et progression effacées de cet appareil. Vous pouvez écrire une nouvelle capsule.')
+    announce('Capsule effacée de cet appareil. Vous pouvez écrire une nouvelle capsule.')
   }
 
   const shown = mode === 'idle' ? capsule : null
@@ -185,8 +183,8 @@ export function TimeCapsule() {
               Effacer votre capsule ?
             </h2>
             <p className="mt-4 text-mist">
-              Sur cet appareil, la capsule est enregistrée avec votre progression : l&apos;effacer réinitialise aussi vos {restoredCount} archives
-              restaurées, vos salles visitées et vos missions. Cette action est définitive. Exportez d&apos;abord votre capsule si vous voulez la garder.
+              Votre capsule sera supprimée de cet appareil. Vos archives restaurées, vos salles visitées et vos autres missions sont conservées.
+              Cette action est définitive : exportez d&apos;abord votre capsule si vous voulez la garder.
             </p>
             <div className="mt-8 flex flex-wrap justify-end gap-3">
               <button
@@ -202,7 +200,7 @@ export function TimeCapsule() {
                 onClick={erase}
                 className="min-h-11 bg-anomaly px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-void hover:bg-ink"
               >
-                Tout effacer
+                Effacer la capsule
               </button>
             </div>
           </div>

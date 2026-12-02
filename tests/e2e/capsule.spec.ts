@@ -87,13 +87,38 @@ test.describe('Capsule : écrire, sceller, retrouver, exporter, effacer', () => 
     expect((await progress(page)).capsule.code).toBe(code)
 
     await trigger.click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Tout effacer' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Effacer la capsule' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page.getByRole('heading', { name: 'Écrire ma capsule' })).toBeFocused()
     await expect(field(page, PROBLEM)).toHaveValue('')
     const after = await progress(page)
     expect(after.capsule).toBeNull()
     expect(after.missions).not.toContain('capsule')
+  })
+
+  test('effacer la capsule conserve archives, salles et autres missions', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (localStorage.getItem('chronos-2046:progress:v1')) return
+      localStorage.setItem(
+        'chronos-2046:progress:v1',
+        JSON.stringify({
+          v: 1,
+          restored: [{ id: 'grande-muraille-verte', at: '2026-01-01T00:00:00.000Z' }],
+          visitedRooms: ['gaia'],
+          missions: ['lab', 'capsule'],
+          capsule: { code: 'CHR-TEST-2046', problem: 'p', innovation: 'i', action: 'a', signature: 's', sealedAt: '2026-01-01T00:00:00.000Z' },
+        }),
+      )
+    })
+    await page.goto('/capsule')
+    await page.getByRole('button', { name: 'Effacer ma capsule' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Effacer la capsule' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    const after = await progress(page)
+    expect(after.capsule).toBeNull()
+    expect(after.restored).toHaveLength(1)
+    expect(after.visitedRooms).toEqual(['gaia'])
+    expect(after.missions).toEqual(['lab'])
   })
 
   test('« Passer l’animation » ramène au résultat', async ({ page }) => {

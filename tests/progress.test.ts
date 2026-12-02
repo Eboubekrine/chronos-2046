@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  EMPTY_PROGRESS, derive, livingStateFor, parseStored, restoreArchive, sanitizeProgress, sealCapsule, visitRoom, completeMission,
+  EMPTY_PROGRESS, clearCapsule, derive, livingStateFor, parseStored, restoreArchive, sanitizeProgress, sealCapsule, visitRoom, completeMission,
   type Universe,
 } from '@/lib/progress-core'
 
@@ -51,6 +51,21 @@ describe('actions pures', () => {
     expect(s.missions).toContain('capsule')
     expect(s.capsule).toEqual(c)
     expect(completeMission(s, 'capsule')).toBe(s)
+  })
+})
+
+describe('clearCapsule', () => {
+  it('retire seulement la capsule et sa mission', () => {
+    const c = { code: 'c', problem: 'p', innovation: 'i', action: 'a', signature: 's', sealedAt: NOW }
+    let s = restoreArchive(EMPTY_PROGRESS, 'a', u, NOW)
+    s = visitRoom(s, 'gaia', u)
+    s = completeMission(sealCapsule(s, c), 'lab')
+    const t = clearCapsule(s)
+    expect(t.capsule).toBeNull()
+    expect(t.missions).toEqual(['lab'])
+    expect(t.restored).toHaveLength(1)
+    expect(t.visitedRooms).toEqual(['gaia'])
+    expect(clearCapsule(t)).toBe(t)
   })
 })
 

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, roomTotal, type RoomSlug } from './museum-data'
 import {
   EMPTY_PROGRESS,
+  clearCapsule as coreClearCapsule,
   completeMission as coreCompleteMission,
   derive,
   parseStored,
@@ -105,6 +106,7 @@ export const progressActions = {
   visitRoom: (slug: string) => void real.update((s) => coreVisitRoom(s, slug, universe)),
   completeMission: (id: MissionId) => void real.update((s) => coreCompleteMission(s, id)),
   sealCapsule: (c: Capsule) => void real.update((s) => coreSealCapsule(s, c)),
+  clearCapsule: () => void real.update(coreClearCapsule),
   reset: () => {
     real.reset()
     try {
