@@ -1,6 +1,6 @@
 # Backlog consolidé
 
-Version 1.1 du 2026-12-02, établie à partir du backlog initial v1.0 du Blueprint. Le détail de chaque tâche (fichiers possédés, contrats, portes qualité) est dans [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md).
+Version 1.2 du 2026-12-02 (décisions D-01 à D-13 dans docs/STATUS.md), établie à partir du backlog initial v1.0 du Blueprint. Le détail de chaque tâche (fichiers possédés, contrats, portes qualité) est dans [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md).
 
 Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sous-tâches T02a, T02b, T02c, T05a, T05b, T05c, et les tâches T14 (Memory Challenge) et T15 (images).
 
@@ -14,19 +14,19 @@ Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sou
 | T02a | P0 | G1 | Outillage : scripts typecheck/lint/test/e2e, sans `ignoreBuildErrors`, headers de sécurité | T00 | Core | Typecheck, lint, tests, build verts | ⏸ |
 | T02b | P0 | G1 | Dépendances : retrait de `shadcn` en dépendance d'exécution, nettoyage de `ui/`, retrait de Vercel Analytics | T02a | Core | Audit prod : 0 haute ou critique ; rendu inchangé | ⏸ |
 | T02c | P0 | G1 | Dialog accessible commun et `useReducedMotion` ; menu migré | T00 | Core | Clavier, focus, Échap testés en navigateur | ⏸ |
-| T03 | P0 | G1 | Données : invariants, registre des sources, intégrité (citation Karikó, images, coordonnées d'AQUA) | T00 | Data | Tests des données, `docs/SOURCES.md` | ⏸ |
+| T03 | P0 | G1 | Données : invariants, registre des sources, intégrité (retrait de la citation Karikó, mention visible des illustrations, format des coordonnées, couleurs des salles, vérification des 20 archives) | T00 | Data | Tests des données, `docs/SOURCES.md` | ⏸ |
 | T04 | P0 | G1 | Progression robuste : schéma v1, migration, bornes, 5 états du musée vivant, démo isolée | T03 | Progress | Tests unitaires (doublons, inconnus, corruption, reload) | ⏸ |
 | T05a | P0 | G2 | Hall, salles, expositions : compteurs dérivés, musée vivant, visite guidée sur Dialog | T02c, T03, T04 | Museum | E2E hall → exposition → restauration → reload | ⏸ |
 | T05b | P0 | G2 | Timeline : Dialog, filtres, liens, mobile | T02c, T03 | Timeline | E2E et 320 px | ⏸ |
-| T05c | P0 | G2 | Passeport et épilogue : compteurs, conclusion pour tous, mode démo étiqueté | T04 | Progress | E2E | ⏸ |
+| T05c | P0 | G2 | Passeport et épilogue : compteurs, épilogue court pour tous et complet à 100 %, mode démo isolé (CHR-17) | T04 | Progress | E2E | ⏸ |
 | T06 | P0 | G3 | Portail accessible : ≤ 15 s, pause et saut, `aria-live`, alternative statique | T02c | Portal | Skip, mobile, mouvement réduit | ⏸ |
-| T07 | P0 | G3 | Extraire et tester le Future Engine ; somme = 100 ; sémantique de la mission | T02a, T04 | Lab | Budget, déterminisme, 99/100/101 | ⏸ |
+| T07 | P0 | G3 | Extraire et tester le Future Engine ; allocations de 0 à 100, somme = 100 ; pas de score global unique ; sémantique de la mission | T02a, T04 | Lab | Budget, déterminisme, 99/100/101 | ⏸ |
 | T14 | P0 | G3 | **Memory Challenge** : restauration par défi éducatif (explication, nouvel essai) | T05a, T04, T03 | Exhibits | Tests unitaires et e2e, clavier | ⏸ |
 | T15 | P0 | G3 | Performance des images et du mobile | T02a | Quality/Core | Poids et LCP mesurés | ⏸ |
 | T08 | P0 | G5 | Qualité (E2E, axe, Lighthouse mesuré) et premier déploiement **sur autorisation** | T05, T06, T07, T14, T15 | Quality | Smoke tests autorisés | ⏸ |
 | T09 | P1 | G4 | Globe (lentille sourcée) et archives humaines reliées | T03 | World/Human | Liste alternative, sources | ⏸ |
 | T10 | P1 | G4 | Passeport, final, capsule locale (finitions) | T04 | Community | Persistance, conclusion | ⏸ |
-| T11 | P1 | G4 | Visite guidée, missions et 4 défis du Lab, catalogue, 24 archives, 404 en français, couleurs des salles | T05, T07 | Museum/Lab/Data | Parcours testés | ⏸ |
+| T11 | P1 | G4 | Visite guidée, missions et 4 défis du Lab, catalogue, objectif de 24 archives, 404 en français | T05, T07 | Museum/Lab/Data | Parcours testés | ⏸ |
 | T12 | P2 | — | Partage communautaire / IA (Firebase) | T08, T10 | Community | Sécurité et budget approuvés | ⏸ |
 | T13 | P0 | G5 | Démo finale et vérification de l'URL | T08 | Coordinateur | Répétition et preuve | ⏸ |
 

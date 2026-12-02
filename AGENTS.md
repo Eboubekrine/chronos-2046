@@ -9,3 +9,11 @@
 - Après chaque tâche : fournir fichiers modifiés, tests réellement exécutés et résultats, limitations, tâches restantes. Actualiser docs/STATUS.md. Si bloqué, isoler et documenter le problème ; ne pas masquer un échec.
 - Respecter les préférences de mouvement réduit, la navigation clavier et le mobile. Les animations ne bloquent jamais la visite.
 - Toute modification de contrat, de budget cloud ou de périmètre P0 doit être explicite. Les P2 ne commencent qu'après validation P0.
+
+## Compléments v1.1 (2026-12-02)
+- Référence d'exécution : docs/EXECUTION-PLAN.md fait foi pour les identifiants de tâches, la propriété des fichiers, les dépendances et les portes G0–G5. Décisions produit : docs/03 § Décisions v1.1 et § Signatures. Le backlog est dans TASKS.md.
+- Quatre signatures P0 : portail temporel, musée vivant, Future Lab, Memory Challenge (CHR-16). Le mode démo (CHR-17) est isolé et n'écrit jamais dans la progression du visiteur.
+- Garde-fou de conformité : aucune modification du code applicatif, installation de dépendances, push ou déploiement tant que le blocage B1 n'est pas levé explicitement dans docs/STATUS.md. L'arrivée de l'heure officielle de début n'autorise pas, à elle seule, la réutilisation du code préparé avant la Nuit. Si cette réutilisation est refusée, suivre les instructions des organisateurs et partir d'un point de départ autorisé, sans réécrire l'historique git.
+- Parallélisme : un agent par module, dans un worktree git isolé sur une branche `feat/<id>`, avec un périmètre de fichiers fermé. Le lead possède les contrats partagés, l'intégration et les portes qualité. Les fichiers partagés listés dans EXECUTION-PLAN § 5 sont modifiés séquentiellement.
+- Compte rendu dans docs/STATUS.md pour chaque tâche : identifiant, résumé, fichiers modifiés, critères d'acceptation, résultats de tests réellement exécutés, problèmes restants, commit, prochaine tâche éligible. Distinguer « implémenté », « testé », « partiellement testé » et « non vérifié ».
+- N'escalader que les décisions réellement bloquantes, la conformité, les changements destructifs et les écarts significatifs de périmètre.

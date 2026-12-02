@@ -1,6 +1,6 @@
 # CHRONOS 2046 — Plan d'exécution consolidé
 
-- **Version** : 1.0, 2026-12-02.
+- **Version** : 1.1, 2026-12-02. Plan **approuvé** : identifiants de tâches, propriété des modules, worktrees git, portes G0–G5. Les décisions v1.1 sont reportées dans docs/01, 03, 04, 07, 08, 10, 12, 13, 15, 16, AGENTS et CLAUDE.
 - **Sources rapprochées** : Blueprint v1.0 (README, AGENTS, CLAUDE, TASKS, docs/01–17), audit technique (`docs/AUDIT.md`), décisions approuvées lors de la revue de l'audit, code au commit `26004d4`, sujet PDF, maquettes Stitch.
 - **Règle de priorité entre sources** : sujet officiel > décisions écrites du responsable > Blueprint > audit.
 
@@ -29,16 +29,16 @@ Un musée numérique cinématographique, éducatif, accessible et sans compte, q
 
 | # | Contradiction | Sources | Résolution |
 |---|---|---|---|
-| C1 | Le Blueprint compte 3 signatures (doc 01) ; la direction en impose 4 avec Memory Challenge. Aucun identifiant CHR ne couvre le Memory Challenge. | doc 01, doc 03, décision du responsable | Création de **CHR-16 Memory Challenge, P0** (la décision écrite prime). Mise à jour de doc 01 et doc 03 proposée au responsable ; les docs du Blueprint ne sont **pas** réécrites unilatéralement. |
+| C1 | Le Blueprint compte 3 signatures (doc 01) ; la direction en impose 4 avec Memory Challenge. Aucun identifiant CHR ne couvre le Memory Challenge. | doc 01, doc 03, décision du responsable | Création de **CHR-16 Memory Challenge, P0** (la décision écrite prime). ✅ **Approuvé** ; doc 01 et doc 03 mises à jour en v1.1. |
 | C2 | Nombre d'archives : 12 (TASKS T03), objectif 24 (CHR-03), 20 réelles. | TASKS, doc 03, doc 10, code | Minimum P0 = 12, **atteint** ; objectif P1 = 24 (+4). Validation par test d'invariants, pas par un nombre écrit en dur. |
-| C3 | Couleurs des salles (doc 04) : VITA turquoise, NEXUS bleu, HUMANIA terracotta. Le code donne VITA corail, NEXUS cyan, HUMANIA or ; ENERGIA et HUMANIA sont identiques. | doc 04, `museum-data.ts` | Aligner sur doc 04 (P1, T05a). L'or est réservé à la « mémoire vérifiée » et le cyan au « temps » : les salles ne doivent pas les réutiliser. Contrastes à vérifier. |
+| C3 | Couleurs des salles (doc 04) : VITA turquoise, NEXUS bleu, HUMANIA terracotta. Le code donne VITA corail, NEXUS cyan, HUMANIA or ; ENERGIA et HUMANIA sont identiques. | doc 04, `museum-data.ts` | ✅ **Approuvé** : palette fixée dans doc 04 § Couleurs des salles (contrastes calculés, à valider en navigateur) ; mise en œuvre en T03 (données) et T05a (rendu). |
 | C4 | CHR-01 exige ≤ 15 s hors attente volontaire ; la séquence automatique dure environ 19,4 s (3,8 + 3,6 + 5,2 + 2,8 + transmission). | doc 03, `intro-experience.tsx:51-65` | T06 : séquence ≤ 15 s, pause, saut, alternative statique. |
-| C5 | CHR-12 exige une conclusion courte accessible à tous ; le code bloque l'épilogue tant que le total n'est pas de 100 %. | doc 03, `final-experience.tsx` | T05c : conclusion courte toujours visible, version complète à 100 %. |
+| C5 | CHR-12 exige une conclusion courte accessible à tous ; le code bloque l'épilogue tant que le total n'est pas de 100 %. | doc 03, `final-experience.tsx` | ✅ **Approuvé** : épilogue court pour tous, épilogue complet comme accomplissement supplémentaire (T05c). |
 | C6 | CHR-09 exige des histoires reliées aux expositions ; aucun lien n'existe. | doc 03, `human-archives.tsx` | T09 (P1). |
-| C7 | doc 08 veut des allocations entières de 0 à 100 avec une somme exactement égale à 100 ; le code limite chaque curseur à 60 (pas de 5) et autorise l'enregistrement dès que la somme est > 0. | doc 08, `future-lab.tsx:123,197` | T07 : validation à la frontière du moteur ; le maximum à 60 devient une hypothèse documentée ou est retiré. |
-| C8 | doc 08 : « ne pas prétendre qu'un score unique résume l'avenir » ; le code affiche un « Indice d'espérance /100 ». | doc 08, `future-lab.tsx:163` | T07 : le renommer en repère pédagogique, ou le remplacer par la lecture des 6 indicateurs et des compromis. |
-| C9 | doc 10 interdit d'inventer une citation réelle ; la citation de Katalin Karikó paraît inventée, est écrite à la première personne et classée « historique ». | doc 10, `museum-data.ts:101,716` | **P0 intégrité (T03)** : remplacer par une citation sourcée ou retirer les guillemets et l'attribution. |
-| C10 | Les illustrations de personnes réelles (portrait associé à Karikó) ne sont signalées « illustration » qu'en texte caché (`sr-only`). | doc 10, `human-archives.tsx:44` | T03 : mention visible ; licence et origine des 10 images à documenter. |
+| C7 | doc 08 veut des allocations entières de 0 à 100 avec une somme exactement égale à 100 ; le code limite chaque curseur à 60 (pas de 5) et autorise l'enregistrement dès que la somme est > 0. | doc 08, `future-lab.tsx:123,197` | ✅ **Approuvé** : allocations individuelles de 0 à 100, budget global = 100 (T07). |
+| C8 | doc 08 : « ne pas prétendre qu'un score unique résume l'avenir » ; le code affiche un « Indice d'espérance /100 ». | doc 08, `future-lab.tsx:163` | ✅ **Approuvé** : score global retiré ; six indicateurs avec compromis expliqués (doc 08, T07). |
+| C9 | doc 10 interdit d'inventer une citation réelle ; la citation de Katalin Karikó paraît inventée, est écrite à la première personne et classée « historique ». | doc 10, `museum-data.ts:101,716` | ✅ **Approuvé (T03, P0)** : citation retirée, sauf source faisant autorité consignée au registre (doc 10). |
+| C10 | Les illustrations de personnes réelles (portrait associé à Karikó) ne sont signalées « illustration » qu'en texte caché (`sr-only`). | doc 10, `human-archives.tsx:44` | ✅ **Approuvé** : mention visible sur toutes les illustrations artistiques ou générées (doc 04) ; origine et licence au registre (T03 et T09). |
 | C11 | doc 09 prévoit `/api/health` en P1 ; la direction a décidé « Firebase plus tard » et un cœur sans backend. | doc 09, décision | API **reportée** après la porte G5 ; capsule locale uniquement. |
 | C12 | doc 14 et TASKS T08 incluent un déploiement en P0 ; la direction interdit de déployer sans autorisation. Le règlement exige un dépôt sur le « site pérenne ». | doc 14, décision, règlement | Le déploiement reste P0 mais demande une **autorisation explicite** (blocage B3). |
 | C13 | doc 17 indique « aucun build exécuté » ; l'audit a depuis exécuté installation, typecheck et build (OK). | doc 17, `AUDIT.md` | `AUDIT.md` fait foi pour les résultats ; doc 17 reste la trace historique. |
@@ -46,12 +46,12 @@ Un musée numérique cinématographique, éducatif, accessible et sans compte, q
 | C15 | doc 13 demande « lint si outillage configuré » : aucun ESLint n'est installé, et Next 16 ne fournit plus `next lint`. | doc 13, `package.json` | T02a : ESLint 9 (flat config) et `eslint-config-next` en devDependencies, version figée dans le lockfile. |
 | C16 | doc 11 exige CSP, `nosniff` et `Referrer-Policy` ; aucun header n'est configuré. | doc 11, `next.config.mjs` | T02a. La CSP doit être testée : Next injecte des scripts inline (nonce ou `unsafe-inline` à arbitrer et documenter). |
 | C17 | doc 04 et Stitch prescrivent Material Symbols ; le code utilise lucide. | Stitch, code | Garder lucide (cohérent, déjà livré). Écart documenté, aucune action. |
-| C18 | Les coordonnées affichées d'AQUA sont « -33.92°S » (double négation). | `museum-data.ts:166` | T03, correction de contenu. |
+| C18 | Les coordonnées affichées d'AQUA sont « -33.92°S » (double négation). | `museum-data.ts:166` | ✅ **Approuvé** : format unique défini en doc 04 § Coordonnées (T03). |
 
 ### 2.2 Exigences manquantes dans le Blueprint (ajoutées)
 
-- **CHR-16 Memory Challenge (P0)** : restauration par une interaction éducative. Types possibles : fait ou fiction, connexion temporelle, fragment manquant, décision responsable, compréhension d'une innovation. Chaque défi donne une explication constructive, permet de réessayer sans pénalité bloquante, fonctionne au clavier et respecte le mouvement réduit.
-- **CHR-17 Mode démonstration jury (P1)** : explicitement identifié, isolé, sans aucune écriture dans la progression normale ni dans des statistiques. Il remplace les boutons `restoreAll` exposés aujourd'hui.
+- **CHR-16 Memory Challenge (P0, ✅ approuvé)** : restauration par une interaction éducative. Types possibles : fait ou fiction, connexion temporelle, fragment manquant, décision responsable, compréhension d'une innovation. Chaque défi donne une explication constructive, permet de réessayer sans pénalité bloquante, fonctionne au clavier et respecte le mouvement réduit.
+- **CHR-17 Mode démonstration jury (P1, ✅ approuvé)** : explicitement identifié, isolé, sans aucune écriture dans la progression normale ni dans des statistiques. Il remplace les boutons `restoreAll` exposés aujourd'hui.
 - **Exigence transversale « confidentialité » (P0)** : pas d'analytics ; ce que contient le stockage local est expliqué au visiteur ; reset confirmé.
 
 ### 2.3 Écarts de l'audit couverts par le Blueprint
@@ -84,7 +84,7 @@ P0-1 à P0-3 → CHR-07 et doc 07. P0-4 et P0-5 → doc 12. P0-6 et P0-7 → doc
 
 ### P1 : si la capacité le permet après la porte G3
 
-CHR-08 Terre (sourcer les constats de la lentille), CHR-09 Archives humaines reliées, CHR-10 Capsule locale (existe ; finitions), CHR-11 Passeport, CHR-12 conclusion pour tous (petite, traitée en T05c), CHR-13 Visite guidée (existe ; dialog), CHR-17 mode démo, 4 défis du Future Lab, objectif de 24 archives, catalogue des expositions, 404 et page d'erreur en français, couleurs des salles, retour direct au hall pour un visiteur déjà venu.
+CHR-08 Terre (sourcer les constats de la lentille), CHR-09 Archives humaines reliées, CHR-10 Capsule locale (existe ; finitions), CHR-11 Passeport, CHR-12 conclusion pour tous (petite, traitée en T05c), CHR-13 Visite guidée (existe ; dialog), CHR-17 mode démo, 4 défis du Future Lab, objectif de 24 archives, catalogue des expositions, 404 et page d'erreur en français. (Les couleurs des salles sont traitées en T03 et T05a ; le retour direct au hall pour un visiteur déjà venu en T06.)
 
 ### P2 : uniquement après validation des P0 (AGENTS)
 
@@ -103,13 +103,13 @@ Correspondance avec l'audit : T1 de l'audit → T03 + T04 ; T2 → T02a + T02b ;
 | **G1** | T02a Outillage et intégrité du build | P0 | Core | T00 | `package.json` (scripts, devDeps), `pnpm-lock.yaml`, `next.config.mjs`, `tsconfig.json`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts` | `typecheck`, `lint`, `test` et `build` verts ; sans `ignoreBuildErrors` ; headers présents |
 | G1 | T02b Hygiène des dépendances et confidentialité | P0 | Core (après T02a, même fichier `package.json`) | T02a | `package.json` (deps), `pnpm-lock.yaml`, `app/globals.css`, `app/layout.tsx`, `components/ui/` | `pnpm audit --prod` : 0 haute ou critique ; analytics retiré ; rendu identique sur captures avant/après |
 | G1 | T02c Dialog et mouvement communs | P0 | Core | T00 | `components/chronos/dialog.tsx` (nouveau), `lib/motion.ts` (nouveau), `components/chronos/museum-shell.tsx` | Menu migré ; piège de focus, Échap, restitution du focus, `aria-modal`, nom accessible ; test e2e au clavier |
-| G1 | T03 Données et intégrité des contenus | P0 | Data | T00 | `lib/museum-data.ts`, `docs/SOURCES.md` (registre, nouveau), `tests/data.test.ts` | Invariants testés (doc 07) ; citation Karikó corrigée ; registre complet (claim, source, consultée le, licence des médias) ; coordonnées d'AQUA corrigées |
+| G1 | T03 Données et intégrité des contenus | P0 | Data | T00 | `lib/museum-data.ts`, `docs/SOURCES.md` (registre, nouveau), `tests/data.test.ts` | Invariants testés (doc 07) ; citation Karikó retirée ; mention visible des illustrations ; couleurs des salles (doc 04) ; registre complet (claim, source, consultée le, licence des médias) ; format des coordonnées corrigé ; 20 archives vérifiées ou requalifiées |
 | G1 | T04 Contrat de progression | P0 | Progress | T03 (contrat `TOTAL`) | `lib/progress.ts`, `tests/progress.test.ts` | Schéma v1 migré depuis `chronos-2046-progress` ; identifiants inconnus et doublons filtrés ; JSON corrompu et stockage indisponible gérés ; bornes ; `livingState()` à 5 paliers ; démo isolée ; `restoreAll` retiré de l'API publique |
-| **G2** | T05a Hall, salles, expositions (musée vivant) | P0 | Museum | T02c, T03, T04 | `components/hall/*`, `components/rooms/*`, `components/exhibition/*`, `components/chronos/primitives.tsx` | Plus aucun total ni « /3 » écrit en dur ; 5 états visibles ; visite guidée sur le Dialog ; couleurs des salles (P1) |
+| **G2** | T05a Hall, salles, expositions (musée vivant) | P0 | Museum | T02c, T03, T04 | `components/hall/*`, `components/rooms/*`, `components/exhibition/*`, `components/chronos/primitives.tsx` | Plus aucun total ni « /3 » écrit en dur ; 5 états visibles ; visite guidée sur le Dialog ; couleurs des salles appliquées selon doc 04 |
 | G2 | T05b Timeline | P0 | Timeline | T02c, T03 | `components/timeline/*` | Aperçu migré sur le Dialog ; filtres ; liens valides ; bandeaux fixes sans recouvrement à 320 px (vérifié en navigateur) |
-| G2 | T05c Passeport, épilogue, compteurs | P0 / P1 | Progress | T04 | `components/passport/*`, `components/final/*` | Compteurs dérivés des données ; conclusion pour tous (CHR-12) ; mode démo étiqueté (CHR-17) |
+| G2 | T05c Passeport, épilogue, compteurs | P0 / P1 | Progress | T04 | `components/passport/*`, `components/final/*` | Compteurs dérivés des données ; épilogue court accessible à 0 % et épilogue complet à 100 % (CHR-12) ; mode démo isolé et étiqueté (CHR-17) |
 | **G3** | T06 Portail accessible | P0 | Portal | T02c (`lib/motion`) | `components/intro/*`, `app/page.tsx` | ≤ 15 s automatiques ; pause et saut ; `aria-live` limité aux étapes ; alternative statique ; visiteur déjà venu dirigé vers le hall, rejouer avec `?intro=1` |
-| G3 | T07 Future Engine | P0 | Lab | T02a, T04 | `lib/future-engine.ts` (nouveau), `components/lab/*`, `tests/future-engine.test.ts` | Moteur pur et versionné ; entrées invalides refusées ; somme = 100 exigée ; sommes 99/100/101 testées ; déterminisme ; mission validée seulement par une simulation enregistrée |
+| G3 | T07 Future Engine | P0 | Lab | T02a, T04 | `lib/future-engine.ts` (nouveau), `components/lab/*`, `tests/future-engine.test.ts` | Moteur pur et versionné ; entrées invalides refusées ; allocations individuelles de 0 à 100, somme = 100 exigée ; sommes 99/100/101 testées ; déterminisme ; **aucun score global unique**, six indicateurs avec compromis expliqués ; mission validée seulement par une simulation enregistrée |
 | G3 | T14 Memory Challenge | P0 | Exhibits | T05a, T04, T03 | `lib/challenges.ts` (moteur pur, nouveau), `lib/challenge-data.ts` (contenu, nouveau), `components/challenge/*` (nouveau), `components/exhibition/exhibition-view.tsx` (après T05a) | Au moins un défi par archive (20) ; explication et nouvel essai ; restauration seulement après réussite ; clavier, lecteur d'écran, mouvement réduit ; tests unitaires et e2e |
 | G3 | T15 Performance des images | P0 | Quality/Core | T02a | `public/images/*`, `next.config.mjs` (après T02a), usages d'`<Image>` coordonnés | Images en WebP/AVIF responsive ; poids total des héros divisé de plus de 5 ; un seul `priority` par route ; LCP mesuré (labo, environnement précisé) |
 | **G4** | T09 Terre et archives humaines | P1 | World/Human | T03 | `components/earth/*`, `components/humans/*` | Constats de la lentille sourcés ; histoires liées aux expositions |
@@ -261,7 +261,7 @@ En cas de retard : couper d'abord les P2, puis les P1. Ne jamais sacrifier le pa
 | B4 | Défis partenaires visés et leurs règlements (choix à faire avant 22h55, **à confirmer**) | Priorisation P1 | Coordinateur |
 | B5 | Licences et origine des 10 images (probablement générées par v0) | T03, T15 | Data |
 | B6 | Arbitrage visuel v0 / Stitch : nécessite un rendu en navigateur, donc installation et serveur de dev, non autorisés à ce stade | T01b, couleurs | Lead, après autorisation |
-| B7 | Décision sur la citation de Karikó : remplacer par une citation sourcée ou retirer les guillemets | T03 | Data / responsable contenu |
+| ~~B7~~ | ✅ Levé le 2026-12-02 : citation retirée sauf source faisant autorité | — | — |
 
 ---
 

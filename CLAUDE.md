@@ -1,2 +1,3 @@
 # Claude Code
 Lire AGENTS.md intégralement et appliquer ses instructions. Lire les spécifications dans docs/. Utiliser START-PROMPT.md pour le premier audit. Les agents secondaires reçoivent un périmètre de fichiers et des critères d'acceptation ; ne pas supposer qu'ils ont lu le contexte. Aucune modification ou publication avant autorisation du responsable.
+v1.1 : l'audit initial est terminé (docs/AUDIT.md). Exécuter désormais docs/EXECUTION-PLAN.md à partir de G0, puis G1, une fois le blocage B1 levé dans docs/STATUS.md. Lancer les sous-agents en worktree isolé avec leur périmètre et leurs critères (EXECUTION-PLAN § 4–6) ; le lead intègre et valide les portes.
