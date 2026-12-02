@@ -228,3 +228,15 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 
 - **Constat** : desktop excellent ; **mobile en dessous de l'objectif** (LCP ≤ 2,5 s non atteint ; TBT élevé sur hall et timeline). Causes principales : évaluation de scripts et style/layout. Passe d'optimisation **T15b lancée** ; mesures finales à consigner après fusion. Rapports JSON : `artifacts/lighthouse/`.
 - L'accessibilité 96 de l'exposition correspond au contraste des numéros (en cours de correction par T14b).
+
+### T10 — Capsule temporelle locale (2026-12-02) — testé (e2e Chromium, axe)
+
+- Formulaire accessible (limites 500/60 car., erreurs textuelles), scellement `CHR-XXXX-2046` (`crypto.getRandomValues`), cérémonie ≈ 3,8 s sautable (aucune en mouvement réduit), exports presse-papiers et fichier `.txt` (`Blob`), stockage indisponible non bloquant, aucune requête sortante (testé), contenus échappés. Textes réécrits : la capsule reste sur l'appareil, l'« envol » est symbolique.
+- **Lead** : `progressActions.clearCapsule()` ajouté (+ test unitaire) ; effacer la capsule conserve archives, salles et autres missions (e2e). 19 e2e capsule × 2 projets + axe sur 4 états.
+- **Non vérifié** : lecteur d'écran, zoom 200 %, Firefox/WebKit. Le mode démo n'affecte pas la capsule (elle écrit toujours dans la progression réelle, action volontaire du visiteur).
+
+### T09 — Terre 2046 (2026-12-02) — testé (unitaire, e2e, axe)
+
+- Constats par région dans `components/earth/earth-data.ts` : **faits** (≥ 1 source, URL, consultée le 2026-12-02) ou **« Scénario fictif »** sans chiffre (testé) ; liste alternative par continent (clavier) équivalente au globe ; lentille = `input range` nommé avec `aria-valuetext` ; pivot sans rotation automatique ; 320 px sans débordement. Constats sans source de l'ancienne version supprimés (« Amazonie protégée à 80 % », etc.). 9 tests unitaires + 7 e2e × 2 projets.
+- **Sources lues le 2026-12-02** : CNULCD (GMV : 2007, 100 M ha, 22 pays ; communiqué du 23/04/2024), AIE (600 M d'Africains sans électricité en 2023, 15/11/2024 ; chaîne d'approvisionnement PV 2022), Vodafone (M-Pesa 2007), CNIL (RGPD), LLNL (ignition 05/12/2022), CDB (cadre mondial, COP15), OMM (27/08/2024). **À relire par un humain avant soumission** : Accord de Paris (page UNFCCC illisible, non utilisée), date d'application du RGPD (non lue), fiabilité du résumé AIE PV.
+- **Limites** : marqueurs du globe qui se chevauchent en Mauritanie (la liste est l'accès fiable) ; globe sous la ligne de flottaison (intro longue).
