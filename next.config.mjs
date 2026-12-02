@@ -24,8 +24,15 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // T15 : l'optimiseur Next est actif (hébergement Vercel / `next start`, pas d'export statique :
+  // docs/14-DEPLOYMENT.md). Les sources (public/images/*.png, 1376-1408 px de large) sont servies en
+  // AVIF puis WebP à la largeur demandée. Si un export statique devenait nécessaire, remettre
+  // `unoptimized: true` et référencer les .webp/.avif pré-générés par scripts/optimize-images.mjs
+  // (voir docs/PERF.md). Les largeurs dépassant celle des sources (1408) ne sont jamais agrandies.
   images: {
-    unoptimized: true,
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [360, 414, 640, 768, 1024, 1280, 1440],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
