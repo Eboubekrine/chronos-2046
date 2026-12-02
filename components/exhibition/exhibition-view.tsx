@@ -6,12 +6,15 @@ import { useState } from 'react'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
 import { ARCHIVES, getArchive, getRoom, type Archive } from '@/lib/museum-data'
 import { progressActions, useProgress } from '@/lib/progress'
-import { Motif, StatusBadge } from '@/components/chronos/primitives'
+import { useReducedMotion } from '@/lib/motion'
+import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
 
 export function ExhibitionView({ archive }: { archive: Archive }) {
   const room = getRoom(archive.room)!
-  const { isRestored, restored } = useProgress()
+  const { isRestored, restoredCount, total, roomProgress } = useProgress()
+  const reduced = useReducedMotion()
+  const roomCount = roomProgress(room.slug)
   const done = isRestored(archive.id)
   const [animating, setAnimating] = useState(false)
   const fiction = archive.status === 'fiction'
@@ -22,7 +25,6 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
   const restore = () => {
     if (done) return
     setAnimating(true)
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setTimeout(
       () => {
         progressActions.restore(archive.id)
@@ -37,23 +39,27 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
       <header className="relative min-h-[92dvh] overflow-hidden">
         <Image
           src={room.image}
-          alt=""
+          alt={room.imageAlt}
           fill
           priority
+          sizes="100vw"
           className="object-cover transition-[filter] duration-[2000ms]"
           style={{ filter: done ? 'saturate(1) brightness(0.7)' : 'saturate(0.15) brightness(0.4) contrast(1.1)' }}
         />
-        <Motif motif={room.motif} color={tone} className="absolute inset-0 h-full w-full opacity-40 mix-blend-screen" />
+        <Motif motif={room.motif} color={room.accent} className="absolute inset-0 h-full w-full opacity-40 mix-blend-screen" />
         <div className="absolute inset-0 bg-gradient-to-t from-void via-void/40 to-void/30" />
         <div className="relative mx-auto flex min-h-[92dvh] max-w-[1440px] flex-col justify-end px-4 pb-16 md:px-8 md:pb-24">
-          <nav aria-label="Fil d'Ariane" className="mb-auto pt-8 font-mono text-[11px] uppercase tracking-widest text-mist">
-            <Link href="/musee" className="hover:text-ink">Hall</Link> /{' '}
-            <Link href={`/salles/${room.slug}`} className="hover:text-ink">{room.name}</Link> / Archive{' '}
-            {String(idx + 1).padStart(2, '0')}
-          </nav>
+          <div className="mb-auto flex flex-wrap items-start justify-between gap-3 pt-8">
+            <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-mist">
+              <Link href="/musee" className="hover:text-ink">Hall</Link> /{' '}
+              <Link href={`/salles/${room.slug}`} className="hover:text-ink" style={{ color: room.accent }}>{room.name}</Link> / Archive{' '}
+              {String(idx + 1).padStart(2, '0')}
+            </nav>
+            <ImageNote note={room.imageNote} />
+          </div>
           <div className="flex flex-wrap items-center gap-3">
-            <StatusBadge status={archive.status} />
-            <span className="font-mono text-[11px] uppercase tracking-widest text-mist">
+            <StatusBadge status={archive.status} className="bg-void/90" />
+            <span className="bg-void/90 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-mist">
               ID CHR-{archive.year}-{String(idx + 1).padStart(3, '0')} · {archive.place}
             </span>
           </div>
@@ -92,7 +98,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           <ol className="mt-10 grid gap-10 md:grid-cols-3">
             {archive.mechanism.map((m, i) => (
               <li key={m} className="relative border-t border-cyan/30 pt-6">
-                <span className="font-display text-6xl font-bold text-cyan/25">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display text-6xl font-bold text-cyan/40" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <p className="mt-3 text-lg leading-relaxed">{m}</p>
               </li>
             ))}
@@ -118,8 +124,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             </h2>
             <p className="mx-auto mt-4 max-w-xl font-display text-3xl font-bold md:text-4xl">
               {done
-                ? `Mémoire reconnectée. ${restored.length}/18 fragments restaurés.`
+                ? `Mémoire reconnectée. ${restoredCount}/${total} fragments restaurés.`
                 : 'Vous avez parcouru cette archive. Rendez-la à la mémoire de l’humanité.'}
+            </p>
+            <p className="mt-3 font-mono text-xs uppercase tracking-widest text-mist" data-testid="exhibit-room-count">
+              Salle {room.name} · {roomCount.lit}/{roomCount.total} archives restaurées
             </p>
             <div aria-live="polite" className="sr-only">
               {done ? `Archive ${archive.title} restaurée.` : ''}

@@ -5,30 +5,34 @@ import Link from 'next/link'
 import { ArrowRight, Check } from 'lucide-react'
 import { ROOMS, archivesByRoom, type Room } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
-import { Motif, StatusBadge } from '@/components/chronos/primitives'
+import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
 import { RoomVisitTracker } from '@/components/chronos/trackers'
 
+/** Le libellé « témoignage fictif » est affiché en étiquette : on le retire de la ligne de rôle pour ne pas le répéter. */
+const stripFictionMention = (role: string) => role.replace(/\s*\(témoignage fictif\)\s*$/i, '')
+
 export function RoomView({ room }: { room: Room }) {
-  const { isRestored } = useProgress()
+  const { isRestored, roomProgress } = useProgress()
   const archives = archivesByRoom(room.slug)
   const historic = archives.filter((a) => a.status === 'historique')
   const future = archives.filter((a) => a.status === 'fiction')
-  const lit = archives.filter((a) => isRestored(a.id)).length
+  const { lit, total } = roomProgress(room.slug)
   const idx = ROOMS.findIndex((r) => r.slug === room.slug)
   const nextRoom = ROOMS[(idx + 1) % ROOMS.length]
   const prevRoom = ROOMS[(idx + ROOMS.length - 1) % ROOMS.length]
-  const glow = 0.25 + (lit / 3) * 0.75
+  const glow = 0.25 + (total > 0 ? lit / total : 0) * 0.75
 
   return (
-    <article style={{ ['--accent' as string]: room.accent }}>
+    <article style={{ ['--room-accent' as string]: room.accent }}>
       <RoomVisitTracker slug={room.slug} />
 
       <header className="relative min-h-[88dvh] overflow-hidden">
         <Image
           src={room.image}
-          alt=""
+          alt={room.imageAlt}
           fill
           priority
+          sizes="100vw"
           className="object-cover transition-[filter] duration-[2000ms]"
           style={{ filter: `saturate(${0.3 + glow * 0.8}) brightness(${0.45 + glow * 0.45})` }}
         />
@@ -37,26 +41,32 @@ export function RoomView({ room }: { room: Room }) {
         <div className="absolute inset-0 bg-gradient-to-r from-void/80 via-transparent to-transparent" />
 
         <div className="relative mx-auto flex min-h-[88dvh] max-w-[1440px] flex-col justify-end px-4 pb-14 md:px-8 md:pb-20">
-          <nav aria-label="Fil d'Ariane" className="mb-auto pt-8 font-mono text-[11px] uppercase tracking-widest text-mist">
-            <Link href="/musee" className="hover:text-ink">Hall</Link> / Salle {String(idx + 1).padStart(2, '0')}
-          </nav>
-          <p className="font-mono text-xs uppercase tracking-[0.3em]" style={{ color: room.accent }}>
-            {room.domain} · {room.coords}
+          <div className="mb-auto flex flex-wrap items-start justify-between gap-3 pt-8">
+            <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-mist">
+              <Link href="/musee" className="hover:text-ink">Hall</Link> / Salle {String(idx + 1).padStart(2, '0')}
+            </nav>
+            <ImageNote note={room.imageNote} />
+          </div>
+          {/* Plaque opaque : la couleur de la salle reste lisible (≥ 4,5:1) quelle que soit l'image. */}
+          <p className="w-fit max-w-full bg-void px-3 py-1.5 font-mono text-xs uppercase tracking-[0.15em] md:tracking-[0.3em]" style={{ color: room.accent }}>
+            {room.domain} · <span className="tabular-nums">{room.coords}</span>
           </p>
-          <h1 className="mt-3 font-display text-[22vw] font-bold leading-[0.8] tracking-tighter md:text-[13rem]">
+          <h1 className="mt-3 font-display text-[16vw] font-bold leading-[0.8] tracking-tighter md:text-[13rem]">
             {room.name}
           </h1>
           <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
             <p className="max-w-xl font-display text-2xl leading-snug text-balance md:text-3xl">{room.tagline}</p>
-            <div className="md:justify-self-end">
+            <div className="bg-void/80 p-3 md:justify-self-end">
               <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Restauration de la salle</p>
               <div className="mt-2 flex items-center gap-3">
                 <div className="flex gap-1" aria-hidden="true">
                   {archives.map((a) => (
-                    <span key={a.id} className="h-2 w-10 transition-colors duration-700" style={{ background: isRestored(a.id) ? room.accent : 'rgba(255,255,255,0.15)' }} />
+                    <span key={a.id} className="h-2 w-8 transition-colors duration-700 md:w-10" style={{ background: isRestored(a.id) ? room.accent : 'rgba(255,255,255,0.15)' }} />
                   ))}
                 </div>
-                <span className="font-mono text-sm">{lit}/3 archives</span>
+                <span className="font-mono text-sm tabular-nums" data-testid="room-count">
+                  {lit}/{total} archives
+                </span>
               </div>
             </div>
           </div>
@@ -78,7 +88,7 @@ export function RoomView({ room }: { room: Room }) {
             {historic.map((a) => (
               <li key={a.id} className="border-b border-white/10">
                 <Link href={`/exposition/${a.id}`} className="group grid gap-4 py-8 md:grid-cols-[180px_1fr_auto] md:items-center md:gap-10">
-                  <span className="font-display text-6xl font-bold tabular-nums text-white/15 transition-colors group-hover:text-gold md:text-7xl">
+                  <span className="font-display text-6xl font-bold tabular-nums text-mist/60 transition-colors group-hover:text-gold md:text-7xl">
                     {a.year}
                   </span>
                   <span>
@@ -115,7 +125,17 @@ export function RoomView({ room }: { room: Room }) {
 
         <section className="grid gap-12 py-16 md:grid-cols-2 md:py-24">
           <figure>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-mist">Histoire humaine</p>
+            <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-mist">
+              Histoire humaine
+              {room.story.fictional && (
+                <span
+                  data-testid="story-fictional"
+                  className="inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 text-[11px] tracking-wider text-hope"
+                >
+                  <span aria-hidden="true">◇</span> Témoignage fictif
+                </span>
+              )}
+            </p>
             <blockquote className="mt-6 font-display text-3xl font-medium leading-snug text-balance md:text-4xl">
               <span style={{ color: room.accent }} aria-hidden="true">« </span>
               {room.story.quote}
@@ -123,7 +143,7 @@ export function RoomView({ room }: { room: Room }) {
             </blockquote>
             <figcaption className="mt-6">
               <span className="block font-semibold">{room.story.author}</span>
-              <span className="text-sm text-mist">{room.story.role}</span>
+              <span className="text-sm text-mist">{stripFictionMention(room.story.role)}</span>
             </figcaption>
           </figure>
           <div className="border-l border-white/10 md:pl-12">
