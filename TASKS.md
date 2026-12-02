@@ -1,14 +1,14 @@
 # Backlog consolidé
 
-Version 1.2 du 2026-12-02 (décisions D-01 à D-13 dans docs/STATUS.md), établie à partir du backlog initial v1.0 du Blueprint. Le détail de chaque tâche (fichiers possédés, contrats, portes qualité) est dans [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md).
+Version 1.3 du 2026-12-02 (décisions D-01 à D-13 dans docs/STATUS.md), établie à partir du backlog initial v1.0 du Blueprint. Le détail de chaque tâche (fichiers possédés, contrats, portes qualité) est dans [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md).
 
 Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sous-tâches T02a, T02b, T02c, T05a, T05b, T05c, et les tâches T14 (Memory Challenge) et T15 (images).
 
-> ⛔ Garde-fou de conformité : aucune tâche au-delà de T00/T01 ne démarre avant la validation de T00.
+> **v1.2** : développement indépendant AUTORISÉ ; éligibilité au concours NON CONFIRMÉE (T00/B1, non bloquant pour le développement, bloquant pour la soumission).
 
 | ID | Prio | Porte | Tâche | Dépend de | Propriétaire (module) | Validation | État |
 |---|---|---|---|---|---|---|---|
-| T00 | P0 | G0 | Confirmer règlement et périmètre (réutilisation du prototype, date de début, IA, outils, défis) | — | Coordinateur | Décision écrite documentée dans STATUS | ⛔ Bloqué (B1) |
+| T00 | P0 | G0 | Confirmer règlement et périmètre (réutilisation du prototype, date de début, IA, outils, défis) | — | Coordinateur | Décision écrite documentée dans STATUS | ⚠ Éligibilité non confirmée (ne bloque pas le développement) |
 | T01 | P0 | G0 | Audit et build initial | T00 | Lead | `docs/AUDIT.md`, preuves de build | ✅ Fait (statique et build) |
 | T01b | P0 | G0 | Rendu navigateur v0 / Stitch, captures de référence | T00 | Lead | Captures et décisions visuelles | ⏸ |
 | T02a | P0 | G1 | Outillage : scripts typecheck/lint/test/e2e, sans `ignoreBuildErrors`, headers de sécurité | T00 | Core | Typecheck, lint, tests, build verts | ⏸ |

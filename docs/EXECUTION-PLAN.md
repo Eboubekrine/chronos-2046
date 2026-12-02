@@ -4,7 +4,7 @@
 - **Sources rapprochées** : Blueprint v1.0 (README, AGENTS, CLAUDE, TASKS, docs/01–17), audit technique (`docs/AUDIT.md`), décisions approuvées lors de la revue de l'audit, code au commit `26004d4`, sujet PDF, maquettes Stitch.
 - **Règle de priorité entre sources** : sujet officiel > décisions écrites du responsable > Blueprint > audit.
 
-> ⛔ **Le garde-fou de conformité reste actif.** Aucune tâche de code (porte G1 et suivantes) ne démarre tant que **T00** n'est pas validé (section 8).
+> **Statuts (v1.2, 2026-12-02)** : développement indépendant de l'application = **AUTORISÉ** (décision du responsable du projet) ; éligibilité au concours et réutilisation du prototype = **NON CONFIRMÉE** (B1). B1 ne bloque plus G0–G5 ; il bloque uniquement la soumission au concours. T00 reste ouvert pour l'éligibilité.
 
 ---
 
@@ -98,7 +98,7 @@ Correspondance avec l'audit : T1 de l'audit → T03 + T04 ; T2 → T02a + T02b ;
 
 | Porte | Tâche | Priorité | Module (propriétaire) | Dépend de | Fichiers possédés | Acceptation |
 |---|---|---|---|---|---|---|
-| **G0** | T00 Confirmer règlement et périmètre | P0 | Coordinateur (humain) | — | `docs/STATUS.md` | Décision écrite de l'organisation : réutilisation du prototype, date de début, outils d'IA, défis choisis |
+| **G0** | T00 Confirmer règlement et périmètre (éligibilité concours uniquement ; ne bloque plus le développement) | P0 | Coordinateur (humain) | — | `docs/STATUS.md` | Décision écrite de l'organisation : réutilisation du prototype, date de début, outils d'IA, défis choisis |
 | G0 | T01 Audit et build initial | P0 | Lead | T00 | `docs/AUDIT.md` | ✅ Fait (statique et build). Reste T01b : comparaison v0 / Stitch en navigateur |
 | **G1** | T02a Outillage et intégrité du build | P0 | Core | T00 | `package.json` (scripts, devDeps), `pnpm-lock.yaml`, `next.config.mjs`, `tsconfig.json`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts` | `typecheck`, `lint`, `test` et `build` verts ; sans `ignoreBuildErrors` ; headers présents |
 | G1 | T02b Hygiène des dépendances et confidentialité | P0 | Core (après T02a, même fichier `package.json`) | T02a | `package.json` (deps), `pnpm-lock.yaml`, `app/globals.css`, `app/layout.tsx`, `components/ui/` | `pnpm audit --prod` : 0 haute ou critique ; analytics retiré ; rendu identique sur captures avant/après |
@@ -225,7 +225,7 @@ Elles sont cumulatives : chaque porte inclut les précédentes.
 
 | Porte | Critères (preuves = sortie réelle des commandes) |
 |---|---|
-| **G0** | T00 validé par écrit ; propriétaires et branches attribués ; décisions visuelles (couleurs, arbitrage v0/Stitch) actées |
+| **G0** | Développement indépendant autorisé (documenté) ; T00 (éligibilité) requis uniquement avant soumission ; propriétaires et branches attribués ; décisions visuelles (couleurs, arbitrage v0/Stitch) actées |
 | **G1** | `pnpm install --frozen-lockfile` ; `pnpm typecheck` ; `pnpm lint` ; `pnpm test` ; `pnpm build` verts. `ignoreBuildErrors` absent. `pnpm audit --prod` : 0 haute ou critique (le reste documenté). `grep` : plus de « 18 » ni « /3 » écrits en dur. Tests d'invariants des données et de la progression verts. Dialog validé au clavier dans un vrai navigateur. Les 11 routes et 37 pages se construisent. |
 | **G2** | E2E : intro sautée → hall → salle → exposition → restauration → rechargement (progression conservée). Compteurs justes pour VITA et NEXUS (4). 5 états du musée vivant observés. Timeline à 320 px vérifiée en navigateur. |
 | **G3** | Portail ≤ 15 s mesuré ; pause et saut ; mouvement réduit vérifié (émulation `prefers-reduced-motion`). Tests du Future Engine (99/100/101, invalides, déterminisme). Mission lab validée uniquement par une simulation enregistrée. Memory Challenge : 20 défis, réussite et nouvel essai testés en e2e et au clavier. Poids des images mesuré. |
@@ -255,19 +255,19 @@ En cas de retard : couper d'abord les P2, puis les P1. Ne jamais sacrifier le pa
 
 | # | Blocage | Bloque | Responsable |
 |---|---|---|---|
-| B1 | **Conformité.** Le site officiel indique que le sujet reste secret jusqu'au démarrage et que le projet est réalisé « en une nuit », sur site. Or le dépôt contient un prototype construit le 2/12 à partir du sujet 2026. Sont à confirmer par écrit : authenticité du sujet, réutilisation du prototype, travail avant 16h39 le 3/12, usage d'outils d'IA, liste des « outils autorisés ». | Toute la porte G1 et la suite | Coordinateur ↔ organisation |
+| B1 | **Conformité.** Le site officiel indique que le sujet reste secret jusqu'au démarrage et que le projet est réalisé « en une nuit », sur site. Or le dépôt contient un prototype construit le 2/12 à partir du sujet 2026. Sont à confirmer par écrit : authenticité du sujet, réutilisation du prototype, travail avant 16h39 le 3/12, usage d'outils d'IA, liste des « outils autorisés ». | **Soumission au concours uniquement** (ne bloque plus le développement depuis v1.2) | Coordinateur ↔ organisation |
 | B2 | Équipe : nombre de membres et noms (pour attribuer les propriétaires) | G0 | Coordinateur |
 | B3 | Déploiement : compte et projet Vercel, autorisation, modalités du « site pérenne » | T08, T13 | Coordinateur |
 | B4 | Défis partenaires visés et leurs règlements (choix à faire avant 22h55, **à confirmer**) | Priorisation P1 | Coordinateur |
 | B5 | Licences et origine des 10 images (probablement générées par v0) | T03, T15 | Data |
-| B6 | Arbitrage visuel v0 / Stitch : nécessite un rendu en navigateur, donc installation et serveur de dev, non autorisés à ce stade | T01b, couleurs | Lead, après autorisation |
+| B6 | Arbitrage visuel v0 / Stitch : nécessite un rendu en navigateur (installation et serveur de dev, autorisés depuis v1.2) | T01b, couleurs | Lead |
 | ~~B7~~ | ✅ Levé le 2026-12-02 : citation retirée sauf source faisant autorité | — | — |
 
 ---
 
 ## 9. Ordre d'implémentation recommandé
 
-1. **T00** : lever B1 (puis B2 à B4).
+1. **T00** : éligibilité concours (B1) en parallèle, non bloquant ; B2 à B4 selon besoin.
 2. **T01b** : rendu navigateur v0 / Stitch, captures de référence avant toute modification visuelle.
 3. **T02a**, puis **T02b** (Core) ; en parallèle **T03** (Data) et **T02c** (Core-a11y).
 4. **T04** (contrat de progression), puis le lead fige les contrats → **porte G1**.

@@ -2,24 +2,24 @@
 
 _Mis à jour le 2026-12-02._
 
-## ⛔ Garde-fou de conformité : développement EN PAUSE
+## Statuts du projet (v1.2, 2026-12-02)
 
-D'après le site officiel (https://www.nuitdelinfo.com/ et https://www.nuitdelinfo.com/faq/), lu le 2026-12-02 :
+| Sujet | Statut |
+|---|---|
+| **Développement indépendant de l'application** | ✅ **AUTORISÉ** par le responsable du projet : code, dépendances, serveurs locaux, tests navigateur, sous-agents, worktrees et branches, commits locaux, sécurité, tests, performance |
+| **Éligibilité au concours et réutilisation du prototype (B1)** | ⚠ **NON CONFIRMÉE** : problème ouvert, ne bloque plus le développement |
+| Push, déploiement public, soumission au concours | ⛔ Interdits sans autorisation explicite ; la soumission exige que B1 soit établi |
+
+**Preuves de conformité conservées** (lues le 2026-12-02 sur https://www.nuitdelinfo.com/ et /faq/) :
 
 - La Nuit a lieu du **jeudi 3 décembre 2026 à 16h39 au vendredi 4 décembre 2026 à 8h01**.
 - « Le sujet reste secret jusqu'au démarrage de la Nuit : ni le thème ni le partenaire porteur ne sera dévoilé avant cette date. »
 - Objectif : « réaliser une application informatique avec votre équipe en une nuit », « dans un site mis à disposition par votre campus ».
 - « Le vendredi matin, au lever du Soleil, les développements sont figés. »
-- Le site ne contient pas de règle explicite sur le code préexistant ou les outils d'IA. La liste des « outils autorisés » n'est pas publiée sur les pages consultées.
-- Les règlements des défis partenaires ne sont pas disponibles localement.
+- Aucune règle explicite sur le code préexistant ou les outils d'IA ; liste des « outils autorisés » non publiée ; règlements des défis partenaires indisponibles.
+- Point ouvert : le dépôt contient un prototype construit sur le sujet 2026 avant sa publication officielle.
 
-**Conséquence** : aucun code de compétition (T01b à T15), aucune installation de dépendances, aucun push ni déploiement n'aura lieu avant que l'équipe ait obtenu confirmation écrite de l'organisation (site local ou national) que c'est autorisé.
-
-**Point à clarifier** : le dépôt contient déjà un prototype construit sur le sujet 2026, alors que le sujet est censé rester secret jusqu'au 3/12 à 16h39.
-
-L'arrivée de l'heure officielle de début ne lève **pas** automatiquement B1 (décision du 2026-12-02). Si la réutilisation est refusée, l'équipe suivra les instructions des organisateurs et partira d'un point de départ autorisé, sans réécrire l'historique git.
-
-Pour lever B1, consigner ici : la date, l'interlocuteur, la décision et le périmètre autorisé.
+Aucun accord des organisateurs n'a été obtenu ni supposé. Pour lever B1, consigner ici la date, l'interlocuteur, la décision et le périmètre. Si la réutilisation est refusée, l'équipe suivra les instructions des organisateurs ; l'historique git n'est pas réécrit.
 
 ## Tâches
 
@@ -27,19 +27,19 @@ Le Blueprint v1.0 a été intégré par l'équipe (commit `26004d4`) et réconci
 
 | Tâche | État | Notes |
 |---|---|---|
-| T00 Règlement et périmètre | ⛔ Bloqué | B1 : décision écrite de l'organisation attendue |
+| T00 Règlement et périmètre (éligibilité) | ⚠ Non confirmée | B1 ouvert ; ne bloque pas le développement |
 | T01 Audit et build initial | ✅ Terminé | `docs/AUDIT.md` ; build OK en copie isolée |
 | Git et commit de référence | ✅ Terminé | `0e3eea1`, prototype non modifié, aucun secret détecté |
 | Intégration du Blueprint | ✅ Terminé | `26004d4` (équipe) |
 | Réconciliation et plan d'exécution | ✅ Terminé | `docs/EXECUTION-PLAN.md`, `TASKS.md` v1.1 (`c8e44b0`) |
 | DOC-11 Synchronisation documentaire v1.1 | ✅ Terminé | voir le journal ci-dessous |
-| T01b à T15 | ⏸ En pause | garde-fou de conformité ; voir TASKS.md |
+| T01b à T15 | ▶ Autorisées | développement indépendant ; voir TASKS.md |
 
 ## Blocages ouverts
 
 Le détail est dans la section 8 d'EXECUTION-PLAN.md.
 
-- **B1** Conformité (sujet, réutilisation du prototype, début, IA, outils autorisés).
+- **B1** Éligibilité au concours (sujet, réutilisation du prototype, début, IA, outils autorisés) : **non bloquant pour le développement, bloquant pour la soumission**.
 - **B2** Équipe et propriétaires.
 - **B3** Déploiement Vercel autorisé.
 - **B4** Défis partenaires.
