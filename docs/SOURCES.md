@@ -1,6 +1,6 @@
 # CHRONOS 2046 — Registre des sources et des médias
 
-_Tâche T03 (agent Data). Dernière mise à jour : 2026-12-02. Données concernées : `lib/museum-data.ts`._
+_Tâche T03 (agent Data). Dernière mise à jour : 2026-12-02 (droit à l'eau et ODD 2030 revérifiés sur les textes intégraux). Données concernées : `lib/museum-data.ts`._
 
 ## Légende des statuts
 
@@ -12,6 +12,8 @@ _Tâche T03 (agent Data). Dernière mise à jour : 2026-12-02. Données concern�
 | **À vérifier** | Non confirmé. La formulation a été rendue prudente ou le fait retiré. |
 | **Retiré** | Fait ou citation non vérifiable, supprimé des données. |
 | **Fiction** | Scénario imaginé, sans prétention factuelle ; aucune source requise. |
+
+Les passages entre guillemets français rendant des textes de l'ONU (résolutions, rapports, UN News) sont des traductions libres de textes originaux anglais lus ; ils ne sont pas repris tels quels dans les fiches, qui paraphrasent sans guillemets.
 
 « Consultée le » vaut **2026-12-02** pour tous les éléments ci-dessous. « Vérifié par » : agent Data (T03), relecture humaine à prévoir (le responsable contenu doit confirmer avant la soumission). Aucun accord ni validation humaine n'est supposé.
 
@@ -86,19 +88,31 @@ _Tâche T03 (agent Data). Dernière mise à jour : 2026-12-02. Données concern�
 | | Plus de 100 millions d'apprenants inscrits | Charity Navigator (> 140 millions) et Berkeley Haas (> 150 millions), extraits de recherche | Vérifié (extrait) ; chiffre d'origine tierce, à actualiser |
 | | ~~« vidéos créées pour aider sa cousine »~~, ~~« traductions communautaires, dont le français »~~, ~~« exercices adaptatifs »~~ | Non vérifié dans les pages lues | Retiré |
 | | Page « À propos » d'origine | Ne se charge pas sans JavaScript | Remplacée |
-| `odd-2030` | Agenda 2030 adopté en septembre 2015 ; 17 ODD, 169 cibles ; accepté par tous les pays | [ONU — Agenda 2030](https://sdgs.un.org/2030agenda) | Vérifié (page lue) |
-| | ~~« 193 États membres »~~ | La page lue dit « tous les pays » sans ce nombre | Retiré |
-| | ~~« Suivi annuel par indicateurs »~~ | Non lu | Reformulé (« un suivi régulier des progrès ») |
+| `odd-2030` | Résolution A/RES/70/1, adoptée par l'Assemblée générale le 25 septembre 2015 (sans renvoi à une grande commission) ; 17 objectifs et 169 cibles ; « acceptés par tous les pays et applicables à tous » (par. 5) ; « intégrés et indissociables », équilibrant les trois dimensions du développement durable (préambule, par. 5, 18 et 55) ; entrée en vigueur des objectifs le 1er janvier 2016 (par. 21) | [A/RES/70/1, texte intégral (PDF documents.un.org)](https://documents.un.org/doc/undoc/gen/n15/291/89/pdf/n1529189.pdf) ; [ONU — Agenda 2030](https://sdgs.un.org/2030agenda) | Vérifié (page lue : PDF intégral de 35 pages lu ; page de présentation lue sur ses 100 000 premiers caractères) |
+| | Cibles « aspirationnelles et mondiales », chaque gouvernement fixant ses cibles nationales (par. 55) ; suivi et examen « volontaires et conduits par les pays » (par. 72-74) ; le texte prolonge les Objectifs du Millénaire et vise « ce qu'ils n'ont pas atteint » (préambule) | A/RES/70/1 (même PDF) | Vérifié (page lue) |
+| | Bilan 2026 : sur 139 cibles disposant de données de tendance, 36 % en bonne voie ou en progrès modéré, 49 % trop lentes, 15 % sous le niveau de 2015 ; progrès « réels mais inégaux et insuffisants » ; un « dernier effort décisif » garde l'Agenda à portée | [ONU — Rapport sur les ODD 2026, messages clés (PDF, 2 pages)](https://unstats.un.org/sdgs/files/report/2026/SDGs_Report_Key_Messages_2026.pdf) ; [page de présentation du rapport, 7 juillet 2026](https://unstats.un.org/sdgs/report/2026/) | Vérifié (page lue : PDF et page lus) |
+| | ~~« cibles hors d'atteinte »~~ (ancien défi n° 26) | Aucune source autoritaire lue ne l'énonce. Le rapport 2026 parle de cibles « trop lentes » (49 %) et « repassées sous le niveau de 2015 » (15 %), non de cibles « hors d'atteinte » | Retiré (remplacé par les chiffres exacts du rapport 2026) |
+| | ~~« les défis étaient traités séparément »~~ | Simplification non étayée ; le texte de 2015 dit que les objectifs sont « intégrés et indissociables » | Retiré (remplacé par la formulation du texte) |
+| | ~~« 18 % des cibles sur la bonne voie » (rapport 2025)~~ | Le rapport 2025 (messages clés, PDF lu) dit : 35 % en bonne voie ou en progrès modéré, près de la moitié trop lentes, 18 % régressées ; le « 18 % » est la part régressée, non la part « en bonne voie » | Non utilisé (le bilan publié est celui de 2026, plus récent) |
+| | ~~« 193 États membres »~~ | La résolution dit « tous les pays » sans ce nombre | Retiré |
+| | ~~« Suivi annuel par indicateurs »~~ | Reformulé en « suivi et examen volontaires, conduits par les pays » (par. 74) | Reformulé |
 | | Ancienne URL `un.org/sustainabledevelopment/fr/...` | HTTP 403 à l'ouverture | Remplacée |
 
 ### AQUA
 
 | id | Claim | Source | Statut |
 |---|---|---|---|
-| `droit-eau` | 28 juillet 2010, résolution 64/292 : 122 voix pour, aucune contre, 41 abstentions ; reconnaît le droit à une eau potable salubre et propre et à l'assainissement ; projet présenté par la Bolivie ; appel aux financements et transferts de technologie | [ONU — communiqué GA/10967](https://www.un.org/press/en/2010/ga10967.doc.htm) (HTTP 403 à l'ouverture) ; [A/RES/64/292](https://digitallibrary.un.org/record/687002) | Vérifié (extrait) |
-| | La résolution n'est pas contraignante | Nature des résolutions de l'Assemblée générale ; non lu sur la page | Partiel (connaissance générale, à confirmer) |
+| `droit-eau` | Résolution A/RES/64/292, « Le droit de l'homme à l'eau et à l'assainissement » : adoptée par l'Assemblée générale le 28 juillet 2010 (108e séance plénière, sans renvoi à une grande commission) ; par. 1 : l'Assemblée « reconnaît » le droit à une eau potable salubre et propre et à l'assainissement comme un droit de l'homme essentiel à la pleine jouissance de la vie et de tous les droits de l'homme ; par. 2 : appel aux États et aux organisations internationales à fournir ressources financières, renforcement des capacités et transfert de technologie, en particulier aux pays en développement ; préambule : environ 884 millions de personnes sans accès à l'eau potable salubre, plus de 2,6 milliards sans assainissement de base, environ 1,5 million d'enfants de moins de 5 ans morts chaque année de maladies liées à l'eau et à l'assainissement | [A/RES/64/292, texte intégral (PDF, UN Digital Library)](https://digitallibrary.un.org/record/687002/files/A_RES_64_292-EN.pdf) | Vérifié (page lue : PDF intégral de 3 pages lu) |
+| | Vote : 122 voix pour, aucune contre, 41 abstentions | [UN News, 28 juillet 2010](https://news.un.org/en/story/2010/07/346122) | Vérifié (page lue) |
+| | Le texte de la résolution ne contient aucune formule sur sa portée juridique (ni « contraignante », ni « non contraignante ») ; UN News (1er octobre 2010) écrit qu'elle « n'a pas précisé » que le droit emportait des obligations juridiquement contraignantes, lacune que le Conseil des droits de l'homme a ensuite « comblée » | A/RES/64/292 (PDF lu) ; [UN News, 1er octobre 2010](https://news.un.org/en/story/2010/10/354542-right-water-and-sanitation-legally-binding-affirms-key-un-body) | Vérifié (pages lues) |
+| | Nature juridique : « non contraignante » remplacé par une formulation étayée : par elle-même, une résolution de l'Assemblée générale adresse des recommandations aux Membres (Charte, art. 10 et 14) ; le texte de 64/292 ne précise pas d'obligations juridiques | [Charte de l'ONU, chapitre IV](https://www.un.org/en/node/125385) | Vérifié (page lue : textes des articles 10 et 14) |
+| | Résolution A/HRC/RES/15/9 du Conseil des droits de l'homme, 31e séance, **30 septembre 2010**, adoptée sans vote : rappelle 64/292 ; affirme que le droit à l'eau potable salubre et à l'assainissement « découle du droit à un niveau de vie suffisant » et est indissociable des droits à la santé, à la vie et à la dignité ; réaffirme que des instruments des droits de l'homme (dont le Pacte DESC) entraînent des obligations pour les États parties ; les États ont la responsabilité première | [A/HRC/RES/15/9 (PDF anglais, UN Digital Library)](https://digitallibrary.un.org/record/691661/files/A_HRC_RES_15_9-EN.pdf) | Vérifié (page lue : PDF intégral de 4 pages lu). Le document porte la date de distribution du 6 octobre 2010 ; la date d'adoption est celle de la séance |
+| | Observation générale n° 15 (2002) du Comité DESC, 29e session (11-29 novembre 2002) : le droit à l'eau « se rattache » aux garanties essentielles à un niveau de vie suffisant (art. 11) et est lié au droit à la santé (art. 12) ; texte du Comité, document E/C.12/2002/11 daté du 20 janvier 2003 | [E/C.12/2002/11 (PDF, documents.un.org)](https://documents.un.org/doc/undoc/gen/g03/402/29/pdf/g0340229.pdf) | Vérifié (page lue : PDF intégral de 18 pages, par. 1-3 relus) |
+| | « Le droit est juridiquement contraignant » : avis de l'experte indépendante de l'ONU, rapporté par UN News ; **attribué comme tel** dans la fiche, non présenté comme un fait établi par la résolution | UN News, 1er octobre 2010 (page lue) | Vérifié (page lue) comme avis rapporté |
+| | ~~« Projet présenté par la Bolivie »~~ | Les pages lues (texte de la résolution, UN News du 28 juillet 2010) ne le mentionnent pas ; le communiqué GA/10967 (press.un.org) renvoie une page d'erreur à l'ouverture et n'a vu que des extraits de recherche | Retiré de la fiche (à rouvrir manuellement : le communiqué GA/10967 est la source probable) |
+| | ~~« La résolution n'est pas contraignante »~~ | Formulation trop catégorique : le texte est muet sur sa portée et la portée du droit a ensuite été précisée par le Conseil des droits de l'homme | Remplacé (voir ci-dessus) |
 | | ~~« Obligation pour les États »~~, ~~« intégration dans l'ODD 6 »~~, ~~« droit et non marchandise »~~, ~~« mouvements citoyens »~~ | Inexact ou non sourcé | Retiré |
-| | URL d'origine `waterforlifedecade/human_right_to_water.shtml` | HTTP 403 | Remplacée |
+| | Communiqué GA/10967 (`un.org/press/en/2010/ga10967.doc.htm`) et ancienne URL `waterforlifedecade/human_right_to_water.shtml` | HTTP 403 ou page d'erreur à l'ouverture | Retirés des sources de la fiche (remplacés par le texte intégral et UN News) |
 | `day-zero` | Janvier 2018 : limite à 50 litres par personne et par jour (niveau 6B) à partir de février 2018 ; « Jour zéro » estimé au 21 avril 2018 | [SAnews, 19 janvier 2018](https://sanews.gov.za/node/37579) | Vérifié (page lue) |
 | | Fortes pluies dès juin 2018, report puis écartement du Jour zéro ; baisse marquée de la consommation ; tarification progressive ; eaux grises | Wikipedia « Cape Town water crisis » (page lue, source **secondaire**, non autoritaire) | Partiel : à confirmer par une source municipale ou provinciale |
 | | ~~« réduit presque de moitié sa consommation »~~, ~~« tableaux de bord publics »~~ | Non étayé par une source primaire | Retiré / reformulé (« réduit fortement ») |
@@ -153,7 +167,7 @@ Résolu (2026-12-02) : `portrait-scientist.png` (image générée d'une personne
 
 ## 5. Éléments non vérifiés restant à traiter par le responsable contenu
 
-1. Rouvrir manuellement les pages en statut « Vérifié (extrait) » (Nobel, ONU, Khan Academy, EDPB/CNIL, Britannica).
+1. Rouvrir manuellement les pages en statut « Vérifié (extrait) » (Nobel, Khan Academy, EDPB/CNIL, Britannica). Les fiches `droit-eau` et `odd-2030` sont désormais « page lue ».
 2. Confirmer la participation de la Mauritanie à la Grande Muraille Verte et le nombre de Parties de l'Accord de Paris (195 États + UE).
 3. Trouver une source primaire municipale (Ville du Cap) pour les mesures de 2018 (tarification, eaux grises, baisse de la consommation) ; Wikipedia ne vaut que comme corroboration.
 4. Confirmer les dates d'autorisation des vaccins ARNm (MHRA, FDA, EMA) si l'on veut réintroduire « moins d'un an après... ».
@@ -166,14 +180,14 @@ Résolu (2026-12-02) : `portrait-scientist.png` (image générée d'une personne
 À rouvrir **à la main** avant toute soumission ou publication (pages illisibles par l'outil, ou sources secondaires) :
 
 - Prix Nobel 2020 (chimie) et 2023 (médecine) : pages nobelprize.org en HTTP 403 ; faits confirmés par extraits de recherche seulement.
-- Résolution ONU A/RES/64/292 (droit à l'eau), communiqué GA/10967 et portée juridique (« non contraignante » = jugement partiel ; défi n° 18 « à relire »).
+- Droit à l'eau : le communiqué GA/10967 (press.un.org, qui nomme la Bolivie comme auteur du projet) n'a pas pu être ouvert ; la mention de la Bolivie est retirée de la fiche en attendant. Le reste (texte de A/RES/64/292, vote, A/HRC/RES/15/9, observation générale n° 15, Charte) a été lu. La portée juridique est désormais formulée avec nuance (défi n° 18 résolu) ; l'avis de l'experte indépendante (« juridiquement contraignant ») n'est cité que comme avis rapporté par UN News.
 - Accord de Paris : page UNFCCC illisible ; seul le fait « adopté en 2015 » est utilisé dans un défi.
 - RGPD : date d'application non lue ; paliers d'amende (20 M€ ou 4 % = palier maximal, il existe aussi 10 M€ ou 2 %).
 - Grande Muraille Verte : « mosaïque de pratiques » vérifiée sur une page de la bibliothèque CNULCD (pas sur la page GGWI citée) ; « mise en œuvre coordonnée » non sourcé ; participation de la Mauritanie confirmée par le communiqué CNULCD du 23/04/2024 (T09).
-- ODD 2030 : « cibles hors d'atteinte » (rapport ODD 2025) absent des sources de la fiche ; défi n° 26 « à relire ».
+- ODD 2030 : résolu (texte intégral de A/RES/70/1 et messages clés du rapport 2026 lus). Reste à relire à la main la page de présentation sdgs.un.org/2030agenda au-delà des 100 000 premiers caractères (non lus), sans incidence sur les faits publiés.
 - Day Zero / Le Cap : confirmé par le Water Outlook de septembre 2018 de la Ville du Cap (PDF lu par extraction de texte) ; la fiche cite encore Wikipedia au registre.
 - CRISPR/Casgevy : autorisation britannique (MHRA, 16/11/2023) confirmée par extrait de recherche seulement.
 - Khan Academy : « plus de 100 millions » est exact mais prudent (rapport 2023-2024 : 168,7 M).
-- Sources sans date de consultation : Nobel (403), droit à l'eau, CNIL « ce qui change ».
+- Sources sans date de consultation : Nobel (403), CNIL « ce qui change ».
 - Illustrations des salles et des récits : origine et licence « à confirmer » (v0 probable).
 - Contenu éditorial des 27 défis : relecture automatisée et indépendante faite (docs/CHALLENGE-REVIEW.md) ; **relecture humaine toujours requise**.
