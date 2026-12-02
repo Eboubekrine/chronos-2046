@@ -8,6 +8,9 @@ import { ARCHIVES, getArchive, getRoom, type Archive } from '@/lib/museum-data'
 import { progressActions, useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
 import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
+import { getChallengesForArchive } from '@/lib/challenge-data'
+import { MemoryChallenge } from '@/components/challenge/memory-challenge'
+import { BonusChallenges } from '@/components/challenge/bonus-challenges'
 import { cn } from '@/lib/utils'
 
 export function ExhibitionView({ archive }: { archive: Archive }) {
@@ -22,16 +25,16 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
   const idx = ARCHIVES.findIndex((a) => a.id === archive.id)
   const next = ARCHIVES[(idx + 1) % ARCHIVES.length]
 
+  const [primary, ...bonus] = getChallengesForArchive(archive.id)
+  // Le visiteur a relevé le défi ici : le panneau de réussite reste affiché malgré la restauration.
+  const [solvedHere, setSolvedHere] = useState(false)
+
+  /** Restauration : appelée uniquement à la réussite du défi principal (ou à l'affichage de sa solution). */
   const restore = () => {
     if (done) return
+    progressActions.restore(archive.id)
     setAnimating(true)
-    setTimeout(
-      () => {
-        progressActions.restore(archive.id)
-        setTimeout(() => setAnimating(false), reduced ? 0 : 2200)
-      },
-      reduced ? 0 : 1400,
-    )
+    setTimeout(() => setAnimating(false), reduced ? 0 : 2200)
   }
 
   return (
@@ -98,7 +101,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           <ol className="mt-10 grid gap-10 md:grid-cols-3">
             {archive.mechanism.map((m, i) => (
               <li key={m} className="relative border-t border-cyan/30 pt-6">
-                <span className="font-display text-6xl font-bold text-cyan/40" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display text-6xl font-bold text-cyan/60" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <p className="mt-3 text-lg leading-relaxed">{m}</p>
               </li>
             ))}
@@ -116,34 +119,46 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           </div>
         </section>
 
-        <section aria-labelledby="restore-title" className="relative my-20 overflow-hidden border border-white/10 px-6 py-16 text-center md:py-24">
+        <section aria-labelledby="restore-title" className="relative my-20 overflow-hidden border border-white/10 px-2 py-14 text-center sm:px-4 md:px-6 md:py-20">
           <RestoreBurst active={animating} color={tone} done={done} />
           <div className="relative">
             <h2 id="restore-title" className="font-mono text-xs uppercase tracking-[0.3em] text-mist">
-              {done ? 'Archive restaurée' : 'Fragment endommagé'}
+              {done ? 'Archive restaurée' : 'Restaurer la mémoire'}
             </h2>
             <p className="mx-auto mt-4 max-w-xl font-display text-3xl font-bold md:text-4xl">
               {done
                 ? `Mémoire reconnectée. ${restoredCount}/${total} fragments restaurés.`
-                : 'Vous avez parcouru cette archive. Rendez-la à la mémoire de l’humanité.'}
+                : 'Ce fragment est endommagé. Relève le défi pour le rendre à la mémoire de l’humanité.'}
             </p>
             <p className="mt-3 font-mono text-xs uppercase tracking-widest text-mist" data-testid="exhibit-room-count">
               Salle {room.name} · {roomCount.lit}/{roomCount.total} archives restaurées
             </p>
-            <div aria-live="polite" className="sr-only">
-              {done ? `Archive ${archive.title} restaurée.` : ''}
-            </div>
-            {!done ? (
-              <button
-                type="button"
-                onClick={restore}
-                disabled={animating}
-                className="mt-8 px-8 py-4 font-display text-sm font-bold uppercase tracking-[0.2em] text-void transition hover:brightness-110 disabled:opacity-60"
-                style={{ background: tone }}
-              >
-                {animating ? 'Restauration en cours…' : "Restaurer l'archive"}
-              </button>
-            ) : (
+            {!done && (
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-mist">
+                Toute l’exposition reste lisible librement : le défi n’est jamais un verrou sur le savoir, seulement la clé de la restauration.
+              </p>
+            )}
+
+            {primary && (!done || solvedHere) && (
+              <div className="mx-auto mt-10 max-w-4xl">
+                <MemoryChallenge challenge={primary} room={room} mode="primary" onSolved={() => { setSolvedHere(true); restore() }} />
+              </div>
+            )}
+            {!primary && !done && (
+              <div className="mt-8">
+                <p className="mx-auto max-w-xl text-sm text-mist">Aucun défi n’est disponible pour cette archive : tu peux la restaurer directement.</p>
+                <button
+                  type="button"
+                  onClick={restore}
+                  className="mt-4 min-h-12 px-8 py-3 font-display text-sm font-bold uppercase tracking-[0.2em] text-void transition hover:brightness-110"
+                  style={{ background: tone }}
+                >
+                  Restaurer l&apos;archive
+                </button>
+              </div>
+            )}
+
+            {done && (
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link href={`/exposition/${next.id}`} className="bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-void hover:bg-cyan">
                   Archive suivante : {next.title}
@@ -153,6 +168,8 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
                 </Link>
               </div>
             )}
+
+            <BonusChallenges challenges={bonus} room={room} />
           </div>
         </section>
 
