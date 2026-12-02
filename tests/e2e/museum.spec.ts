@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, roomTotal, type RoomSlug } from '../../lib/museum-data'
+import { getPrimaryChallenge } from '../../lib/challenge-data'
+import { solveChallenge } from './challenge-helpers'
 
 const PROGRESS_KEY = 'chronos-2046:progress:v1'
 const INTRO_KEY = 'chronos-2046:intro-seen'
@@ -62,14 +64,16 @@ test.describe('Parcours musée', () => {
     const first = ARCHIVES.find((a) => a.room === 'vita')!
     await page.locator(`a[href="/exposition/${first.id}"]`).first().click()
     await expect(page).toHaveURL(new RegExp(`/exposition/${first.id}$`))
-    await page.getByRole('button', { name: "Restaurer l'archive" }).click()
+    // CHR-16 : la restauration passe par le défi principal de l'archive (plus de clic unique).
+    await expect(page.getByText(`1/${TOTAL_ARCHIVES} fragments restaurés`)).toHaveCount(0)
+    await solveChallenge(page, getPrimaryChallenge(first.id)!)
     await expect(page.getByText(`1/${TOTAL_ARCHIVES} fragments restaurés`)).toBeVisible({ timeout: 10_000 })
     await expect(page.getByTestId('exhibit-room-count')).toContainText(`1/${roomTotal('vita')} archives restaurées`)
 
     // Rechargement : la progression est conservée et la restauration n'est pas rejouable.
     await page.reload()
     await expect(page.getByText(`1/${TOTAL_ARCHIVES} fragments restaurés`)).toBeVisible()
-    await expect(page.getByRole('button', { name: "Restaurer l'archive" })).toHaveCount(0)
+    await expect(page.locator('[data-mode="primary"]')).toHaveCount(0)
     const stored = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), PROGRESS_KEY)
     expect(stored.restored.map((r: { id: string }) => r.id)).toEqual([first.id])
 
