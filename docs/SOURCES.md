@@ -159,3 +159,21 @@ Résolu (2026-12-02) : `portrait-scientist.png` (image générée d'une personne
 4. Confirmer les dates d'autorisation des vaccins ARNm (MHRA, FDA, EMA) si l'on veut réintroduire « moins d'un an après... ».
 5. Documenter l'origine et la licence des dix images (B5).
 6. Les 20 archives sont **conservées** : aucune n'a été retirée ni requalifiée en fiction. Les faits non étayés ont été retirés ou reformulés (voir « Retiré » ci-dessus). Les 14 archives historiques restantes (plus six fictions) portent au moins une source dont la page a été lue ou confirmée par extrait.
+
+
+## Liste de vérification manuelle (mise à jour 2026-12-02, après relecture des défis et T09)
+
+À rouvrir **à la main** avant toute soumission ou publication (pages illisibles par l'outil, ou sources secondaires) :
+
+- Prix Nobel 2020 (chimie) et 2023 (médecine) : pages nobelprize.org en HTTP 403 ; faits confirmés par extraits de recherche seulement.
+- Résolution ONU A/RES/64/292 (droit à l'eau), communiqué GA/10967 et portée juridique (« non contraignante » = jugement partiel ; défi n° 18 « à relire »).
+- Accord de Paris : page UNFCCC illisible ; seul le fait « adopté en 2015 » est utilisé dans un défi.
+- RGPD : date d'application non lue ; paliers d'amende (20 M€ ou 4 % = palier maximal, il existe aussi 10 M€ ou 2 %).
+- Grande Muraille Verte : « mosaïque de pratiques » vérifiée sur une page de la bibliothèque CNULCD (pas sur la page GGWI citée) ; « mise en œuvre coordonnée » non sourcé ; participation de la Mauritanie confirmée par le communiqué CNULCD du 23/04/2024 (T09).
+- ODD 2030 : « cibles hors d'atteinte » (rapport ODD 2025) absent des sources de la fiche ; défi n° 26 « à relire ».
+- Day Zero / Le Cap : confirmé par le Water Outlook de septembre 2018 de la Ville du Cap (PDF lu par extraction de texte) ; la fiche cite encore Wikipedia au registre.
+- CRISPR/Casgevy : autorisation britannique (MHRA, 16/11/2023) confirmée par extrait de recherche seulement.
+- Khan Academy : « plus de 100 millions » est exact mais prudent (rapport 2023-2024 : 168,7 M).
+- Sources sans date de consultation : Nobel (403), droit à l'eau, CNIL « ce qui change ».
+- Illustrations des salles et des récits : origine et licence « à confirmer » (v0 probable).
+- Contenu éditorial des 27 défis : relecture automatisée et indépendante faite (docs/CHALLENGE-REVIEW.md) ; **relecture humaine toujours requise**.

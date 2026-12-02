@@ -239,7 +239,7 @@ export const ARCHIVES: Archive[] = [
     summary:
       "Lancée en 2007 par l'Union africaine, l'initiative vise à restaurer les terres dégradées dans plus de vingt pays africains, dont la Mauritanie.",
     problem:
-      'La désertification menace la sécurité alimentaire de millions de personnes et pousse à l’exode des populations rurales.',
+      'La désertification menace la sécurité alimentaire et pousse à l’exode des populations rurales.',
     discovery:
       "Plutôt qu'un simple mur d'arbres, la Grande Muraille Verte est conçue comme une mosaïque de pratiques de restauration des terres adaptées à chaque territoire.",
     mechanism: [
@@ -427,7 +427,7 @@ export const ARCHIVES: Archive[] = [
     ],
     contributors: 'Emmanuelle Charpentier, Jennifer Doudna et leurs équipes. Prix Nobel de chimie 2020.',
     impact:
-      'En décembre 2023, la FDA américaine approuve Casgevy, première thérapie fondée sur CRISPR/Cas9, pour certains patients atteints de drépanocytose.',
+      'En décembre 2023, la FDA américaine approuve Casgevy, première thérapie fondée sur CRISPR/Cas9 autorisée aux États-Unis, pour certains patients atteints de drépanocytose.',
     actions: ['S’informer sur la drépanocytose et le don de sang.'],
     related: ['vaccins-arnm', 'diagnostic-universel'],
     sources: [
@@ -552,7 +552,7 @@ export const ARCHIVES: Archive[] = [
       "L'Union européenne adopte le RGPD (règlement du 27 avril 2016), applicable depuis le 25 mai 2018, qui renforce les droits des personnes sur leurs données.",
     problem: 'Les règles de protection des données personnelles variaient d’un État à l’autre de l’Union européenne.',
     discovery: 'Un cadre juridique qui place la personne au centre : consentement, droit à l’oubli, portabilité.',
-    mechanism: ['Consentement explicite.', 'Droit d’accès et d’effacement.', 'Amendes pouvant atteindre 20 millions d’euros ou 4 % du chiffre d’affaires annuel mondial.'],
+    mechanism: ['Consentement explicite.', 'Droit d’accès et d’effacement.', 'Amendes pouvant atteindre 20 millions d’euros ou 4 % du chiffre d’affaires annuel mondial pour les infractions les plus graves.'],
     contributors: 'Législateurs européens, autorités de protection, militants de la vie privée.',
     impact: 'Un cadre européen de référence pour la protection des données personnelles.',
     actions: ['Exercer votre droit d’accès auprès d’un service en ligne.'],
@@ -641,7 +641,7 @@ export const ARCHIVES: Archive[] = [
     lon: -73.97,
     summary:
       'En septembre 2015, les États membres de l’ONU adoptent l’Agenda 2030 et ses 17 objectifs de développement durable : éradiquer la pauvreté, protéger la planète, garantir la prospérité.',
-    problem: 'Les défis sociaux et environnementaux étaient traités séparément.',
+    problem: 'Les défis sociaux et environnementaux étaient souvent traités séparément.',
     discovery: 'Une vision commune où éducation, santé, climat et égalité sont liés.',
     mechanism: ['17 objectifs, 169 cibles.', 'Un suivi régulier des progrès.'],
     contributors: 'États, société civile, jeunesse du monde entier.',
