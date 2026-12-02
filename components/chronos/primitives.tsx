@@ -75,6 +75,20 @@ const PORTAL_TONES = [
   { glow: '80,201,154', glowA: 0.55, accent: '#50C99A', dash: undefined, core: '#50C99A', coreA: 0.45 },
 ] as const
 
+/** Graduations du cadran du portail (calculées une fois). */
+const { TICKS_SHORT, TICKS_LONG } = (() => {
+  const short: string[] = []
+  const long: string[] = []
+  for (let k = 0; k < 72; k++) {
+    const a = (k / 72) * Math.PI * 2
+    const isLong = k % 6 === 0
+    const r1 = isLong ? 172 : 180
+    const seg = `M${(200 + Math.cos(a) * r1).toFixed(2)} ${(200 + Math.sin(a) * r1).toFixed(2)}L${(200 + Math.cos(a) * 188).toFixed(2)} ${(200 + Math.sin(a) * 188).toFixed(2)}`
+    ;(isLong ? long : short).push(seg)
+  }
+  return { TICKS_SHORT: short.join(''), TICKS_LONG: long.join('') }
+})()
+
 export function Portal({
   intensity = 0,
   state,
@@ -98,7 +112,7 @@ export function Portal({
   return (
     <div className={cn('relative aspect-square', className)} aria-hidden="true" data-portal-state={state}>
       <div
-        className={cn('absolute inset-[12%] rounded-full blur-3xl transition-opacity duration-1000', state === 4 && 'animate-pulse-soft')}
+        className={cn('absolute inset-[12%] rounded-full transition-opacity md:blur-3xl duration-1000', state === 4 && 'animate-pulse-soft')}
         style={{ background: glow }}
       />
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full animate-spin-slow">
@@ -112,24 +126,9 @@ export function Portal({
           fill="none"
           style={{ strokeDasharray: tone?.dash, transition: ease }}
         />
-        {Array.from({ length: 72 }).map((_, k) => {
-          const a = (k / 72) * Math.PI * 2
-          const long = k % 6 === 0
-          const r1 = long ? 172 : 180
-          return (
-            <line
-              key={k}
-              x1={(200 + Math.cos(a) * r1).toFixed(2)}
-              y1={(200 + Math.sin(a) * r1).toFixed(2)}
-              x2={(200 + Math.cos(a) * 188).toFixed(2)}
-              y2={(200 + Math.sin(a) * 188).toFixed(2)}
-              stroke={long ? ring : '#94A3B8'}
-              strokeOpacity={long ? 0.4 + 0.6 * i : 0.35}
-              strokeWidth={long ? 2 : 1}
-              style={{ transition: ease }}
-            />
-          )
-        })}
+        {/* 72 graduations en deux tracés (12 longues, 60 courtes) au lieu de 72 <line> : même rendu, 70 nœuds en moins. */}
+        <path d={TICKS_SHORT} stroke="#94A3B8" strokeOpacity={0.35} strokeWidth={1} fill="none" style={{ transition: ease }} />
+        <path d={TICKS_LONG} stroke={ring} strokeOpacity={0.4 + 0.6 * i} strokeWidth={2} fill="none" style={{ transition: ease }} />
       </svg>
       <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full animate-spin-slower">
         <circle
@@ -162,54 +161,73 @@ export function Portal({
   )
 }
 
+/**
+ * Géométrie des motifs de salle, calculée une seule fois. T15b : chaque famille d'éléments identiques est un seul
+ * `<path>` (au lieu de dizaines de `<line>` / `<circle>`), soit environ 85 % de nœuds SVG en moins dans le hall,
+ * pour le même dessin (les rayons, qui se superposent au centre, restent des lignes distinctes).
+ */
+const arc = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
+const MOTIFS = {
+  contours: Array.from({ length: 12 }, (_, i) => {
+    const y = i * 40
+    return `M0 ${80 + y}C150 ${40 + y} 250 ${140 + i * 38} 400 ${90 + y}S560 ${60 + i * 42} 600 ${100 + y}`
+  }).join(''),
+  rays: Array.from({ length: 36 }, (_, i) => {
+    const a = (i / 36) * Math.PI * 2
+    return { x2: (300 + Math.cos(a) * 600).toFixed(2), y2: (300 + Math.sin(a) * 600).toFixed(2) }
+  }),
+  helix: (() => {
+    const right: string[] = []
+    const left: string[] = []
+    const rungs: string[] = []
+    for (let i = 0; i < 30; i++) {
+      const y = i * 20 + 10
+      const x = Math.sin(i / 3) * 120
+      right.push(arc(+(300 + x).toFixed(2), y, 4))
+      left.push(arc(+(300 - x).toFixed(2), y, 4))
+      rungs.push(`M${(300 + x).toFixed(2)} ${y}L${(300 - x).toFixed(2)} ${y}`)
+    }
+    return { right: right.join(''), left: left.join(''), rungs: rungs.join('') }
+  })(),
+  mesh: (() => {
+    const nodes: string[] = []
+    const lines: string[] = []
+    for (let r = 0; r < 7; r++)
+      for (let c = 0; c < 7; c++) {
+        nodes.push(arc(c * 100, r * 100, 3))
+        lines.push(`M${c * 100} ${r * 100}L${(c + 1) * 100} ${(r + ((r + c) % 2)) * 100}`)
+      }
+    return { nodes: nodes.join(''), lines: lines.join('') }
+  })(),
+  circles: Array.from({ length: 10 }, (_, i) => arc(300, 300, 30 + i * 32)).join(''),
+  waves: Array.from({ length: 16 }, (_, i) => {
+    const y = 40 + i * 36
+    return `M0 ${y}Q75 ${20 + i * 36} 150 ${y}T300 ${y}T450 ${y}T600 ${y}`
+  }).join(''),
+}
+
 export function Motif({ motif, color, className }: { motif: string; color: string; className?: string }) {
   const common = { stroke: color, fill: 'none', strokeOpacity: 0.35 }
   return (
     <svg viewBox="0 0 600 600" className={className} aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      {motif === 'contours' &&
-        Array.from({ length: 12 }).map((_, i) => (
-          <path
-            key={i}
-            {...common}
-            d={`M0 ${80 + i * 40} C 150 ${40 + i * 40}, 250 ${140 + i * 38}, 400 ${90 + i * 40} S 560 ${60 + i * 42}, 600 ${100 + i * 40}`}
-          />
-        ))}
+      {motif === 'contours' && <path {...common} d={MOTIFS.contours} />}
       {motif === 'rays' &&
-        Array.from({ length: 36 }).map((_, i) => {
-          const a = (i / 36) * Math.PI * 2
-          return <line key={i} {...common} x1="300" y1="300" x2={300 + Math.cos(a) * 600} y2={300 + Math.sin(a) * 600} />
-        })}
-      {motif === 'helix' &&
-        Array.from({ length: 30 }).map((_, i) => {
-          const y = i * 20 + 10
-          const x = Math.sin(i / 3) * 120
-          return (
-            <g key={i}>
-              <circle cx={300 + x} cy={y} r="4" fill={color} fillOpacity="0.5" />
-              <circle cx={300 - x} cy={y} r="4" fill={color} fillOpacity="0.3" />
-              <line {...common} x1={300 + x} y1={y} x2={300 - x} y2={y} />
-            </g>
-          )
-        })}
-      {motif === 'mesh' &&
-        Array.from({ length: 7 }).flatMap((_, r) =>
-          Array.from({ length: 7 }).map((_, c) => (
-            <g key={`${r}-${c}`}>
-              <circle cx={c * 100} cy={r * 100} r="3" fill={color} fillOpacity="0.6" />
-              <line {...common} x1={c * 100} y1={r * 100} x2={(c + 1) * 100} y2={(r + ((r + c) % 2)) * 100} />
-            </g>
-          )),
-        )}
-      {motif === 'circles' &&
-        Array.from({ length: 10 }).map((_, i) => <circle key={i} {...common} cx="300" cy="300" r={30 + i * 32} />)}
-      {motif === 'waves' &&
-        Array.from({ length: 16 }).map((_, i) => (
-          <path
-            key={i}
-            {...common}
-            d={`M0 ${40 + i * 36} Q 75 ${20 + i * 36}, 150 ${40 + i * 36} T 300 ${40 + i * 36} T 450 ${40 + i * 36} T 600 ${40 + i * 36}`}
-          />
-        ))}
+        MOTIFS.rays.map((r, i) => <line key={i} {...common} x1="300" y1="300" x2={r.x2} y2={r.y2} />)}
+      {motif === 'helix' && (
+        <g>
+          <path d={MOTIFS.helix.right} fill={color} fillOpacity="0.5" />
+          <path d={MOTIFS.helix.left} fill={color} fillOpacity="0.3" />
+          <path {...common} d={MOTIFS.helix.rungs} />
+        </g>
+      )}
+      {motif === 'mesh' && (
+        <g>
+          <path d={MOTIFS.mesh.nodes} fill={color} fillOpacity="0.6" />
+          <path {...common} d={MOTIFS.mesh.lines} />
+        </g>
+      )}
+      {motif === 'circles' && <path {...common} d={MOTIFS.circles} />}
+      {motif === 'waves' && <path {...common} d={MOTIFS.waves} />}
     </svg>
   )
 }

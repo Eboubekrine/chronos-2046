@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { ChronosMark } from './primitives'
 import { Dialog } from './dialog'
@@ -42,7 +42,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
       </a>
       <LivingAmbient ratio={ratio} />
 
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-void/70 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-void/90 md:bg-void/70 md:backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-8">
           <Link href="/musee" className="flex min-h-11 items-center gap-3 text-gold">
             <ChronosMark className="h-8 w-8" />
@@ -157,7 +157,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
   )
 }
 
-function LivingAmbient({ ratio }: { ratio: number }) {
+const LivingAmbient = memo(function LivingAmbient({ ratio }: { ratio: number }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       <div
@@ -181,7 +181,7 @@ function LivingAmbient({ ratio }: { ratio: number }) {
         <line x1="70%" y1="0" x2="58%" y2="100%" stroke="#F87171" strokeOpacity="0.06" />
         <line x1="0" y1="40%" x2="100%" y2="62%" stroke="#94A3B8" strokeOpacity="0.05" strokeDasharray="6 14" />
       </svg>
-      <div className="grain absolute inset-0 opacity-[0.04]" />
+      <div className="grain absolute inset-0 opacity-[0.04] max-md:hidden" />
     </div>
   )
-}
+})
