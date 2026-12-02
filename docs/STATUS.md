@@ -130,3 +130,10 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - **Tests réels** : `pnpm test` 26/26 (doublons, inconnus, types invalides, JSON corrompu, bornes, 5 paliers, capsule) ; typecheck 0 erreur ; lint 0 erreur. Reload e2e et `localStorage` en navigateur : **non vérifiés**.
 - **Restant** : (1) brancher `TOTAL` sur `TOTAL_ARCHIVES`/`roomTotal` de T03 à la fusion ; (2) `progressActions.restoreAll` laissé en `@deprecated` car utilisé par passeport et épilogue : retrait en T05c.
 - **Prochaine tâche éligible** : fusion T03 et T02c, puis T05a/b/c, T06, T07, T15.
+
+### T02c — Dialog et mouvement communs (2026-12-02) — implémenté, partiellement testé
+
+- **Résumé** : `components/chronos/dialog.tsx` (portail, `aria-modal`, nom accessible, piège de focus, Échap, restitution du focus, verrou de scroll, `inert` sur le reste, pile), `lib/motion.ts` (`useReducedMotion`), menu de `museum-shell.tsx` migré (avertissement ESLint supprimé). Branche `feat/T02c` fusionnée.
+- **Tests réels** : typecheck 0 erreur ; lint 0 erreur, 4 avertissements (final, intro ×2, particle-field) ; `pnpm test` 40/40 (dont 14 jsdom sur le Dialog) ; build OK. **e2e Playwright écrit mais non exécuté** (Chromium en cours d'installation) ; rendu visuel du menu non vérifié.
+- **Écarts de contrat** : `initialFocus: RefObject<HTMLElement | null>` ; pas de prop `id`.
+- **À migrer** : museum-hall.tsx:199 (T05a), time-stream.tsx:259 (T05b ; variante panneau latéral à arbitrer), `useReducedMotion` dupliqué dans intro-experience, final-experience, exhibition-view, time-capsule.
