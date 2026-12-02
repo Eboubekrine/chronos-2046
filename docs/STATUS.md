@@ -115,3 +115,10 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - **Décisions** : CSP avec `script-src 'unsafe-inline'` (inline de Next ; nonce à étudier plus tard, documenté dans next.config.mjs). Règles React Compiler `set-state-in-effect` et `refs` en **avertissement** : 5 occurrences dans museum-shell (T02c), final-experience (T05c), intro-experience et particle-field (T06) ; à repasser en erreur à G3.
 - **Problèmes restants** : la CSP n'est pas encore validée dans un vrai navigateur (aucune erreur console vérifiée).
 - **Prochaine tâche éligible** : T02b, T03, T02c, T01b.
+
+### T02b — Dépendances et confidentialité (2026-12-02)
+
+- **Résumé** : retrait de `shadcn`, `@vercel/analytics`, `@base-ui/react`, `class-variance-authority`, de `components/ui/` (button non utilisé), de `components.json`, des composants `<Analytics/>` et de l'import `shadcn/tailwind.css` (seulement variantes et keyframes de composants shadcn inutilisés). `.claude/worktrees/` ignoré par git, ESLint, Vitest et tsc.
+- **Tests réels** : `pnpm audit --prod` : « No known vulnerabilities found » (avant : 31 dont 1 critique et 2 hautes) ; typecheck 0 erreur ; lint 0 erreur ; build OK.
+- **Problèmes restants** : « rendu identique avant/après » **non vérifié visuellement** (pas encore de rendu navigateur) ; à confirmer dans T01b/T08. Les polices Google passent par `next/font` (téléchargées au build, auto-hébergées).
+- **Prochaine tâche éligible** : T04 (après T03), T01b.
