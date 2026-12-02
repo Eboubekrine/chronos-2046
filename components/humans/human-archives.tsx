@@ -1,9 +1,34 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { HUMAN_STORIES, TEXT_STORIES } from '@/lib/museum-data'
+import { HUMAN_STORIES, TEXT_STORIES, type Source } from '@/lib/museum-data'
 import { Eyebrow, StatusBadge } from '@/components/chronos/primitives'
 import { MissionTracker } from '@/components/chronos/trackers'
 import { cn } from '@/lib/utils'
+
+function SourceList({ sources }: { sources?: Source[] }) {
+  if (!sources?.length) return null
+  return (
+    <div className="mt-6">
+      <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Sources</p>
+      <ul className="mt-1">
+        {sources.map((src) => (
+          <li key={src.url}>
+            <a
+              href={src.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block py-2 text-sm text-cyan underline underline-offset-4 hover:text-ink"
+            >
+              {src.label}
+              <span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span>
+            </a>
+            {src.consultedOn && <span className="ml-2 font-mono text-[11px] text-mist">consultée le {src.consultedOn}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export function HumanArchives() {
   return (
@@ -35,22 +60,27 @@ export function HumanArchives() {
               <div className="relative aspect-[4/5] overflow-hidden">
                 <Image src={s.image} alt={s.imageAlt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover sepia-[0.15]" />
               </div>
-              <figcaption className="mt-3 flex justify-between font-mono text-[11px] uppercase tracking-widest text-mist">
-                <span>
-                  Archive humaine n° {String(i + 1).padStart(3, '0')} · {s.place}
+              <figcaption className="mt-3 font-mono text-[11px] uppercase tracking-widest text-mist">
+                <span className="flex justify-between gap-4">
+                  <span>
+                    Archive humaine n° {String(i + 1).padStart(3, '0')} · {s.place}
+                  </span>
+                  <span>{s.year}</span>
                 </span>
-                <span>{s.year}</span>
+                <span className="mt-2 block border-l-2 border-gold/60 pl-3 text-xs normal-case tracking-normal text-ink/80">{s.imageNote}</span>
               </figcaption>
-              <p className="sr-only">{s.status === 'fiction' ? 'Illustration d’un récit fictif.' : 'Illustration artistique, non photographique.'}</p>
             </figure>
             <div>
               <StatusBadge status={s.status} />
               <h2 className="mt-5 font-display text-5xl font-bold leading-none md:text-7xl">{s.name}</h2>
               <p className="mt-2 font-mono text-sm uppercase tracking-widest text-gold">{s.role}</p>
-              <blockquote className="mt-10 border-l-2 border-gold pl-6 font-display text-3xl font-medium leading-snug text-balance md:text-4xl">
-                « {s.quote} »
-              </blockquote>
+              {s.quote && (
+                <blockquote className="mt-10 border-l-2 border-gold pl-6 font-display text-3xl font-medium leading-snug text-balance md:text-4xl">
+                  « {s.quote} »
+                </blockquote>
+              )}
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/80">{s.body}</p>
+              {s.status === 'historique' && <SourceList sources={s.sources} />}
             </div>
           </article>
         ))}
@@ -66,6 +96,7 @@ export function HumanArchives() {
                 <p className={cn('mt-5 font-display text-3xl font-bold', t.name === 'Vous' && 'text-gold')}>{t.name}</p>
                 <p className="mt-1 text-sm text-mist">{t.role}</p>
                 <p className="mt-6 leading-relaxed">{t.text}</p>
+                {t.status === 'historique' && <SourceList sources={t.sources} />}
               </div>
             ))}
           </div>
@@ -73,7 +104,7 @@ export function HumanArchives() {
             <p className="max-w-2xl font-display text-3xl font-bold leading-tight md:text-5xl">
               Et vous, quelle trace laisserez-vous pour 2046 ?
             </p>
-            <Link href="/capsule" className="bg-gold px-7 py-4 font-mono text-xs font-medium uppercase tracking-widest text-void hover:bg-ink">
+            <Link href="/capsule" className="inline-flex min-h-11 items-center bg-gold px-7 py-4 font-mono text-xs font-medium uppercase tracking-widest text-void hover:bg-ink">
               Écrire à l&apos;humanité de 2046
             </Link>
           </div>

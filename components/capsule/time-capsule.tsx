@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Eyebrow } from '@/components/chronos/primitives'
 import { progressActions, useProgress, type Capsule } from '@/lib/progress'
+import { useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 type Phase = 'write' | 'seal' | 'transmit' | 'done'
@@ -16,6 +17,7 @@ const QUESTIONS = [
 
 export function TimeCapsule() {
   const { capsule } = useProgress()
+  const reduced = useReducedMotion()
   const [phase, setPhase] = useState<Phase>('write')
   const [form, setForm] = useState({ problem: '', innovation: '', action: '', signature: '' })
   const [error, setError] = useState('')
@@ -29,7 +31,6 @@ export function TimeCapsule() {
       return
     }
     setError('')
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const c: Capsule = {
       code: `CHR-${Math.random().toString(36).slice(2, 6).toUpperCase()}-2046`,
       problem: form.problem.trim().slice(0, 280),
