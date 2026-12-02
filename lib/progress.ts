@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { ARCHIVES, ROOMS, type RoomSlug } from './museum-data'
+import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, roomTotal, type RoomSlug } from './museum-data'
 import {
   EMPTY_PROGRESS,
   completeMission as coreCompleteMission,
@@ -26,7 +26,7 @@ const universe: Universe = {
   archiveIds: new Set(ARCHIVES.map((a) => a.id)),
   roomSlugs: new Set(ROOMS.map((r) => r.slug)),
 }
-const TOTAL = ARCHIVES.length
+const TOTAL = TOTAL_ARCHIVES
 
 function createStore(storage: () => Storage | null, keys: string[], persistKey: string) {
   let state: ProgressState = EMPTY_PROGRESS
@@ -82,8 +82,8 @@ const real = createStore(safeLocal, [KEY, LEGACY_KEY], KEY)
 const demo = createStore(safeSession, [DEMO_KEY], DEMO_KEY)
 
 export function roomLitCount(s: ProgressState, slug: RoomSlug) {
-  const ids = ARCHIVES.filter((a) => a.room === slug).map((a) => a.id)
-  return { lit: ids.filter((id) => s.restored.some((r) => r.id === id)).length, total: ids.length }
+  const lit = ARCHIVES.filter((a) => a.room === slug && s.restored.some((r) => r.id === a.id)).length
+  return { lit, total: roomTotal(slug) }
 }
 
 function view(s: ProgressState) {

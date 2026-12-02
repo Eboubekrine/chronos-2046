@@ -137,3 +137,26 @@ Format pour chaque tâche : identifiant, résumé, fichiers, critères d'accepta
 - **Tests réels** : typecheck 0 erreur ; lint 0 erreur, 4 avertissements (final, intro ×2, particle-field) ; `pnpm test` 40/40 (dont 14 jsdom sur le Dialog) ; build OK. **e2e Playwright écrit mais non exécuté** (Chromium en cours d'installation) ; rendu visuel du menu non vérifié.
 - **Écarts de contrat** : `initialFocus: RefObject<HTMLElement | null>` ; pas de prop `id`.
 - **À migrer** : museum-hall.tsx:199 (T05a), time-stream.tsx:259 (T05b ; variante panneau latéral à arbitrer), `useReducedMotion` dupliqué dans intro-experience, final-experience, exhibition-view, time-capsule.
+
+### T03 — Données et intégrité (2026-12-02) — testé (tests unitaires)
+
+- **Résumé** : `TOTAL_ARCHIVES`, `roomTotal`, `formatCoords` ; citation Karikó retirée (paraphrase sourcée) ; témoignage VITA devenu fiction étiquetée (`story.fictional`) ; `imageAlt`/`imageKind`/`imageNote` sur toutes les images ; couleurs des salles de doc 04 ; coordonnées corrigées (AQUA `33.92°S · 18.42°E`) ; `docs/SOURCES.md` (registre). Affirmations contredites ou non étayées retirées (ex. « 11 pays », « 196 pays », « 400 000 morts », « millions de vies »).
+- **Tests réels** : `pnpm test` 104/104 (25 pour les données) ; typecheck 0 ; lint 0 erreur ; build OK ; `pnpm audit --prod` aucune vulnérabilité.
+- **Restant** : pages Nobel, ONU, Safaricom, EUR-Lex et UNFCCC illisibles par l'outil (statut « extrait ») : à rouvrir à la main avant toute soumission. Mauritanie/GMV et chiffres du Cap à vérifier. `portrait-scientist.png` (badge « ROSTOVA ») sur la carte d'une personne réelle : à remplacer (T09/T15). Origine/licence des 10 images : à confirmer.
+
+### T07 — Future Engine (2026-12-02) — testé (unitaire, e2e desktop)
+
+- **Résumé** : `lib/future-engine.ts` pur et versionné (`ENGINE_VERSION`), six indicateurs sans score global, `validateAllocation` (entiers 0–100, somme = 100), `compare` ; `future-lab.tsx` réécrit (budget global, enregistrement explicite, mission validée seulement après simulation enregistrée, un seul `role="status"`), `world-visual.tsx`.
+- **Tests réels** : 39 tests moteur (99/100/101, invalides, déterminisme, bornes, immutabilité) ; e2e Playwright Chromium desktop 7/7 (320 px et cibles 44 px inclus) ; mobile (Pixel 7) non lancé ; axe et lecteur d'écran non faits.
+- **Restant** : futurs enregistrés non persistés (en mémoire du composant).
+
+### T01b — Captures de référence (2026-12-02) — partiel
+
+- 13 routes × desktop (1440×900) et mobile (Pixel 7) capturées par `scripts/capture.mjs` ; **aucune violation de CSP**, aucune erreur console sauf 404 attendu sur `/inexistante` ; **aucun débordement horizontal**. Un avertissement `interest-cohort` (Permissions-Policy) corrigé.
+- Constat visuel : identité forte (sombre, typographie, hall circulaire). Défauts visibles : « 0/3 » et « 18 FRAGMENTS PERDUS » faux (20 archives) → T05a ; la page 404 n'est pas en français → T11.
+
+### Intégration G1 (2026-12-02)
+
+- Fusions : T02c, T07, T03 ; T04 branché sur `TOTAL_ARCHIVES`/`roomTotal`.
+- **G1 : validé sur les commandes** (install, typecheck, lint, test, build, audit prod, headers, Dialog en e2e navigateur). **Réserve** : les « 18 » et « /3 » écrits en dur subsistent dans passeport, épilogue, hall, exposition et intro ; leur correction est portée par T05a/T05c/T06 (critères de G2). Les captures avant/après de T02b n'ont pas été comparées.
+- **Prochaines tâches** : T05a, T05b, T05c, T06 (vague 2) ; T15 en cours ; puis T14.
