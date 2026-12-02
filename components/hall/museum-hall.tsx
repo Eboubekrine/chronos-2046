@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight, Compass } from 'lucide-react'
 import { ARCHIVES, ROOMS, archivesByRoom, formatCoords } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
@@ -11,6 +11,9 @@ import { cn } from '@/lib/utils'
 import { HallAtmosphere } from './hall-atmosphere'
 import { LIVING_STATES } from './living-states'
 import { RoomDoor } from './room-door'
+import { RestorationMoment } from './restoration-moment'
+
+const RESTORATION_SESSION_KEY = 'chronos-2046:restoration-moment-seen'
 
 /** Colonnade du grand écran : les portes intérieures sont les plus hautes, comme une nef en perspective. */
 const DOOR_PLACEMENT = [
@@ -65,6 +68,19 @@ export function MuseumHall() {
   const nextArchive = ARCHIVES.find((a) => !isRestored(a.id))
   const cfg = LIVING_STATES[livingState]
   const stable = remaining === 0
+  const [showRestoration, setShowRestoration] = useState(false)
+  const closeRestoration = useCallback(() => setShowRestoration(false), [])
+
+  useEffect(() => {
+    if (!stable) return
+    try {
+      if (window.sessionStorage.getItem(RESTORATION_SESSION_KEY)) return
+      window.sessionStorage.setItem(RESTORATION_SESSION_KEY, '1')
+    } catch {
+      // Une session sans stockage conserve tout de même une conclusion non bloquante.
+    }
+    setShowRestoration(true)
+  }, [stable])
 
   return (
     <div data-living-state={livingState}>
@@ -128,6 +144,8 @@ export function MuseumHall() {
           </div>
         </div>
       </section>
+
+      {showRestoration && <RestorationMoment onDone={closeRestoration} />}
 
       <div className="mx-auto max-w-[1440px] px-4 pb-24 md:px-8">
         <section

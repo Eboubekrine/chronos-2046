@@ -22,6 +22,7 @@ import {
 import type { Room } from '@/lib/museum-data'
 import { Motif } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
+import { useReducedMotion } from '@/lib/motion'
 import { DecisionUI } from './decision'
 import { FactOrFictionUI } from './fact-or-fiction'
 import { FragmentsUI } from './fragments'
@@ -68,6 +69,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
   const [announcement, setAnnouncement] = useState('')
   const panel = useRef<HTMLDivElement>(null)
   const [focusTick, setFocusTick] = useState(0)
+  const reduced = useReducedMotion()
 
   const locked = outcome !== null
   const solved = outcome !== null
@@ -171,6 +173,26 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
       }}
     >
       <Motif motif={room.motif} color={accent} className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.14]" />
+      {solved && (
+        <div aria-hidden="true" data-testid="archive-restoration-signal" className="pointer-events-none absolute inset-0 -z-[5] overflow-hidden">
+          {[0, 1, 2].map((ring) => (
+            <span
+              key={ring}
+              className={cn(
+                'absolute left-1/2 top-20 aspect-square -translate-x-1/2 rounded-full border opacity-30',
+                !reduced && 'animate-enter',
+              )}
+              style={{
+                width: `${9 + ring * 8}rem`,
+                borderColor: accent,
+                animationDelay: `${ring * 140}ms`,
+                boxShadow: ring === 0 ? `0 0 55px ${accent}55` : undefined,
+              }}
+            />
+          ))}
+          <span className="absolute inset-x-0 top-20 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
+        </div>
+      )}
       <div className="p-4 sm:p-5 md:p-9">
         <p className="font-mono text-xs uppercase tracking-[0.25em]" style={{ color: accent }}>
           {room.name} · {primary ? 'Défi de mémoire' : 'Défi bonus facultatif'}
@@ -232,7 +254,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                         <p className="font-medium">{option?.text}</p>
                         <p className="mt-1">
                           <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: t.defensible ? '#50C99A' : '#E9C77B' }}>
-                            {t.defensible ? '✓ Se défend · ' : '△ À éviter · '}
+                            {t.defensible ? '✓ Choix défendable · ' : '△ Compromis trop fragile ici · '}
                           </span>
                           {t.text}
                         </p>

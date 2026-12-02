@@ -40,8 +40,8 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
 
   return (
     <div>
-      <p className="font-mono text-[11px] uppercase tracking-widest" style={{ color: accent }} aria-hidden="true">
-        ↑ Le plus ancien
+      <p className="font-mono text-[11px] uppercase tracking-widest" style={{ color: accent }}>
+        Mémoire source · le plus ancien
       </p>
       <ol ref={root} className="relative mt-3 space-y-3 border-l-2 pl-5 md:pl-8" style={{ borderColor: `${accent}80` }}>
         {answer.map((id, i) => {
@@ -98,8 +98,8 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
           )
         })}
       </ol>
-      <p className="mt-3 font-mono text-[11px] uppercase tracking-widest" style={{ color: accent }} aria-hidden="true">
-        ↓ Le plus lointain
+      <p className="mt-3 font-mono text-[11px] uppercase tracking-widest" style={{ color: accent }}>
+        Mémoire cible · le plus lointain
       </p>
     </div>
   )

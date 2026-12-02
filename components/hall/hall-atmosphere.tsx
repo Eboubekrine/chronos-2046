@@ -164,6 +164,19 @@ export const HallAtmosphere = memo(function HallAtmosphere({ state }: { state: L
         className={cn('absolute inset-0 bg-void transition-opacity', SLOW)}
         style={{ opacity: cfg.veil }}
       />
+      {/* À 100 %, les six salles se synchronisent avec le portail : différence nette avec le palier 75–99 %. */}
+      <div
+        className={cn('absolute inset-x-0 top-[18%] grid grid-cols-6 gap-[8vw] px-[8vw] transition-opacity', SLOW)}
+        style={{ opacity: state === 4 ? 1 : 0 }}
+      >
+        {Array.from({ length: 6 }, (_, i) => (
+          <span
+            key={i}
+            className="h-[46vh] origin-top bg-gradient-to-b from-hope/30 via-cyan/10 to-transparent"
+            style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)' }}
+          />
+        ))}
+      </div>
       {/* Colonnes d'ombre sur les bords, constantes. */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,#080D16_100%)]" />
     </div>

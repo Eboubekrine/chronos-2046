@@ -12,6 +12,9 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
   const criteriaLabel = `${base}-criteria`
   return (
     <div className="space-y-8">
+      <p className="border-l-2 border-gold bg-void/70 px-4 py-3 text-sm leading-relaxed text-mist">
+        Le Conseil examine un contexte, pas une vérité universelle. Les conséquences affichées expliquent pourquoi plusieurs réponses peuvent être défendables.
+      </p>
       <div>
         <p id={optionsLabel} className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: accent }}>
           1 · Ton choix

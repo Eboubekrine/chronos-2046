@@ -597,7 +597,7 @@ const PRIMARY: Challenge[] = [
       'Dans la salle AQUA, une page de l’histoire du droit à l’eau est effacée. Replace les morceaux manquants pour la reconstituer.',
     hint: 'Relis le résultat du vote, ce que le droit reconnaît, et la portée juridique d’une résolution de l’Assemblée générale de l’ONU.',
     explanation:
-      'Mémoire reconstituée. Fait sourcé (ONU) : le 28 juillet 2010, la résolution 64/292 reconnaît le droit à une eau potable salubre et propre et à l’assainissement. Elle appelle à fournir des financements et des transferts de technologie. Elle est non contraignante, mais sert de référence aux politiques d’accès à l’eau.',
+      'Mémoire reconstituée. Fait sourcé (ONU) : le 28 juillet 2010, la résolution 64/292 reconnaît le droit à une eau potable salubre et propre et à l’assainissement. Elle appelle à fournir des financements et des transferts de technologie. Comme la plupart des résolutions de l’Assemblée générale, elle formule une recommandation et n’est pas contraignante pour les États.',
     segments: [
       t('Le 28 juillet 2010, l’Assemblée générale de l’ONU adopte la résolution '),
       blank('vote'),
@@ -615,7 +615,7 @@ const PRIMARY: Challenge[] = [
       { id: 'f-gratuite', text: 'un droit à l’eau gratuite et illimitée' },
       { id: 'f-vote', text: '64/292, avec 122 voix pour, aucune contre et 41 abstentions' },
       { id: 'f-moyens', text: 'des financements et des transferts de technologie' },
-      { id: 'f-non-contraignante', text: 'non contraignante, qui sert de référence aux politiques d’accès à l’eau' },
+      { id: 'f-non-contraignante', text: 'non contraignante pour les États, qui formule une recommandation' },
     ],
     solution: {
       vote: 'f-vote',
@@ -847,9 +847,9 @@ const BONUS: Challenge[] = [
       'L’histoire de l’Agenda 2030 est incomplète dans la salle HUMANIA. Choisis les morceaux qui manquent pour la compléter.',
     hint: 'Relis la fiche : le nombre d’objectifs et de cibles, l’idée de départ, et le bilan nuancé de la fin.',
     explanation:
-      'Mémoire reconstituée. Fait sourcé (ONU) : en septembre 2015, l’Agenda 2030 fixe 17 objectifs et 169 cibles, décrits comme indissociables. Il relie éducation, santé, climat et égalité. Le musée en fait un langage commun pour l’action, même si beaucoup de cibles restent hors d’atteinte.',
+      'Mémoire reconstituée. Fait sourcé (ONU) : en septembre 2015, l’Agenda 2030 fixe 17 objectifs et 169 cibles, décrits comme intégrés et indissociables. Il articule les dimensions économique, sociale et environnementale. En 2026, l’ONU constate des progrès réels, mais encore inégaux et insuffisants.',
     segments: [
-      t('Les défis sociaux et environnementaux étaient souvent traités séparément. En septembre 2015, les États membres de l’ONU adoptent l’Agenda 2030 : '),
+      t('En septembre 2015, les États membres de l’ONU adoptent l’Agenda 2030 : '),
       blank('structure'),
       t('. Il propose '),
       blank('vision'),
@@ -859,9 +859,9 @@ const BONUS: Challenge[] = [
     ],
     fragments: [
       { id: 'f-separes', text: 'une vision où chaque défi est traité séparément' },
-      { id: 'f-langage', text: 'un langage commun pour l’action, même si beaucoup de cibles restent hors d’atteinte' },
+      { id: 'f-langage', text: 'un cadre commun où les progrès restent réels, mais inégaux et insuffisants' },
       { id: 'f-17', text: '17 objectifs et 169 cibles, avec un suivi régulier des progrès' },
-      { id: 'f-lie', text: 'une vision commune où éducation, santé, climat et égalité sont liés' },
+      { id: 'f-lie', text: 'une vision intégrée des dimensions économique, sociale et environnementale' },
       { id: 'f-atteints', text: 'un traité dont toutes les cibles sont déjà atteintes' },
     ],
     solution: { structure: 'f-17', vision: 'f-lie', bilan: 'f-langage' },

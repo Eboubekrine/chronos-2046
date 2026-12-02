@@ -28,3 +28,6 @@ next-env.d.ts
 # agents
 .claude/worktrees/
 test-results/
+
+# preuves visuelles volumineuses (PNG) : conservées sur disque, non suivies
+artifacts/visual-review/**/*.png

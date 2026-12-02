@@ -28,24 +28,24 @@ export type ChallengeType = (typeof CHALLENGE_TYPES)[number]
 /** Libellés français pour l'interface : nom du défi et consigne courte (lisible par un lecteur d'écran). */
 export const CHALLENGE_TYPE_LABELS: Readonly<Record<ChallengeType, { label: string; instruction: string }>> = {
   'fact-or-fiction': {
-    label: 'Fait ou fiction',
-    instruction: 'Pour chaque affirmation, choisis : fait sourcé ou fiction du musée.',
+    label: 'Scanner de réalité',
+    instruction: 'Analyse chaque fragment temporel, puis classe-le comme fait sourcé ou fiction du musée.',
   },
   fragments: {
     label: 'Fragments de mémoire',
     instruction: 'Place un fragment dans chaque trou du récit.',
   },
   timeline: {
-    label: 'Fil du temps',
-    instruction: 'Remets les jalons dans l’ordre, du plus ancien au plus lointain.',
+    label: 'Reconstruction temporelle',
+    instruction: 'Reconnecte les mémoires dans l’ordre, du plus ancien au plus lointain.',
   },
   innovation: {
-    label: 'Comment ça marche ?',
-    instruction: 'Relie chaque élément à son rôle.',
+    label: 'Découverte d’innovation',
+    instruction: 'Révèle le mécanisme en reliant chaque élément à son rôle.',
   },
   decision: {
-    label: 'Décision responsable',
-    instruction: 'Choisis une option, puis la valeur qui la justifie le mieux. Plusieurs choix se défendent.',
+    label: 'Conseil du futur',
+    instruction: 'Examine le contexte, choisis une option et la valeur qui la justifie. Plusieurs choix peuvent se défendre.',
   },
 }
 

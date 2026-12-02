@@ -77,7 +77,7 @@ export const LIVING_STATES: readonly LivingConfig[] = [
   {
     label: 'Musée illuminé',
     range: '100 %',
-    ambient: 'Toutes les mémoires sont restaurées. Le musée baigne dans une lumière verte et l’épilogue vous attend.',
+    ambient: 'Toutes les mémoires sont restaurées. Les six salles se synchronisent avec le portail complet et l’épilogue vous attend.',
     tone: '#50C99A',
     tint: 'rgba(80,201,154,0.3)',
     veil: 0,

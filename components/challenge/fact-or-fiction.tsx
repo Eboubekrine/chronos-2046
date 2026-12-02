@@ -15,7 +15,10 @@ export function FactOrFictionUI({ challenge, answer, onChange, feedback, locked,
   const order = presentationOrder(challenge).statements ?? []
   const total = order.length
   return (
-    <ol className="space-y-4">
+    <div className="relative">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan to-transparent opacity-70" />
+      <p className="mb-4 pt-4 font-mono text-[11px] uppercase tracking-[0.24em] text-mist">Fragments détectés · analyse individuelle</p>
+      <ol className="space-y-4">
       {order.map((id, i) => {
         const s = challenge.statements.find((x) => x.id === id)
         if (!s) return null
@@ -58,6 +61,7 @@ export function FactOrFictionUI({ challenge, answer, onChange, feedback, locked,
           </li>
         )
       })}
-    </ol>
+      </ol>
+    </div>
   )
 }

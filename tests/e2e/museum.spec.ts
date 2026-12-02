@@ -174,6 +174,19 @@ test.describe('Musée vivant : cinq états', () => {
     expect(normal.some((n) => n !== 'none')).toBe(true)
     await ctx2.close()
   })
+
+  test('100 % : conclusion affichée une seule fois par session et jamais bloquante', async ({ page }) => {
+    await seed(page, ARCHIVES.map((a) => a.id))
+    await page.goto('/musee')
+    const moment = page.getByTestId('restoration-moment')
+    await expect(moment).toBeVisible()
+    await expect(moment.getByRole('link', { name: 'Entrer dans l’épilogue' })).toBeVisible()
+    await moment.getByRole('button', { name: 'Continuer dans le hall' }).click()
+    await expect(moment).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByTestId('restoration-moment')).toHaveCount(0)
+    await expect(page.getByTestId('hall-count')).toContainText(`${TOTAL_ARCHIVES}/${TOTAL_ARCHIVES}`)
+  })
 })
 
 test.describe('Hall : accessibilité', () => {

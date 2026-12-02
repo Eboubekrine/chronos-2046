@@ -23,7 +23,9 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
   }
 
   return (
-    <ul className="space-y-3">
+    <div>
+      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.24em] text-mist">Mécanisme désassemblé · reconnecte les fonctions</p>
+      <ul className="space-y-3">
       {(order.components ?? []).map((cid, i) => {
         const comp = challenge.components.find((c) => c.id === cid)
         if (!comp) return null
@@ -68,6 +70,7 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
           </li>
         )
       })}
-    </ul>
+      </ul>
+    </div>
   )
 }

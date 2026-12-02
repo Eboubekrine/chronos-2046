@@ -42,6 +42,9 @@ export function FragmentsUI({ challenge, answer, onChange, feedback, locked, acc
 
   return (
     <div className="space-y-6">
+      <div className="border-t border-white/10 pt-3">
+        <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-mist">Archive incomplète · sélectionne un emplacement</p>
+      </div>
       <p className="bg-void/70 p-4 text-lg leading-[2.6] md:p-6 md:text-xl md:leading-[2.6]" data-testid="fragments-narrative">
         {challenge.segments.map((seg, i) => {
           if (seg.kind === 'text') return <span key={i}>{seg.text}</span>
