@@ -23,6 +23,7 @@ const ROUTES_STATIQUES = [
   '/labo',
   '/terre',
   '/archives-humaines',
+  '/catalogue',
   '/capsule',
   '/passeport',
   '/final',
