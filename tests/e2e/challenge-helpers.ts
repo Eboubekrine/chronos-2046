@@ -18,8 +18,20 @@ export async function restoredIds(page: Page): Promise<string[]> {
 
 const VERDICT_LABEL = { fait: 'Fait sourcé', fiction: 'Fiction du musée' } as const
 
+/**
+ * Attend que React ait hydraté le défi : une interaction faite sur le HTML serveur avant l'hydratation est perdue
+ * (état contrôlé réinitialisé), ce qui rendait les tests instables sous charge (Valider restait `aria-disabled`).
+ */
+export async function waitForHydration(page: Page, challengeId: string) {
+  await page.waitForFunction((id) => {
+    const el = document.querySelector(`[data-challenge-id="${id}"]`)
+    return !!el && Object.keys(el).some((k) => k.startsWith('__reactFiber') || k.startsWith('__reactProps'))
+  }, challengeId)
+}
+
 /** Remplit l'interface du défi avec la solution, en passant uniquement par les contrôles visibles. */
 export async function fillChallenge(page: Page, challenge: Challenge, answer = correctAnswer(challenge)) {
+  await waitForHydration(page, challenge.id)
   const root = page.locator(`[data-challenge-id="${challenge.id}"]`)
   switch (challenge.type) {
     case 'fact-or-fiction': {
