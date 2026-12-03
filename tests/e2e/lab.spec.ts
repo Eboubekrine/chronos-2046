@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const PROGRESS_KEY = 'chronos-2046:progress:v1'
+const LAB_MISSIONS_KEY = 'chronos-2046:lab-missions:v1'
 
 async function missions(page: Page): Promise<string[]> {
   return page.evaluate((key) => {
@@ -27,6 +28,90 @@ test.describe('Future Lab', () => {
     const items = page.locator('#lab-indicators ~ ul > li')
     await expect(items).toHaveCount(6)
     for (const li of await items.all()) await expect(li.locator('p').last()).not.toBeEmpty()
+  })
+
+  test('un seul role=status, résumé concis, gains et pertes lisibles en texte', async ({ page }) => {
+    await openLab(page)
+    await page.getByRole('button', { name: 'Tout technologique' }).click()
+    await expect(page.locator('[role=status]')).toHaveCount(1)
+    const summary = page.locator('[aria-labelledby=lab-summary]')
+    await expect(summary).toBeVisible()
+    await expect(summary).toContainText('Ce que vous gagnez')
+    await expect(summary).toContainText('Ce que vous sacrifiez')
+    await expect(summary).toContainText('Prix principal : la technologie retire')
+    // chaque indicateur : niveau en texte, gain et perte en texte (pas la couleur seule)
+    const first = page.locator('#lab-indicators ~ ul > li').first()
+    await expect(first).toContainText(/Solide|Moyen|Fragile/)
+    await expect(first).toContainText('Gagné')
+    await expect(first).toContainText('Perdu')
+    await expect(page.getByText(/score global|prédiction/i).first()).toBeVisible()
+  })
+
+  test('explications détaillées dépliables, état annoncé par le navigateur', async ({ page }) => {
+    await openLab(page)
+    await page.getByRole('button', { name: 'Équilibre' }).click()
+    const summary = page.locator('#lab-indicators ~ ul > li').first().locator('summary')
+    const details = page.locator('#lab-indicators ~ ul > li').first().locator('details')
+    await expect(details).not.toHaveAttribute('open', '')
+    await summary.click()
+    await expect(details).toHaveAttribute('open', '')
+    await expect(details.locator('p')).toBeVisible()
+    await summary.focus()
+    await page.keyboard.press('Enter') // clavier : replie
+    await expect(details).not.toHaveAttribute('open', '')
+  })
+
+  test('diorama : alternative textuelle et couches qui réagissent aux leviers', async ({ page }) => {
+    await openLab(page)
+    const svg = page.locator('figure svg[role=img]')
+    await expect(svg).toHaveAttribute('aria-label', /Monde simulé en 2046 \(modèle fictif\)/)
+    const before = await svg.innerHTML()
+    await slider(page, 'Technologie').fill('40')
+    await expect.poll(async () => svg.innerHTML()).not.toBe(before)
+    await page.getByText('Le diorama en texte').click()
+    await expect(page.getByText(/antennes?, .*drones?, .*capteurs/)).toBeVisible()
+  })
+
+  test('mouvement réduit : diorama statique sans animation continue', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openLab(page)
+    await page.getByRole('button', { name: 'Tout technologique' }).click()
+    const svg = page.locator('figure svg[role=img]')
+    await expect(svg).toHaveAttribute('data-reduced-motion', 'true')
+    await expect(svg.locator('.lab-bob, .lab-flow, .lab-blink')).toHaveCount(0)
+    await expect(svg.locator('style')).toHaveCount(0)
+  })
+
+  test('missions du laboratoire : échec constructif puis réussite conservée localement', async ({ page }) => {
+    await openLab(page)
+    const eau = page.locator('[data-mission=eau]')
+    await expect(page.getByRole('heading', { name: 'Missions du laboratoire' })).toBeVisible()
+    await expect(page.locator('[data-mission]')).toHaveCount(4)
+    // budget incomplet : pas de réussite possible
+    await slider(page, 'Eau & agriculture').fill('30')
+    await eau.getByRole('button', { name: 'Vérifier ma répartition' }).click()
+    await expect(page.locator('[data-feedback=eau]')).toContainText('Répartissez encore 70 unités')
+    // allocation complète non gagnante (préréglage) : retour constructif
+    await page.getByRole('button', { name: 'Équilibre' }).click()
+    await eau.getByRole('button', { name: 'Vérifier ma répartition' }).click()
+    await expect(page.locator('[data-feedback=eau]')).toContainText('levier le plus efficace')
+    await expect(page.locator('[role=status]')).toContainText('pas encore atteinte')
+    await expect(page.locator('[role=status]')).not.toContainText('levier le plus efficace')
+    expect(await page.evaluate((k) => window.localStorage.getItem(k), LAB_MISSIONS_KEY)).toBeNull()
+    // une solution : Santé 5, Éducation 5, Énergie 5, Eau 20, Technologie 40, Environnement 25
+    const values: Record<string, string> = { 'Santé': '5', 'Éducation': '5', 'Énergie propre': '5', 'Eau & agriculture': '20', 'Technologie': '40', 'Environnement': '25' }
+    for (const [label, v] of Object.entries(values)) await slider(page, label).fill(v)
+    await expect(page.getByText('0 / 100 restantes')).toBeVisible()
+    await eau.getByRole('button', { name: 'Vérifier ma répartition' }).click()
+    await expect(page.locator('[role=status]')).toContainText('réussie')
+    await expect(eau).toContainText('Réussie')
+    await expect(page.locator('[role=status]')).toHaveCount(1)
+    // clé dédiée ; jamais la progression du musée, et la mission globale reste non validée
+    expect(await page.evaluate((k) => window.localStorage.getItem(k), LAB_MISSIONS_KEY)).toContain('eau')
+    expect(await missions(page)).not.toContain('lab')
+    expect(await missions(page)).not.toContain('eau')
+    await page.reload()
+    await expect(page.locator('[data-mission=eau]')).toContainText('Réussie')
   })
 
   test('un mouvement de curseur ne valide pas la mission', async ({ page }) => {
@@ -93,9 +178,10 @@ test.describe('Future Lab', () => {
     expect(overflow).toBeLessThanOrEqual(0)
     const controls = [
       ...(await page.getByRole('slider').all()),
-      ...(await page.getByRole('button', { name: /Équilibre|Tout technologique|Sobriété verte|Réinitialiser|Enregistrer/ }).all()),
+      ...(await page.getByRole('button', { name: /Équilibre|Tout technologique|Sobriété verte|Réinitialiser|Enregistrer|Vérifier ma répartition/ }).all()),
+      ...(await page.locator('summary').all()),
     ]
-    expect(controls.length).toBeGreaterThanOrEqual(10)
+    expect(controls.length).toBeGreaterThanOrEqual(24)
     for (const c of controls) {
       const box = await c.boundingBox()
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)

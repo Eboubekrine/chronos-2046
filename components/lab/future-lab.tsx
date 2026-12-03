@@ -3,10 +3,13 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, RotateCcw } from 'lucide-react'
 import { Eyebrow } from '@/components/chronos/primitives'
+import { IndicatorCard } from '@/components/lab/indicator-card'
+import { LEVEL_COLOR, LEVEL_TEXT, describeWorld, mainTradeoffs, quickSummary } from '@/components/lab/lab-model'
+import { LabMissionsPanel } from '@/components/lab/lab-missions-panel'
 import { WorldVisual } from '@/components/lab/world-visual'
 import {
   ASSUMPTIONS, BUDGET, ENGINE_VERSION, LEVER_KEYS, LEVER_LABELS, PRESETS, ZERO_ALLOC, compare, simulate, validateAllocation,
-  type Alloc, type Level, type LeverKey, type SimulationResult,
+  type Alloc, type LeverKey, type SimulationResult,
 } from '@/lib/future-engine'
 import { progressActions, useProgress } from '@/lib/progress'
 import { cn } from '@/lib/utils'
@@ -19,8 +22,6 @@ const LEVER_COLORS: Record<LeverKey, string> = {
   tech: '#54E6E7',
   env: '#50C99A',
 }
-const LEVEL_COLOR: Record<Level, string> = { solide: '#50C99A', moyen: '#54E6E7', fragile: '#F87171' }
-const LEVEL_TEXT: Record<Level, string> = { solide: 'Solide', moyen: 'Moyen', fragile: 'Fragile' }
 
 const sumOf = (a: Alloc) => LEVER_KEYS.reduce((s, k) => s + a[k], 0)
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan'
@@ -39,6 +40,9 @@ export function FutureLab() {
   const remaining = BUDGET - used
   const validation = validateAllocation(alloc)
   const sim = useMemo(() => simulate(alloc), [alloc])
+  const world = useMemo(() => describeWorld(sim), [sim])
+  const summary = useMemo(() => quickSummary(sim), [sim])
+  const trade = useMemo(() => mainTradeoffs(sim), [sim])
   const comparison = useMemo(() => (saved.length === 2 ? compare(saved[0].result, saved[1].result) : []), [saved])
 
   const changeAlloc = (next: Alloc) => {
@@ -84,17 +88,23 @@ export function FutureLab() {
             conséquences. Aucun futur n&apos;est parfait.
           </p>
         </div>
-        <p role="note" className="flex gap-3 border border-gold/40 bg-gold/5 p-4 text-sm leading-relaxed text-gold">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Simulation fictive et pédagogique. Les formules sont volontairement simplifiées pour illustrer des arbitrages :
-            ce n&apos;est pas une prédiction scientifique.
-          </span>
-        </p>
+        <div role="note" className="border border-gold/40 bg-gold/5 p-4 text-sm leading-relaxed text-gold">
+          <p className="flex gap-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Simulation fictive et pédagogique. Les formules sont volontairement simplifiées pour illustrer des arbitrages :
+              ce n&apos;est pas une prédiction scientifique.
+            </span>
+          </p>
+          <p className="mt-2 pl-7 text-gold/90">
+            Rien ici ne dit ce qui arrivera : le modèle montre seulement ce que chaque choix gagne et sacrifie selon des hypothèses
+            simplifiées (voir « Hypothèses et limites » plus bas).
+          </p>
+        </div>
       </section>
 
-      <section className="mt-12 grid gap-8 lg:grid-cols-[400px_1fr]" aria-labelledby="lab-resources">
-        <div className="min-w-0 border border-white/10 bg-void/80 p-4 sm:p-6">
+      <section className="mt-12 flex flex-col gap-8 lg:grid lg:grid-cols-[400px_1fr] lg:grid-rows-[auto_1fr]" aria-labelledby="lab-resources">
+        <div className="min-w-0 border border-white/10 bg-void/80 p-4 sm:p-6 max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="lab-resources" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
               Ressources
@@ -130,7 +140,7 @@ export function FutureLab() {
                   value={alloc[k]}
                   onChange={(e) => update(k, Number(e.target.value))}
                   aria-valuetext={`${alloc[k]} ${alloc[k] > 1 ? 'unités' : 'unité'} sur ${BUDGET}`}
-                  className={cn('block h-11 w-full', focusRing)}
+                  className={cn('block h-11 w-full scroll-mt-64', focusRing)}
                   style={{ accentColor: LEVER_COLORS[k] }}
                 />
               </div>
@@ -193,15 +203,67 @@ export function FutureLab() {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col items-center justify-center">
-          <WorldVisual sim={sim} />
-          <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-mist">Projection fictive · 2046</p>
-          {!sim.complete && (
-            <p className="mt-2 border border-gold/40 px-3 py-1 text-center font-mono text-[11px] uppercase tracking-wider text-gold">
-              Aperçu intermédiaire · budget non réparti en totalité
+        {/* Mobile : le diorama reste visible (collant) pendant qu'on déplace les curseurs, si la hauteur d'écran le permet. */}
+        <div className="z-20 -mx-4 min-w-0 bg-void px-4 max-lg:order-1 max-sm:[@media(min-height:640px)]:sticky max-sm:[@media(min-height:640px)]:top-16 max-sm:[@media(min-height:640px)]:pb-2 sm:-mx-0 sm:px-0 lg:col-start-2 lg:row-start-1">
+          <figure className="relative border border-white/10 bg-deep/40">
+            <WorldVisual sim={sim} />
+            {!sim.complete && (
+              <p className="absolute left-2 top-2 border border-gold/50 bg-void/90 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-gold">
+                Aperçu intermédiaire · budget non réparti
+              </p>
+            )}
+            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 border-t border-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-mist sm:text-[11px]">
+              <span className="sm:hidden">Diorama fictif · illustration générée</span>
+              <span className="max-sm:hidden">Diorama fictif · lecture pédagogique</span>
+              <span className="max-sm:hidden">Illustration générée</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="min-w-0 max-lg:order-3 lg:col-start-2 lg:row-start-2">
+          <details className="group">
+            <summary className={cn('flex min-h-11 cursor-pointer items-center gap-2 py-2 font-mono text-xs uppercase tracking-wider text-mist hover:text-ink', focusRing)}>
+              <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
+              Le diorama en texte
+            </summary>
+            <dl className="grid gap-x-6 gap-y-2 pb-2 text-sm leading-relaxed sm:grid-cols-2">
+              {world.map((l) => (
+                <div key={l.id} className="min-w-0">
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-gold">{l.label}</dt>
+                  <dd className="text-mist">{l.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="pb-2 text-sm leading-relaxed text-mist">{sim.summary}</p>
+          </details>
+
+          <div aria-labelledby="lab-summary" role="group" className="mt-6 border-l-2 border-hope pl-4 sm:pl-5">
+            <h2 id="lab-summary" className="font-display text-2xl font-bold">
+              En bref
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-ink">{summary.join(' ')}</p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <div className="min-w-0">
+                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-hope">
+                  <span aria-hidden="true">▲ </span>Ce que vous gagnez
+                </h3>
+                <ul className="mt-2 list-none space-y-2 p-0 text-sm leading-relaxed">
+                  {used === 0 ? <li className="text-mist">Placez des unités pour voir apparaître les gains.</li> : trade.gains.map((g) => <li key={g}>{g}</li>)}
+                </ul>
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-anomaly">
+                  <span aria-hidden="true">▼ </span>Ce que vous sacrifiez
+                </h3>
+                <ul className="mt-2 list-none space-y-2 p-0 text-sm leading-relaxed">
+                  {used === 0 ? <li className="text-mist">Les sacrifices apparaissent dès que le budget est engagé.</li> : trade.losses.map((g) => <li key={g}>{g}</li>)}
+                </ul>
+              </div>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-mist">
+              Lecture d&apos;un modèle fictif : chaque indicateur se lit séparément, il n&apos;existe aucun score global ni prédiction.
             </p>
-          )}
-          <p className="mt-3 max-w-xl text-center text-sm leading-relaxed text-mist">{sim.summary}</p>
+          </div>
         </div>
       </section>
 
@@ -215,26 +277,11 @@ export function FutureLab() {
         </p>
         <ul className="mt-8 grid list-none gap-x-8 gap-y-7 p-0 md:grid-cols-2 xl:grid-cols-3">
           {sim.indicators.map((i) => (
-            <li key={i.key} className="min-w-0 border-t border-white/15 pt-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-medium">{i.label}</h3>
-                <p className="font-mono text-sm tabular-nums">
-                  {i.value}
-                  <span className="text-mist">/100 · {LEVEL_TEXT[i.level]}</span>
-                </p>
-              </div>
-              <div className="mt-2 h-1.5 bg-white/10" aria-hidden="true">
-                <div
-                  className="h-full transition-[width] duration-700 motion-reduce:transition-none"
-                  style={{ width: `${i.value}%`, background: LEVEL_COLOR[i.level] }}
-                />
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-mist">{i.tradeoff}</p>
-            </li>
+            <IndicatorCard key={i.key} indicator={i} alloc={sim.alloc} />
           ))}
         </ul>
         <div className="mt-6 border-l-2 border-gold pl-5">
-          <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-gold">Conséquences & arbitrages</h3>
+          <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-gold">Arbitrages signalés par le modèle</h3>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed">
             {(used === 0 ? ['Répartissez vos ressources pour voir les conséquences apparaître.'] : sim.notes).map((n) => (
               <li key={n}>{n}</li>
@@ -252,6 +299,8 @@ export function FutureLab() {
           </ul>
         </details>
       </section>
+
+      <LabMissionsPanel alloc={alloc} onAnnounce={setMessage} />
 
       {saved.length > 0 && (
         <section aria-labelledby="compare" className="mt-16 border-t border-white/10 pt-12">
