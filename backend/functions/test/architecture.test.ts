@@ -86,3 +86,56 @@ describe('Functions : compte de service dédié et plafonds', () => {
     expect(FUNCTION_OPTIONS).toMatchObject({ region: 'europe-west1', minInstances: 0, maxInstances: 3, memory: '256MiB', timeoutSeconds: 30, concurrency: 40 })
   })
 })
+
+describe('reproductibilité des dépendances au déploiement (Cloud Build installe avec npm)', () => {
+  // Doc buildpacks Node.js : ordre de détection yarn.lock > pnpm-lock.yaml > bun.lock(b) > package-lock.json, npm par défaut.
+  const pkg = json('package.json')
+  const lock = json('package-lock.json')
+
+  it('package-lock.json est le seul fichier de verrouillage du dossier envoyé (un autre aurait la priorité)', () => {
+    const files = readdirSync('.')
+    expect(files).toContain('package-lock.json')
+    for (const other of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'npm-shrinkwrap.json']) expect(files, other).not.toContain(other)
+  })
+
+  it('le verrou correspond à package.json (dépendances directes exactes, mêmes versions)', () => {
+    expect(lock.lockfileVersion).toBe(3)
+    const root = lock.packages['']
+    expect(root.dependencies).toEqual(pkg.dependencies)
+    expect(root.devDependencies).toEqual(pkg.devDependencies)
+    for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
+      expect(version, `${name} doit être figé`).toMatch(/^\d+\.\d+\.\d+$/)
+      expect(lock.packages[`node_modules/${name}`]?.version, name).toBe(version)
+    }
+  })
+
+  it('chaque paquet verrouillé a une URL résolue et une empreinte d’intégrité', () => {
+    const entries = Object.entries(lock.packages as Record<string, { resolved?: string; integrity?: string; link?: boolean }>).filter(([path]) => path !== '')
+    expect(entries.length).toBeGreaterThan(100)
+    for (const [path, entry] of entries) {
+      if (entry.link) continue
+      expect(entry.resolved, path).toMatch(/^https:\/\/registry\.npmjs\.org\//)
+      expect(entry.integrity, path).toMatch(/^sha(256|384|512)-/)
+    }
+  })
+
+  it('le correctif @grpc/grpc-js 1.14.7 (override de pnpm-workspace.yaml) est aussi appliqué côté npm', () => {
+    expect(pkg.overrides).toEqual({ '@grpc/grpc-js': '1.14.7' })
+    const versions = Object.entries(lock.packages as Record<string, { version: string }>).filter(([path]) => path.endsWith('node_modules/@grpc/grpc-js')).map(([, entry]) => entry.version)
+    expect(versions.length).toBeGreaterThan(0)
+    expect(new Set(versions)).toEqual(new Set(['1.14.7']))
+  })
+
+  it('Cloud Build n’a rien à exécuter après l’installation : pas de script build ni gcp-build, scripts d’installation désactivés', () => {
+    expect(pkg.scripts.build).toBeUndefined()
+    expect(pkg.scripts['gcp-build']).toBeUndefined()
+    expect(read('.npmrc')).toMatch(/^ignore-scripts=true$/m)
+  })
+
+  it('l’envoi contient le code compilé et le verrou, jamais node_modules ni les sources de test', () => {
+    const ignore: string[] = json('../../firebase.json').functions[0].ignore
+    for (const excluded of ['node_modules', 'src', 'test', 'scripts']) expect(ignore).toContain(excluded)
+    for (const kept of ['lib', 'package.json', 'package-lock.json', '.npmrc']) expect(ignore, kept).not.toContain(kept)
+    expect(pkg.main).toBe('lib/index.js')
+  })
+})

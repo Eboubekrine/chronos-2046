@@ -8,11 +8,11 @@
   },
   "main": "lib/index.js",
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "compile": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test --max-warnings=0",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && node scripts/assert-release.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm compile && node scripts/assert-release.mjs",
     "test:emulator": "node scripts/assert-demo-project.mjs demo-chronos-2046 && firebase emulators:exec --config ../../firebase.emulator.json --project demo-chronos-2046 --only firestore,auth 'vitest run'"
   },
   "dependencies": {
@@ -29,5 +29,8 @@
     "typescript": "5.7.3",
     "typescript-eslint": "8.48.0",
     "vitest": "3.2.7"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7"
   }
 }
