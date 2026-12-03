@@ -26,7 +26,7 @@ Les identifiants du Blueprint sont canoniques. Ajouts de cette version : les sou
 | T08 | P0 | G5 | Qualité (E2E, axe, Lighthouse mesuré) et premier déploiement **sur autorisation** | T05, T06, T07, T14, T15 | Quality | Qualité locale validée ; lecteur d'écran/zoom manuels et déploiement autorisé restent ouverts | 🟡 |
 | T09 | P1 | G4 | Globe (lentille sourcée) et archives humaines reliées | T03 | World/Human | Liste alternative, sources | ✅ Fait (Terre T09 : e2e + axe ; archives humaines T05c) |
 | T10 | P1 | G4 | Passeport, final, capsule locale (finitions) | T04 | Community | Persistance, conclusion | ✅ Fait (capsule T10 : 19 e2e, axe, aucune requête réseau) |
-| T11 | P1 | G4 | Visite guidée, missions et 4 défis du Lab, catalogue, objectif de 24 archives, 404 en français | T05, T07 | Museum/Lab/Data | Parcours testés | 🟡 T11a fait (404/erreur en français, skip link, retour intro, robots/sitemap) ; défis du Lab, catalogue et 24 archives restants |
+| T11 | P1 | G4 | Visite guidée, missions et 4 défis du Lab, catalogue, objectif de 24 archives, 404 en français | T05, T07 | Museum/Lab/Data | Parcours testés | ✅ Catalogue, 4 missions Lab, visite guidée et erreurs terminés ; 20 archives conservées par décision qualité (aucun ajout non vérifié pour atteindre 24) |
 | T12 | P2 | — | Partage communautaire / IA (Firebase) | T08, T10 | Community | Sécurité et budget approuvés | ⏸ |
 | T13 | P0 | G5 | Démo finale et vérification de l'URL | T08 | Coordinateur | Répétition et preuve | ⏸ |
 

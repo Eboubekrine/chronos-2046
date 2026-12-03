@@ -18,7 +18,8 @@ function wrongAnswer(c: Challenge): unknown {
 
 for (const id of PICKS) {
   test(`Memory Challenge : ${id}`, async ({ page }, info) => {
-    const dir = `artifacts/visual-review/${info.project.name}`
+    const evidenceRoot = process.env.VISUAL_EVIDENCE_DIR ?? 'artifacts/visual-review'
+    const dir = `${evidenceRoot}/${info.project.name}`
     mkdirSync(dir, { recursive: true })
     const c = CHALLENGES.find((x) => x.id === id)!
     await skipIntro(page)

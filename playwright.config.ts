@@ -3,6 +3,12 @@ import { defineConfig, devices } from '@playwright/test'
 // Port propre à chaque répertoire de travail (worktrees en parallèle) : un test ne vise jamais le build d'un autre.
 const hash = [...process.cwd()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
 const PORT = Number(process.env.PW_PORT) || 3200 + (hash % 700)
+const crossBrowserProjects = process.env.PW_CROSS_BROWSER === '1'
+  ? [
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    ]
+  : []
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 30_000,
@@ -21,5 +27,6 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    ...crossBrowserProjects,
   ],
 })

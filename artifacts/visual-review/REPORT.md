@@ -72,3 +72,36 @@ Les environnements des six salles sont bien différenciés par leur image, leur 
 3. Explorer une divulgation progressive accessible pour Terre 2046 et les résultats du Future Lab sur mobile.
 4. Alléger le JavaScript initial de Terre 2046 (`d3-geo` et `world-atlas`) si le budget de performance mobile simulé devient une exigence stricte.
 
+## Passe d’excellence créative — 3 décembre 2026
+
+Les recommandations prioritaires ci-dessus ont été mises en œuvre sans remplacer l’architecture ni les identités approuvées.
+
+- **Portail temporel** : canevas cinématographique léger, fragments temporels, six scènes distinctes et transition vers le hall ; durée automatique mesurée à 13,6–13,7 s, toujours sous 15 s.
+- **Musée vivant** : séquence finale en cinq temps, six salles éclairées successivement, portail scellé, transition vers l’épilogue ; elle reste non modale, sautable, rejouable volontairement et isolée du mode démo.
+- **Future Lab** : diorama SVG en couches, gains/pertes lisibles, détails repliables sur mobile et quatre missions facultatives. Le caractère fictif et non prédictif reste visible.
+- **Memory Challenge** : cinq langages d’interaction distincts (scanner, archive lacunaire, reconnexion temporelle, schéma d’innovation, conseil du futur) et restauration courte avec équivalent statique.
+- **Capsule** : parcours émotionnel en cinq temps — écriture, assemblage, scellement, transmission symbolique et confirmation personnalisée — sans requête réseau ni promesse de livraison réelle.
+- **Terre 2046** : globe différé, géométrie mémoïsée, texte immédiatement disponible et liste mobile par continent. Le JS initial propre à la route passe de 62 006 à 7 866 octets gzip ; le coût d’un pas de lentille mesuré passe de 170 à 14 ms.
+- **Catalogue** : nouvelle route éditoriale `/catalogue`, recherche, tris et filtres, états restauré/à restaurer, rendu serveur complet et distinction textuelle fait/fiction.
+
+### Inspection du rendu final
+
+Les nouvelles compositions restent dans le langage CHRONOS : fonds sombres, lignes fines, typographie éditoriale et accents fonctionnels. Le diorama du Lab apporte une scène sans imiter une interface SaaS ; le scanner du Memory Challenge fonctionne comme un instrument de musée ; la Capsule utilise le vide et l’échelle pour donner du poids au scellement. Le catalogue est dense mais hiérarchisé, sans grille de cartes génériques.
+
+Terre 2046 mobile reste la page la plus longue, mais sa divulgation par continent réduit presque de moitié sa hauteur initiale et conserve tout le contenu dans le HTML. Le Future Lab reste volontairement riche en desktop ; son résumé précède désormais les explications détaillées.
+
+### Inventaire avant / après
+
+- `before/` : **66 captures** de la version approuvée avant cette passe.
+- `after/general/` : **48 captures** générales desktop/mobile, dont les cinq paliers du musée et le Lab avant/après.
+- `after/challenge/` : **18 captures** des états initial, incorrect et restauré.
+- `after/capsule/` et `after/catalogue/` : **30 captures** d’étapes, d’états et de filtres.
+- Total après : **96 captures**.
+
+### Limites de validation
+
+- Chromium desktop/mobile : suite complète réussie.
+- Firefox : 14 parcours critiques réussis.
+- WebKit : navigateur présent mais impossible à lancer, car les bibliothèques système manquent ; l’installation requiert une authentification `sudo` indisponible. Aucun échec WebKit n’est attribué au produit.
+- Aucun lecteur d’écran réel ni zoom natif du navigateur à 200 % n’a été exécuté. Les contrôles ARIA, axe et reflow automatisé ne les remplacent pas.
+
