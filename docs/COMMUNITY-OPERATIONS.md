@@ -13,11 +13,15 @@
 Tests toujours sur un projet `demo-*` :
 
 ```bash
-pnpm --dir backend/functions check          # typecheck, ESLint, tests unitaires, build, assert-release
+pnpm --dir backend/functions check          # typecheck, ESLint, tests unitaires, compile, assert-release
 pnpm --dir backend/functions test:emulator  # + émulateurs Firestore/Auth : API complète sur la base `chronos`, règles
 ```
 
 `scripts/assert-demo-project.mjs` refuse `limam-prod`. Le test d'intégration `api.emulator.test.ts` vérifie, sur la base nommée de l'émulateur : écriture dans `chronos` et **rien** dans la base par défaut, idempotence, limitation de débit (5/h/IP, non contournable par des comptes anonymes ni par un `X-Forwarded-For` falsifié), mode démo, modération (non-modérateur et faux claim `admin` refusés), pagination signée. Les règles refusent tout accès client aux huit collections.
+
+## Dépendances du backend
+
+Cloud Build installe `backend/functions` avec **npm** à partir de `package-lock.json` (seul verrou du dossier, avec `.npmrc` `ignore-scripts=true`). Le développement local reste en pnpm. Après tout changement de `dependencies` ou `devDependencies` du backend : copier `package.json` dans un dossier temporaire vide, y lancer `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`, recopier `package-lock.json`, puis `pnpm --dir backend/functions check` et `npm ci --omit=dev && npm audit --omit=dev` dans une copie du dossier. Détails : RELEASE-READINESS § 4.1.
 
 ## Configuration
 

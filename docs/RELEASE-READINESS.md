@@ -34,11 +34,12 @@ _Version 2 — 2026-12-03 — équipe Ashnan Devs — dépôt `Eboubekrine/chron
 |---|---|
 | `pnpm typecheck` / `pnpm lint` (racine) | 0 erreur / 0 erreur, 0 avertissement |
 | `pnpm test` (Vitest racine) | **314/314** dans le dépôt (313 + 1 garde-fou qui exige un dépôt Git, ignoré dans le clone propre : 313 réussis, 1 ignoré) |
-| Backend `pnpm --dir backend/functions check` (typecheck, ESLint `--max-warnings=0`, tests unitaires, build, `assert-release`) | vert : 36 tests unitaires réussis (11 ignorés : ceux qui exigent les émulateurs), build, `assert-release` (11 fonctions, entrée `lib/index.js`, compte `chronos-runtime`) |
+| Backend `pnpm --dir backend/functions check` (typecheck, ESLint `--max-warnings=0`, tests unitaires, `compile`, `assert-release`) | vert : 36 tests unitaires réussis (11 ignorés : ceux qui exigent les émulateurs), `compile`, `assert-release` (11 fonctions, entrée `lib/index.js`, compte `chronos-runtime`) |
 | Émulateurs Firestore + Auth (`test:emulator`, projet `demo-chronos-2046`) | **47/47** (9 fichiers) : règles, API complète sur la base `chronos`, unitaires |
 | `pnpm exec playwright test` (Chromium desktop + mobile, build de production) | **409 réussis, 19 ignorés conditionnellement, 0 échec** (4,3 min) |
 | Build de production, clone propre `--frozen-lockfile` (avec variables Firebase factices) | OK, depuis `git archive HEAD` du dernier commit (installation figée, compilation et pages statiques) |
 | `pnpm audit --prod` (racine et backend) | « No known vulnerabilities found » (racine et backend) |
+| **Reproductibilité des dépendances du backend** : simulation de Cloud Build (paquet envoyé reconstitué comme la Firebase CLI le fait, puis `npm ci --omit=dev`) | **213 paquets installés depuis `package-lock.json`, `npm audit --omit=dev` : 0 vulnérabilité, `@grpc/grpc-js` 1.14.7, 11 fonctions découvertes** (compte `chronos-runtime`, `europe-west1`, min 0 / max 3, secret sur les 3 listes) ; arbre complet `npm ci` : typecheck, ESLint, 36 tests unitaires, compilation, `assert-release` et **47/47 en émulateurs** ; 6 tests de cohérence du verrou (mutations détectées) |
 | Historique Git (97 commits) : secrets | 0 secret réel (motifs : clés privées, comptes de service, `AIza…`, jetons GitHub/AWS/Slack/OpenAI/OAuth, JWT, affectations) ; `HEAD` = `origin/main` avant ce travail |
 | Non exécutés | Firefox/WebKit, lecteur d'écran, zoom natif, **tout test de production** |
 
@@ -54,8 +55,21 @@ _Version 2 — 2026-12-03 — équipe Ashnan Devs — dépôt `Eboubekrine/chron
 | 6 | Déploiements Git Vercel automatiques possibles | `vercel.json` : `git.deploymentEnabled: false` | test unitaire ; **non vérifié** : comportement du tout premier commit introduisant ce fichier (non documenté) → le projet Vercel est créé **sans** connecter GitHub (§ 9, étape 11) |
 | 7 *(nouveau)* | `firebase.json` ignorait `lib` : **le code compilé n'aurait pas été envoyé** | liste d'exclusion corrigée (`test`, `scripts`, `*.log`…) | simulation du paquetage de la Firebase CLI 15.27.0 : `lib/index.js` envoyé, aucun test envoyé |
 | 8 *(nouveau)* | Lecture de l'IP par `req.ip` (non documentée derrière Cloud Run) | `src/client-ip.ts` : lit `X-Forwarded-For` **depuis la fin**, valide l'IP, repli sur le socket, saut réglable `CHRONOS_CLIENT_IP_FROM_END` | 5 tests unitaires ; test d'intégration : falsifier le début de l'en-tête ne change pas le compteur ; **mutation** (première entrée) : 3 tests échouent. **Non vérifié en production** → S-13 |
+| 9 *(nouveau)* | **Dépendances du backend non reproductibles** : aucun verrou dans le dossier envoyé, installation flottante, override `@grpc/grpc-js` absent | **`backend/functions/package-lock.json`** (npm, lockfileVersion 3, 445 entrées avec URL et intégrité) ; `overrides` npm = override pnpm ; `.npmrc` `ignore-scripts=true` ; script `build` renommé `compile` ; envoi réduit à `lib/`, `package.json`, `package-lock.json`, `.npmrc` | voir § 4.1 |
 
 Mutations de contrôle (réintroduction volontaire du défaut, tests lancés, sources restaurées) : uid dans la clé, première entrée d'`X-Forwarded-For`, base par défaut — **les trois sont détectées**.
+
+### 4.1 Dépendances du backend : gestionnaire utilisé par Cloud Build et verrou
+
+**Gestionnaire.** Documentation des buildpacks Node.js ([buildpacks](https://docs.cloud.google.com/docs/buildpacks/nodejs), [dépendances Cloud Run functions](https://docs.cloud.google.com/functions/docs/writing/specifying-dependencies-nodejs)) : le verrou est détecté dans l'ordre `yarn.lock` > `pnpm-lock.yaml` > `bun.lock(b)` > `package-lock.json` ; **npm est le défaut**. Le dossier envoyé est uniquement `backend/functions` : le `pnpm-lock.yaml` de la racine n'en fait pas partie, donc **avant ce correctif l'installation était sans verrou** (`npm install` sur des versions transitives flottantes, sans l'override `@grpc/grpc-js`). La documentation **ne précise pas** la version de pnpm utilisée par le buildpack ni si le champ `packageManager` est honoré, et ne mentionne pas `overrides` : un `pnpm-lock.yaml` de pnpm 12 dans le dossier envoyé aurait donc été un pari ; **npm + `package-lock.json`** est le seul choix entièrement documenté.
+
+**Compatibilité avec l'espace de travail pnpm.** Le développement reste en pnpm (`pnpm-lock.yaml` racine inchangé, `pnpm install --frozen-lockfile` inchangé) ; `package-lock.json` n'est lu que par npm, donc par Cloud Build. Garde-fous (tests `architecture.test.ts`) : aucun autre fichier de verrouillage dans `backend/functions` (il aurait la priorité), verrou identique à `package.json` (versions directes figées), URL résolue et intégrité sur chaque entrée, `@grpc/grpc-js` partout en 1.14.7, aucun script `build` ni `gcp-build` (la documentation indique que `npm run build` est lancé automatiquement s'il existe ; le script de compilation s'appelle donc `compile` : `lib/` est compilé par le `predeploy` et envoyé), `.npmrc` avec `ignore-scripts=true` (même politique que `allowBuilds: false` du workspace : `@firebase/util` et `protobufjs` n'exécutent rien), paquetage sans `node_modules`, `src`, `test`.
+
+**Versions.** Le verrou npm fige 445 entrées ; quelques versions de patch diffèrent de celles résolues par pnpm (par ex. `@firebase/app` 0.16.2 contre 0.16.7). C'est pourquoi la validation porte sur **l'arbre npm lui-même** : mêmes suites (unitaires, ESLint, typecheck, `assert-release`, émulateurs 47/47) exécutées sur un `npm ci` du verrou, et audit de production à 0.
+
+**Régénérer le verrou** (à chaque changement de dépendance du backend), dans un dossier propre pour ne pas lire `node_modules` de pnpm : copier `package.json` dans un dossier temporaire, `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`, recopier `package-lock.json`, relancer `check`, `npm ci --omit=dev` et `npm audit --omit=dev`.
+
+**Résiduel (non déployé).** `npm audit` / `pnpm audit` sur l'arbre **complet** signalent des vulnérabilités dans l'outillage de test (`vitest`, `minimatch`, `tinypool`…, 10 avec 2 ou 3 critiques selon l'outil) : **aucune n'est dans le paquet envoyé** (audit de production : 0). À traiter en maintenance, hors de cette porte.
 
 ## 5. Base dédiée `chronos` — implémentation et validation
 
@@ -115,7 +129,7 @@ Les 49 fonctions existantes tournent avec le compte Compute par défaut, rôle *
 | F-08 | Inscription ouverte à l'échelle du projet ; `savePrediction` pour tout compte connecté | **Hors périmètre CHRONOS**, décision du propriétaire (§ 7) ; rien modifié |
 | F-09 | Secret Manager désactivé sur `limam-prod` | **[Manuel]**, autorisation requise (étape 6) |
 | F-10 | Pas de budget visible ; chaque lecture publique écrit un compteur ; `no-store` | Plafonds en place (3 × 40) ; budget **[Manuel]** (étape 2) |
-| F-11 | Pas de fichier de verrouillage pour le paquet backend (installation `npm` côté Cloud Build ; l'override `@grpc/grpc-js 1.14.7` de pnpm n'y est pas appliqué) | **Recommandé** : générer `backend/functions/package-lock.json` avant le déploiement et lancer `npm audit --omit=dev` ; **non fait** (nouveau fichier d'outillage à décider) |
+| F-11 | Dépendances du backend non reproductibles au déploiement | **Corrigé, validé** (§ 4.1) |
 | F-12 | CORS fermé par défaut | **Validé** (5 tests : refus par défaut, origine exacte, voisins refusés, préconnexion) ; **[Manuel]** `CHRONOS_ALLOWED_ORIGINS` |
 ### Faible
 F-13 `stats` sans limitation ; F-14 pas de purge des compteurs → TTL dans le fichier d'index ; F-15 pas de sauvegardes/PITR → la base `chronos` est neuve, protection de suppression recommandée (étape 3) ; F-16 MFA indisponible → mot de passe fort pour les modérateurs ; F-17 CSP `unsafe-inline` (compromis documenté) ; F-18 nom d'affichage de la Web App avec tabulation en tête ; F-19 hygiène Git (`.env*` ignorerait un `.env.example`, PNG de revue suivis, anciens artefacts `lib/` dans l'historique, sans secret) ; F-20 Vercel : `ENABLE_EXPERIMENTAL_COREPACK=1` requis pour `pnpm@12.3.4` ([doc](https://vercel.com/docs/package-managers)) ; F-21 `set-admin.js` dans le paquet des fonctions existantes (non examiné).
@@ -164,7 +178,7 @@ Rien ci-dessous n'a été exécuté. Chaque étape **modifiant la production exi
     ```
     Origines exactes, **jamais `*`**, sans barre finale ; les domaines `*.vercel.app` de prévisualisation sont volontairement refusés. Optionnel après S-13 : `CHRONOS_CLIENT_IP_FROM_END=2` (1 à 5 ; défaut 1).
 13. **Avant de déployer** : `firebase functions:list --project limam-prod | grep -ci chronos` → `0`.
-14. **Déploiement** : `firebase deploy --only functions:chronos --project limam-prod` (jamais sans `--only`, jamais `--force`). Il exécute le `predeploy` (`check` : typecheck, lint, tests, build, `assert-release`). Vérifier dans la sortie : 11 fonctions créées, **aucune** suppression/mise à jour d'une fonction existante. `firebase deploy --dry-run` n'est **pas** recommandé avant l'étape 8 : la préparation peut activer des API.
+14. **Déploiement** : `firebase deploy --only functions:chronos --project limam-prod` (jamais sans `--only`, jamais `--force`). Il exécute le `predeploy` (`check` : typecheck, lint, tests, build, `assert-release`). Vérifier dans la sortie : 11 fonctions créées, **aucune** suppression/mise à jour d'une fonction existante. `firebase deploy --dry-run` n'est **pas** recommandé avant l'étape 8 : la préparation peut activer des API. Contenu envoyé (vérifié par simulation) : `lib/`, `package.json`, `package-lock.json`, `.npmrc` (+ `.env.limam-prod`) ; Cloud Build exécute `npm ci` sur le verrou puis rien d'autre (aucun script `build`).
 15. **Contrôles post-déploiement** : `firebase functions:list --project limam-prod | grep -c chronos` → 11 ; `gcloud functions describe chronosHealthCheck --gen2 --region=europe-west1 --project=limam-prod --format='value(serviceConfig.serviceAccountEmail,serviceConfig.maxInstanceCount)'` → `chronos-runtime@…` et `3` ; les 49 fonctions existantes inchangées (`firebase functions:list` → 60 au total).
 16. **Smoke tests backend S-1 à S-9 et S-13** (§ 10).
 17. **Modérateur** : console Firebase → *Authentication* → *Utilisateurs* → **Ajouter** : adresse dédiée + mot de passe fort (jamais un compte administrateur d'une autre application) ; copier l'UID. *Firestore* → **sélectionner la base `chronos`** (pas `(default)`) → *Démarrer une collection* `chronos_moderators` → ID du document = UID → champs `active` (booléen) `true`, `createdAt` (horodatage), `note` (texte). Révocation : `active` = `false` et désactiver l'utilisateur.
@@ -253,7 +267,7 @@ Le budget n'empêche pas la dépense : c'est une alerte. Seule la coupure d'invo
 | R-1 | Aucune ressource de production n'existe encore (base, index, compte, rôle, secret, App Check, Vercel, budget, modérateur) : checklist § 9, **autorisation explicite** | Bloquant déploiement |
 | R-2 | **S-13** : IP client derrière Cloud Run non vérifiable hors production | Bloquant ouverture |
 | R-3 | Acceptation des 7 index par Firestore (S-5) ; permission `firebaseauth.users.get` suffisante (S-12) ; build Vercel avec `pnpm@12.3.4` + Corepack (F-20) | À valider au premier passage |
-| R-4 | Verrouillage des dépendances backend (F-11) | Recommandé |
+| R-4 | ~~Verrouillage des dépendances backend~~ | **Résolu** (§ 4.1) ; à relancer à chaque changement de dépendance |
 | R-5 | Anonymous/Google : décision du propriétaire de l'application tournoi (§ 7) | Hors CHRONOS |
 | R-6 | Push GitHub non autorisé ; commits locaux seulement | Autorisation |
 | R-7 | Sauvegardes/PITR de `chronos` non activés (coût) | Décision |
