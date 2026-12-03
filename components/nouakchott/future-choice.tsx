@@ -68,7 +68,7 @@ function ViewRadios({ legend, value, onChange, size = 'md' }: { legend: string; 
   const name = useId()
   return (
     <fieldset className="min-w-0">
-      <legend className={cn('font-mono text-xs uppercase tracking-[0.12em] text-mist', size === 'lg' && 'text-ink')}>{legend}</legend>
+      <legend className={cn('font-semibold text-xs uppercase tracking-[0.12em] text-mist', size === 'lg' && 'text-ink')}>{legend}</legend>
       <div className="mt-3 flex flex-wrap gap-2">
         {OPTIONS.map((o) => {
           const checked = value === o.value

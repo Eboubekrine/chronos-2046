@@ -52,7 +52,7 @@ function FactItem({ fact }: { fact: NkFact }) {
   return (
     <li data-nk="fait" className="border-l-2 border-gold/70 pl-5">
       <p className="text-base leading-relaxed text-ink md:text-lg">{fact.text}</p>
-      <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-mist">{fact.sources.length > 1 ? 'Sources' : 'Source'}</p>
+      <p className="font-semibold mt-3 text-xs uppercase tracking-[0.12em] text-mist">{fact.sources.length > 1 ? 'Sources' : 'Source'}</p>
       <ul>
         {fact.sources.map((s) => (
           <SourceItem key={s.url} source={s} />
@@ -69,18 +69,18 @@ function FutureVignette({ future }: { future: NkFuture }) {
     <article aria-labelledby={titleId} data-nk="fiction" data-future={future.kind} className="relative h-full border border-dashed border-white/25 p-6 md:p-8">
       <span aria-hidden="true" className={cn('absolute inset-x-0 top-0 h-0.5', style.bar)} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className={cn('font-mono text-xs uppercase tracking-[0.12em]', style.text)}>
+        <p className={cn('font-semibold text-xs uppercase tracking-[0.12em]', style.text)}>
           <span aria-hidden="true">{style.glyph} </span>
           {FUTURE_LABEL[future.kind]}
         </p>
         <StatusBadge status="fiction" className="border-white/25 text-ink/90" />
       </div>
-      <p className="mt-6 font-mono text-xs uppercase tracking-[0.12em] text-mist">2046 · {FUTURE_SUBTITLE[future.kind]}</p>
+      <p className="font-semibold mt-6 text-xs uppercase tracking-[0.12em] text-mist">2046 · {FUTURE_SUBTITLE[future.kind]}</p>
       <h4 id={titleId} className="mt-2 font-display text-2xl font-semibold leading-tight md:text-3xl">
         {future.title}
       </h4>
       <p className="mt-4 text-base leading-relaxed text-ink/90 md:text-lg">{future.text}</p>
-      <p className="mt-6 border-t border-white/10 pt-3 font-mono text-xs uppercase tracking-[0.1em] text-mist">
+      <p className="font-semibold mt-6 border-t border-white/10 pt-3 text-xs uppercase tracking-[0.1em] text-mist">
         Futur possible — fiction prospective
       </p>
     </article>
@@ -107,7 +107,7 @@ function ThemeSection({ theme }: { theme: NkTheme }) {
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/10 pb-3">
               <h3 className="font-display text-xl font-semibold">Constat 2026</h3>
-              <p className="font-mono text-xs uppercase tracking-[0.12em] text-gold">
+              <p className="font-semibold text-xs uppercase tracking-[0.12em] text-gold">
                 <span aria-hidden="true">◆ </span>Faits sourcés
               </p>
             </div>
@@ -121,7 +121,7 @@ function ThemeSection({ theme }: { theme: NkTheme }) {
           <div className="mt-14">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/10 pb-3">
               <h3 className="font-display text-xl font-semibold">Deux futurs pour 2046</h3>
-              <p className="font-mono text-xs uppercase tracking-[0.12em] text-mist">
+              <p className="font-semibold text-xs uppercase tracking-[0.12em] text-mist">
                 <span aria-hidden="true">◇ </span>Scénarios fictifs
               </p>
             </div>
@@ -206,7 +206,7 @@ export function NouakchottExhibition() {
               <dl className="grid gap-8 md:grid-cols-3">
                 {KEY.map((k) => (
                   <div key={k.label} className="border-t border-white/15 pt-4">
-                    <dt className={cn('font-mono text-xs uppercase tracking-[0.12em]', k.className)}>
+                    <dt className={cn('font-semibold text-xs uppercase tracking-[0.12em]', k.className)}>
                       <span aria-hidden="true">{k.glyph} </span>
                       {k.label}
                     </dt>
@@ -215,7 +215,7 @@ export function NouakchottExhibition() {
                 ))}
               </dl>
               <aside aria-labelledby="nk-methode" className="mt-12 border border-white/15 bg-deep p-6 md:p-8">
-                <h3 id="nk-methode" className="font-mono text-xs uppercase tracking-[0.12em] text-cyan">
+                <h3 id="nk-methode" className="font-semibold text-xs uppercase tracking-[0.12em] text-cyan">
                   Note méthodologique
                 </h3>
                 <div className="mt-4 space-y-3 text-base leading-relaxed text-ink/85">
@@ -284,7 +284,7 @@ export function NouakchottExhibition() {
                   <Link href={n.href} className="group flex min-h-16 items-center justify-between gap-4 py-4">
                     <span>
                       <span className="block font-display text-xl font-semibold text-ink group-hover:text-gold md:text-2xl">{n.label}</span>
-                      <span className="mt-1 block font-mono text-xs uppercase tracking-[0.1em] text-mist">{n.note}</span>
+                      <span className="font-semibold mt-1 block text-xs uppercase tracking-[0.1em] text-mist">{n.note}</span>
                     </span>
                     <ArrowRight className="h-5 w-5 shrink-0 text-gold transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
                   </Link>

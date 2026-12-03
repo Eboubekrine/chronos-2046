@@ -56,7 +56,7 @@ export function RegionConstats({ region }: { region: EarthRegion }) {
       {region.id === 'mauritanie' && (
         <Link
           href="/nouakchott-2046"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
+          className="font-semibold mt-6 inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
         >
           Exposition : Nouakchott 2046, deux futurs possibles
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

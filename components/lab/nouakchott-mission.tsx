@@ -116,7 +116,7 @@ export function NouakchottMission() {
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
           <fieldset className="min-w-0">
-            <legend className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Répartir {PLAN_BUDGET} points entre six investissements</legend>
+            <legend className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Répartir {PLAN_BUDGET} points entre six investissements</legend>
             {/* Mobile : le total reste visible pendant le réglage (l'annonce vocale passe par la région polie du bloc Budget). */}
             <p
               aria-hidden="true"
@@ -189,7 +189,7 @@ export function NouakchottMission() {
 
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="border-t-2 border-gold pt-4">
-              <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Budget</h3>
+              <h3 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Budget</h3>
               <p className="mt-2 font-display text-5xl font-bold tabular-nums" aria-hidden="true">
                 <span className={left === 0 ? 'text-hope' : left < 0 ? 'text-anomaly' : 'text-ink'}>{total}</span>
                 <span className="text-2xl text-mist"> / {PLAN_BUDGET} points répartis</span>
@@ -211,7 +211,7 @@ export function NouakchottMission() {
               aria-disabled={!validation.ok}
               aria-describedby="nk-validity"
               className={cn(
-                'mt-4 min-h-12 w-full bg-gold px-5 py-3 font-mono text-sm font-medium uppercase tracking-[0.12em] text-void',
+                'mt-4 min-h-12 w-full bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.12em] text-void',
                 validation.ok ? 'hover:bg-ink' : 'cursor-not-allowed opacity-60',
                 focusRing,
               )}
@@ -233,7 +233,7 @@ export function NouakchottMission() {
             </p>
 
             <div className="mt-10">
-              <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Plans d&apos;exemple</h3>
+              <h3 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Plans d&apos;exemple</h3>
               <p className="mt-2 text-sm leading-relaxed text-mist">Chargez un exemple, puis ajustez-le : chacun illustre un compromis.</p>
               <ul className="mt-4 list-none divide-y divide-white/10 border-y border-white/10 p-0">
                 {PLAN_PRESETS.map((p) => (
@@ -243,7 +243,7 @@ export function NouakchottMission() {
                       onClick={() => change({ ...p.plan })}
                       aria-describedby={`nk-preset-${p.id}`}
                       className={cn(
-                        'min-h-11 shrink-0 border border-white/20 px-3 text-left font-mono text-xs uppercase tracking-[0.1em] text-ink hover:border-cyan hover:text-cyan sm:w-48',
+                        'font-semibold min-h-11 shrink-0 border border-white/20 px-3 text-left text-xs uppercase tracking-[0.1em] text-ink hover:border-cyan hover:text-cyan sm:w-48',
                         focusRing,
                       )}
                     >
@@ -259,7 +259,7 @@ export function NouakchottMission() {
                 type="button"
                 onClick={() => change({ ...EMPTY_PLAN })}
                 className={cn(
-                  'mt-3 inline-flex min-h-11 items-center gap-2 px-1 font-mono text-xs uppercase tracking-[0.1em] text-mist hover:text-ink',
+                  'font-semibold mt-3 inline-flex min-h-11 items-center gap-2 px-1 text-xs uppercase tracking-[0.1em] text-mist hover:text-ink',
                   focusRing,
                 )}
               >
@@ -322,7 +322,7 @@ export function NouakchottMission() {
               </ol>
 
               <div className="mt-10 max-w-3xl border-l-2 border-gold pl-5">
-                <h4 className="font-mono text-xs uppercase tracking-[0.14em] text-gold">Compromis de votre plan</h4>
+                <h4 className="font-semibold text-xs uppercase tracking-[0.14em] text-gold">Compromis de votre plan</h4>
                 <ul className="mt-4 list-none space-y-3 p-0 text-base leading-relaxed" data-testid="nk-notes">
                   {outcome.notes.map((n) => (
                     <li key={n} className={cn(n.startsWith('Risque de submersion') && 'text-anomaly')}>
@@ -335,7 +335,7 @@ export function NouakchottMission() {
           )}
 
           <details className="mt-8 max-w-3xl text-sm text-mist">
-            <summary className={cn('min-h-11 cursor-pointer py-3 font-mono text-xs uppercase tracking-[0.1em] hover:text-ink', focusRing)}>
+            <summary className={cn('font-semibold min-h-11 cursor-pointer py-3 text-xs uppercase tracking-[0.1em] hover:text-ink', focusRing)}>
               Hypothèses et limites du modèle Nouakchott
             </summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
