@@ -87,7 +87,6 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
                     className="absolute -left-[2px] top-0 h-full w-[2px] origin-top transition-transform duration-700 ease-out"
                     style={{
                       background: accent,
-                      boxShadow: `0 0 10px ${accent}`,
                       transform: `scaleY(${link === 'lit' ? 1 : 0})`,
                       transitionDelay: link === 'lit' ? `${i * 160}ms` : '0ms',
                     }}
@@ -101,7 +100,6 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
                 style={{
                   borderColor: fb && !fb.ok ? '#E9C77B' : accent,
                   background: lit ? accent : '#080D16',
-                  boxShadow: lit ? `0 0 14px ${accent}` : 'none',
                   transform: 'rotate(45deg) scale(0.62)',
                 }}
               />

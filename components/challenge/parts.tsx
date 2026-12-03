@@ -74,7 +74,7 @@ export function MemorySparks({ lit, total, color, done }: { lit: number; total: 
             key={i}
             viewBox="0 0 16 16"
             className="h-4 w-4 transition-[filter,opacity] duration-500"
-            style={{ opacity: on ? 1 : 0.35, filter: on ? `drop-shadow(0 0 5px ${color})` : 'none' }}
+            style={{ opacity: on ? 1 : 0.35 }}
           >
             <path d="M8 1 14 8 8 15 2 8Z" fill={on ? color : 'none'} stroke={color} strokeWidth="1.5" />
           </svg>

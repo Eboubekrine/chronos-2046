@@ -10,7 +10,7 @@ const X_FROM = 34
 const X_TO = 206
 
 /** Lien du schéma : le trait se trace à l'apparition (transition de `stroke-dashoffset`, immédiate en mouvement réduit). */
-function SchemaLink({ id, d, color, glow, dashed, state }: { id: string; d: string; color: string; glow?: string; dashed: boolean; state: string }) {
+function SchemaLink({ id, d, color, dashed, state }: { id: string; d: string; color: string; dashed: boolean; state: string }) {
   const [drawn, setDrawn] = useState(false)
   useEffect(() => {
     const frame = requestAnimationFrame(() => setDrawn(true))
@@ -28,7 +28,7 @@ function SchemaLink({ id, d, color, glow, dashed, state }: { id: string; d: stri
       strokeDashoffset={drawn || dashed ? 0 : 1}
       data-link={id}
       data-link-state={state}
-      style={{ transition: 'stroke-dashoffset 0.7s ease-out', filter: glow ? `drop-shadow(0 0 3px ${glow})` : undefined }}
+      style={{ transition: 'stroke-dashoffset 0.7s ease-out' }}
     />
   )
 }
@@ -80,7 +80,6 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
                   id={cid}
                   d={`M${X_FROM + 14} ${y1} C 120 ${y1}, 120 ${y2}, ${X_TO - 14} ${y2}`}
                   color={bad ? '#E9C77B' : accent}
-                  glow={f?.ok ? accent : undefined}
                   dashed={bad}
                   state={f ? (f.ok ? 'ok' : 'ko') : 'chosen'}
                 />

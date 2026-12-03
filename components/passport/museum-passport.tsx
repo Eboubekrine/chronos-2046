@@ -148,7 +148,7 @@ export function MuseumPassport() {
                         stroke={on ? room.accent : '#94A3B8'}
                         strokeOpacity={on ? 1 : 0.3}
                         strokeDasharray={on ? undefined : '2 3'}
-                        style={on ? { filter: `drop-shadow(0 0 6px ${room.accent})` } : undefined}
+                        
                       />
                     </svg>
                   </Link>

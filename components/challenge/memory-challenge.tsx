@@ -194,10 +194,9 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
       data-challenge-type={challenge.type}
       data-mode={mode}
       data-outcome={outcome ?? 'open'}
-      className="relative isolate overflow-hidden border bg-deep text-left transition-shadow duration-1000"
+      className="relative isolate overflow-hidden border bg-deep text-left transition-colors duration-1000"
       style={{
         borderColor: solved ? accent : `${accent}66`,
-        boxShadow: solved ? `0 0 60px -20px ${accent}` : 'none',
       }}
     >
       <Motif motif={room.motif} color={accent} className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.14]" />
@@ -215,8 +214,8 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
           />
         </div>
       )}
-      {/* Plaque de salle : aplat opaque de la couleur de la salle (texte sombre, contraste ≥ 5,5:1). */}
-      <div className="flex items-center justify-between gap-3 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-void sm:px-5 md:px-9" style={{ background: accent }}>
+      {/* Plaque de salle : filet de la couleur de la salle et libellé de même couleur (contraste ≥ 4,9:1 sur le fond). */}
+      <div className="flex items-center justify-between gap-3 border-t-2 border-b border-b-white/10 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] sm:px-5 md:px-9" style={{ borderTopColor: accent, color: accent }}>
         <span>
           {room.name} · {primary ? 'Défi de mémoire' : 'Défi bonus facultatif'}
         </span>
@@ -295,7 +294,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
               )}
               {solved && primary && (
                 <p className="mt-4 flex items-start gap-2 border-t border-white/10 pt-4 text-sm text-ink/90" data-testid="challenge-restored-note">
-                  <span aria-hidden="true" className="mt-1 h-3 w-3 shrink-0 rotate-45" style={{ background: '#E9C77B', boxShadow: '0 0 10px #E9C77B' }} />
+                  <span aria-hidden="true" className="mt-1 h-3 w-3 shrink-0 rotate-45" style={{ background: '#E9C77B' }} />
                   <span data-testid="archive-restoration-seal">
                     Archive rallumée : le fragment rejoint le compteur de mémoire et la salle {room.name} retrouve sa lumière. L’archive est rendue à la mémoire de l’humanité.
                   </span>
@@ -314,7 +313,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 aria-disabled={!complete}
                 aria-describedby={complete ? undefined : infoId}
                 data-testid="challenge-validate"
-                className="min-h-12 px-6 font-display text-sm font-bold uppercase tracking-[0.18em] text-void transition hover:brightness-110 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+                className="btn min-h-12 px-6 text-void hover:brightness-110 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
                 style={{ background: accent }}
               >
                 Valider
