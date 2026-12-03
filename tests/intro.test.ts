@@ -15,6 +15,25 @@ import {
   sceneAt,
   yearAt,
 } from '@/components/intro/timeline'
+import {
+  CRACKS,
+  MAX_GLOW_ALPHA,
+  SHARDS,
+  afterglowAt,
+  apertureAt,
+  earthRect,
+  EARTH_RATIO,
+  lockAt,
+  polygonArea,
+  ringAlpha,
+  ringDepth,
+  ringRadius,
+  shardAlpha,
+  shardProgress,
+  signalSample,
+  travelAt,
+  tunnelSpeed,
+} from '@/components/intro/cinema'
 import { StaticIntro } from '@/components/intro/intro-panels'
 import { TOTAL_ARCHIVES } from '@/lib/museum-data'
 
@@ -103,5 +122,109 @@ describe('portail : contenu', () => {
     }
     expect(html).not.toContain('animation')
     expect(html).toContain('href="/musee"')
+  })
+})
+
+describe('portail : mise en scène (cinema.ts)', () => {
+  const FPS = 60
+
+  it('la lueur de l’ouverture reste bornée et monte sans saut (pas de flash)', () => {
+    let maxStep = 0
+    let prev = apertureAt(0).alpha
+    for (let ms = 0; ms <= SCENE_MS.warp; ms += 1000 / FPS) {
+      const a = apertureAt(ms / SCENE_MS.warp).alpha
+      expect(a).toBeLessThanOrEqual(MAX_GLOW_ALPHA)
+      maxStep = Math.max(maxStep, Math.abs(a - prev))
+      prev = a
+    }
+    // Variation maximale d'une image à l'autre : bien en dessous d'un clignotement perceptible.
+    expect(maxStep).toBeLessThan(0.03)
+    expect(MAX_GLOW_ALPHA).toBeLessThanOrEqual(0.6)
+  })
+
+  it('la lueur de la révélation prolonge exactement celle de l’ouverture, puis s’éteint', () => {
+    expect(afterglowAt(0)).toBeCloseTo(apertureAt(1).alpha, 6)
+    expect(afterglowAt(1)).toBe(0)
+    let prev = afterglowAt(0)
+    for (let ms = 0; ms <= SCENE_MS.future; ms += 1000 / FPS) {
+      const a = afterglowAt(ms / SCENE_MS.future)
+      expect(a).toBeLessThanOrEqual(prev + 1e-9)
+      expect(prev - a).toBeLessThan(0.03)
+      prev = a
+    }
+  })
+
+  it('le tunnel accélère sans dépasser la vitesse d’échantillonnage (pas d’effet de roue de chariot)', () => {
+    expect(tunnelSpeed(0)).toBeLessThan(tunnelSpeed(0.5))
+    expect(tunnelSpeed(0.5)).toBeLessThan(tunnelSpeed(1))
+    // Avec 8 anneaux (mobile), le déplacement par image doit rester sous la moitié de l’espacement.
+    for (const rings of [8, 11]) expect(tunnelSpeed(1) / FPS).toBeLessThan(1 / rings / 2)
+    // La distance parcourue est l’intégrale de la vitesse.
+    let acc = 0
+    const n = 2000
+    for (let i = 0; i < n; i++) acc += tunnelSpeed((i + 0.5) / n) * (SCENE_MS.warp / 1000 / n)
+    expect(travelAt(1, SCENE_MS.warp)).toBeCloseTo(acc, 3)
+    expect(travelAt(0, SCENE_MS.warp)).toBe(0)
+  })
+
+  it('les anneaux naissent et meurent en douceur, rayon croissant avec la proximité', () => {
+    expect(ringAlpha(0)).toBe(0)
+    expect(ringAlpha(1)).toBe(0)
+    expect(ringAlpha(0.5)).toBe(1)
+    expect(ringRadius(0.2, 100)).toBeLessThan(ringRadius(0.8, 100))
+    for (const i of [0, 3, 7]) {
+      const u = ringDepth(i, 8, 12.37)
+      expect(u).toBeGreaterThanOrEqual(0)
+      expect(u).toBeLessThan(1)
+    }
+  })
+
+  it('le signal est brouillé au début et net une fois verrouillé, de façon déterministe', () => {
+    const energy = (lock: number) => {
+      let e = 0
+      for (let i = 0; i < 200; i++) e += Math.abs(signalSample(i / 200, 1234, lock) - signalSample(i / 200 + 0.0025, 1234, lock))
+      return e
+    }
+    expect(energy(0)).toBeGreaterThan(energy(1) * 3)
+    expect(signalSample(0.3, 500, 0.4)).toBe(signalSample(0.3, 500, 0.4))
+    expect(lockAt(0)).toBe(0)
+    expect(lockAt(1)).toBe(1)
+  })
+
+  it('les fragments de la Terre pavent exactement la scène (aucun trou, aucun recouvrement)', () => {
+    expect(SHARDS.length).toBeGreaterThanOrEqual(6)
+    expect(SHARDS.reduce((sum, s) => sum + polygonArea(s.points), 0)).toBeCloseTo(100 * 100, 4)
+    expect(CRACKS).toHaveLength(SHARDS.length)
+    for (const c of CRACKS) expect(c).toHaveLength(3)
+  })
+
+  it('la dispersion des fragments tient dans la scène d’anomalie et s’éteint sans à-coup', () => {
+    for (let i = 0; i < SHARDS.length; i++) {
+      expect(shardProgress(i, 0)).toBe(0)
+      expect(shardProgress(i, SCENE_MS.anomaly)).toBe(1)
+    }
+    let prev = shardAlpha(0)
+    for (let p = 0; p <= 1; p += 1 / 120) {
+      const a = shardAlpha(p)
+      expect(a).toBeLessThanOrEqual(prev + 1e-9)
+      expect(prev - a).toBeLessThan(0.05)
+      prev = a
+    }
+    expect(shardAlpha(1)).toBeCloseTo(0, 9)
+  })
+
+  it('le cadrage de la Terre couvre l’écran sur desktop comme sur mobile', () => {
+    for (const [w, h] of [
+      [1440, 900],
+      [390, 844],
+      [320, 640],
+    ]) {
+      const r = earthRect(w, h)
+      expect(r.w / r.h).toBeCloseTo(EARTH_RATIO, 6)
+      expect(r.x).toBeLessThanOrEqual(0.0001)
+      expect(r.y).toBeLessThanOrEqual(0.0001)
+      expect(r.x + r.w).toBeGreaterThanOrEqual(w - 0.0001)
+      expect(r.y + r.h).toBeGreaterThanOrEqual(h - 0.0001)
+    }
   })
 })

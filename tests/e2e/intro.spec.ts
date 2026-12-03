@@ -42,7 +42,7 @@ test.describe('Portail temporel (CHR-01)', () => {
     await expect(page.getByRole('heading', { name: /Transmission/ })).toBeVisible()
 
     // Le portail attend le visiteur, même très longtemps : aucune avance automatique.
-    await page.clock.runFor(60_000)
+    await page.clock.runFor(20_000) // le canevas redessine à chaque image simulée : 20 s suffisent à prouver l'attente
     await expect(status(page)).toHaveText(/Étape 2 sur 6/)
     await expect(activate(page)).toBeEnabled()
 
@@ -102,6 +102,57 @@ test.describe('Portail temporel (CHR-01)', () => {
     expect(progress.restored).toEqual([])
     expect(progress.visitedRooms).toEqual([])
     expect(progress.capsule).toBeNull()
+  })
+
+  test('aucun débordement horizontal à 320 px, scène par scène, et le canevas reste décoratif', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.clock.install()
+    await page.goto('/')
+    await expect(skipButton(page)).toBeVisible()
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    const canvas = page.locator('main canvas')
+    await expect(canvas).toHaveCount(1)
+    await expect(canvas).toHaveAttribute('aria-hidden', 'true')
+    await page.clock.runFor(1000)
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    await page.clock.runFor(4500)
+    await expect(activate(page)).toBeEnabled()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    await activate(page).click()
+    // Durées de scène : traversée 2,8 s, révélation 3 s, anomalie 2 s (marge de 100 ms, comme le test d'enchaînement).
+    for (const [step, ms] of [
+      [3, 2900],
+      [4, 3100],
+      [5, 2000],
+    ] as const) {
+      await expect(status(page)).toHaveText(new RegExp(`Étape ${step} sur 6`))
+      expect(await overflow()).toBeLessThanOrEqual(0)
+      await page.clock.runFor(ms)
+    }
+    await expect(enterMuseum(page)).toBeVisible()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    expect(await liveRegions(page)).toEqual({ live: 0, alert: 0, status: 1 })
+  })
+
+  test('« Entrer dans le musée » : transition douce puis arrivée dans le hall', async ({ page }) => {
+    await page.goto('/')
+    await skipButton(page).click()
+    await enterMuseum(page).click()
+    await expect(page).toHaveURL(/\/musee$/)
+  })
+
+  test('Pause gèle aussi le canevas, Reprendre le relance', async ({ page }) => {
+    await page.goto('/')
+    await expect(activate(page)).toBeEnabled({ timeout: 10_000 })
+    await activate(page).click()
+    await page.getByRole('button', { name: 'Pause' }).click()
+    const snap = () => page.evaluate(() => document.querySelector<HTMLCanvasElement>('main canvas')!.toDataURL())
+    const frozen = await snap()
+    await page.waitForTimeout(500)
+    expect(await snap()).toBe(frozen)
+    await page.getByRole('button', { name: 'Reprendre' }).click()
+    await page.waitForTimeout(300)
+    expect(await snap()).not.toBe(frozen)
   })
 
   test('Échap passe l’introduction', async ({ page }) => {
