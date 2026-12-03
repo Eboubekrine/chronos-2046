@@ -4,8 +4,18 @@
       "source": "backend/functions",
       "codebase": "chronos",
       "runtime": "nodejs24",
-      "ignore": ["node_modules", "lib", "coverage", "firebase-debug.log", "*.local"],
-      "predeploy": ["pnpm --dir backend/functions check"]
+      "ignore": [
+        "node_modules",
+        "test",
+        "scripts",
+        "coverage",
+        "*.log",
+        "*.local",
+        ".env.local"
+      ],
+      "predeploy": [
+        "pnpm --dir backend/functions check"
+      ]
     }
   ]
 }

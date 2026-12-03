@@ -21,6 +21,9 @@ export const FUNCTION_OPTIONS = {
   timeoutSeconds: 30,
   concurrency: 40,
   cpu: 1,
+  // Compte de service dédié (approuvé) : jamais le compte Compute par défaut (rôle Editor sur tout le projet partagé).
+  // Nom court résolu par la Firebase CLI en chronos-runtime@<projet>.iam.gserviceaccount.com.
+  serviceAccount: 'chronos-runtime',
 }
 
 export const MAX_BODY_BYTES = 8 * 1024

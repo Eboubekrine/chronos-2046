@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24" },
+  "engines": {
+    "node": "24"
+  },
   "main": "lib/index.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test --max-warnings=0",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && node scripts/assert-release.mjs",
     "test:emulator": "node scripts/assert-demo-project.mjs demo-chronos-2046 && firebase emulators:exec --config ../../firebase.emulator.json --project demo-chronos-2046 --only firestore,auth 'vitest run'"
   },
   "dependencies": {
