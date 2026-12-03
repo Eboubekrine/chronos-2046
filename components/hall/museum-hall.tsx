@@ -2,18 +2,18 @@
 
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowUpRight, Compass } from 'lucide-react'
 import { ARCHIVES, ROOMS, archivesByRoom, formatCoords } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
+import { useReducedMotion } from '@/lib/motion'
 import { Eyebrow, Portal, StatusBadge } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
 import { HallAtmosphere } from './hall-atmosphere'
 import { LIVING_STATES } from './living-states'
 import { RoomDoor } from './room-door'
 import { RestorationMoment } from './restoration-moment'
-
-const RESTORATION_SESSION_KEY = 'chronos-2046:restoration-moment-seen'
+import { useRestoration } from './use-restoration'
 
 /** Colonnade du grand écran : les portes intérieures sont les plus hautes, comme une nef en perspective. */
 const DOOR_PLACEMENT = [
@@ -68,24 +68,15 @@ export function MuseumHall() {
   const nextArchive = ARCHIVES.find((a) => !isRestored(a.id))
   const cfg = LIVING_STATES[livingState]
   const stable = remaining === 0
-  const [showRestoration, setShowRestoration] = useState(false)
-  const closeRestoration = useCallback(() => setShowRestoration(false), [])
-
-  useEffect(() => {
-    if (!stable) return
-    try {
-      if (window.sessionStorage.getItem(RESTORATION_SESSION_KEY)) return
-      window.sessionStorage.setItem(RESTORATION_SESSION_KEY, '1')
-    } catch {
-      // Une session sans stockage conserve tout de même une conclusion non bloquante.
-    }
-    setShowRestoration(true)
-  }, [stable])
+  // Séquence de restauration : liée à la progression réelle uniquement (jamais à `useDemoMode`).
+  const reduced = useReducedMotion()
+  const restoration = useRestoration(stable, reduced)
+  const { playing, step, sealed } = restoration
 
   return (
     <div data-living-state={livingState}>
       <section aria-labelledby="hall-titre" className="relative isolate overflow-hidden">
-        <HallAtmosphere state={livingState} />
+        <HallAtmosphere state={livingState} lightStep={step} />
 
         <div className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
           <div className="grid gap-6 pt-10 md:grid-cols-[1fr_auto] md:items-end md:pt-14">
@@ -109,16 +100,25 @@ export function MuseumHall() {
             </div>
           </div>
 
+          {stable && <RestorationMoment restoration={restoration} total={total} canReplay={!reduced} />}
+
           <h2 className="sr-only">Entrées des {ROOMS.length} salles thématiques</h2>
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:mt-12 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2.4fr)_repeat(3,minmax(0,1fr))] xl:items-end">
             {/* Portail central : le cœur du hall, teinté par le palier du musée vivant. */}
             <div className="mb-4 sm:col-span-2 lg:col-span-3 xl:col-span-1 xl:col-start-4 xl:row-start-1 xl:mb-0 xl:self-center">
-              <Portal intensity={ratio} state={livingState} className="mx-auto w-56 sm:w-72 xl:-mx-10 xl:w-auto">
+              <Portal intensity={ratio} state={livingState} forming={!sealed} className="mx-auto w-56 sm:w-72 xl:-mx-10 xl:w-auto">
                 <div className="text-center">
                   <p className="font-display text-4xl font-bold tabular-nums xl:text-5xl" data-testid="hall-percent">
                     {percent}%
                   </p>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-ink">portail restauré</p>
+                  <p
+                    className={cn(
+                      'font-mono text-[11px] uppercase tracking-widest text-ink',
+                      stable && sealed && 'font-semibold',
+                    )}
+                  >
+                    {stable && sealed ? 'Portail restauré' : 'portail restauré'}
+                  </p>
                 </div>
               </Portal>
               <p className="mt-2 text-center font-mono text-xs uppercase tracking-widest" style={{ color: cfg.tone }}>
@@ -137,6 +137,7 @@ export function MuseumHall() {
                   total={roomTot}
                   segments={archivesByRoom(r.slug).map((a) => isRestored(a.id))}
                   visited={visitedRooms.includes(r.slug)}
+                  light={playing ? (step <= i ? 'dim' : step === i + 1 ? 'flash' : undefined) : undefined}
                   className={cn('xl:row-start-1', DOOR_PLACEMENT[i])}
                 />
               )
@@ -144,8 +145,6 @@ export function MuseumHall() {
           </div>
         </div>
       </section>
-
-      {showRestoration && <RestorationMoment onDone={closeRestoration} />}
 
       <div className="mx-auto max-w-[1440px] px-4 pb-24 md:px-8">
         <section
@@ -194,7 +193,7 @@ export function MuseumHall() {
               </Link>
             ) : (
               <Link href="/final" className="mt-3 block font-display text-2xl font-bold text-hope hover:text-ink">
-                Ouvrir l&apos;épilogue →
+                L&apos;épilogue complet vous attend →
               </Link>
             )}
           </div>
