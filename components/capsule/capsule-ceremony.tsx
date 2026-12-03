@@ -68,7 +68,7 @@ export function SealingCeremony({ capsule, onDone }: { capsule: Capsule; onDone(
             <div key={s.id} className={cn('h-1 flex-1 transition-colors duration-500', i + 1 <= step ? 'bg-cyan' : 'bg-white/15')} />
           ))}
         </div>
-        <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-cyan">
+        <p className="font-semibold mt-3 text-xs uppercase tracking-[0.14em] text-cyan">
           Temps {step} sur 5 · {CEREMONY_STEPS[step - 1].label}
         </p>
         <p className="mt-1 min-h-12 text-mist">{CEREMONY_STEPS[step - 1].text}</p>
@@ -218,7 +218,7 @@ export function SealingCeremony({ capsule, onDone }: { capsule: Capsule; onDone(
         ref={skipRef}
         type="button"
         onClick={() => doneRef.current()}
-        className="mt-6 min-h-11 border border-white/20 px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+        className="font-semibold mt-6 min-h-11 border border-white/20 px-5 py-2.5 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
       >
         Passer l&apos;animation
       </button>

@@ -30,7 +30,7 @@ export function StatusBadge({ status, className }: { status: ArchiveStatus; clas
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-xs uppercase tracking-wider',
+        'font-semibold inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs uppercase tracking-wider',
         historic ? 'border-gold/50 text-gold' : 'border-hope/50 text-hope',
         className,
       )}
@@ -46,7 +46,7 @@ export function ImageNote({ note, className }: { note: string; className?: strin
   return (
     <p
       className={cn(
-        'inline-block border border-white/15 bg-void/95 px-2 py-1 font-mono text-xs uppercase tracking-wider text-mist',
+        'font-semibold inline-block border border-white/15 bg-void/95 px-2 py-1 text-xs uppercase tracking-wider text-mist',
         className,
       )}
     >
@@ -57,7 +57,7 @@ export function ImageNote({ note, className }: { note: string; className?: strin
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn('font-mono text-xs uppercase tracking-[0.14em] text-cyan', className)}>
+    <p className={cn('font-semibold text-xs uppercase tracking-[0.14em] text-cyan', className)}>
       {children}
     </p>
   )

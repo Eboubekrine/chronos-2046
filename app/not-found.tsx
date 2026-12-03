@@ -44,20 +44,20 @@ export function ContenuIntrouvable() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href="/musee"
-            className="flex min-h-11 items-center justify-center border border-cyan bg-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-void hover:bg-transparent hover:text-cyan"
+            className="font-semibold flex min-h-11 items-center justify-center border border-cyan bg-cyan px-5 py-3 text-xs uppercase tracking-widest text-void hover:bg-transparent hover:text-cyan"
           >
             Retourner au hall du musée
           </Link>
           <Link
             href="/?intro=1"
-            className="flex min-h-11 items-center justify-center border border-white/25 px-5 py-3 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+            className="font-semibold flex min-h-11 items-center justify-center border border-white/25 px-5 py-3 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
           >
             Revoir l&apos;introduction
           </Link>
         </div>
 
         <nav aria-label="Salles du musée" className="mt-14 max-w-4xl">
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-mist">Ou entrez dans une salle</p>
+          <p className="font-semibold mb-4 text-xs uppercase tracking-widest text-mist">Ou entrez dans une salle</p>
           <ul className="grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {ROOMS.map((r) => (
               <li key={r.slug} className="bg-void">

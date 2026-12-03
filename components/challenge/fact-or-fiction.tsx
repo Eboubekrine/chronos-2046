@@ -86,7 +86,7 @@ export function FactOrFictionUI({ challenge, answer, onChange, feedback, locked,
           })}
         </ol>
       </nav>
-      <p className="mt-2 font-mono text-xs uppercase tracking-widest text-mist">
+      <p className="font-semibold mt-2 text-xs uppercase tracking-widest text-mist">
         {classified}/{total} fragments classés · ◆ fait sourcé · ◇ fiction du musée
       </p>
 
@@ -95,7 +95,7 @@ export function FactOrFictionUI({ challenge, answer, onChange, feedback, locked,
         {(['left-0 top-0 border-l-2 border-t-2', 'right-0 top-0 border-r-2 border-t-2', 'bottom-0 left-0 border-b-2 border-l-2', 'bottom-0 right-0 border-b-2 border-r-2'] as const).map((c) => (
           <span key={c} aria-hidden="true" className={cn('absolute h-4 w-4', c)} style={{ borderColor: accent }} />
         ))}
-        <p ref={heading} tabIndex={-1} className="font-mono text-xs uppercase tracking-[0.14em] outline-offset-4" style={{ color: accent }}>
+        <p ref={heading} tabIndex={-1} className="font-semibold text-xs uppercase tracking-[0.14em] outline-offset-4" style={{ color: accent }}>
           Fragment temporel {index + 1} sur {total}
         </p>
         <p id={labelId} className="mt-4 max-w-3xl font-display text-xl leading-snug md:text-2xl">

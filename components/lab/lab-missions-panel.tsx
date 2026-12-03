@@ -43,7 +43,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
         Quatre défis facultatifs, évalués par le moteur sur votre répartition actuelle. Plusieurs solutions existent pour chacun.
         Ils ne modifient pas la progression du musée : seule l&apos;enregistrement d&apos;un futur valide accomplit la mission du Laboratoire.
       </p>
-      <p className="mt-2 font-mono text-xs uppercase tracking-wider text-mist">
+      <p className="font-semibold mt-2 text-xs uppercase tracking-wider text-mist">
         {done.length} sur {LAB_MISSIONS.length} réussies
       </p>
 
@@ -57,7 +57,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 className="font-display text-xl font-bold">{m.title}</h3>
                 {isDone && (
-                  <span className="inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-hope">
+                  <span className="font-semibold inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 text-xs uppercase tracking-wider text-hope">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Réussie
                   </span>
                 )}
@@ -84,7 +84,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
               </ul>
 
               <details className="group mt-3">
-                <summary className={cn('flex min-h-11 cursor-pointer items-center gap-2 py-2 font-mono text-xs uppercase tracking-wider text-mist hover:text-ink', focusRing)}>
+                <summary className={cn('font-semibold flex min-h-11 cursor-pointer items-center gap-2 py-2 text-xs uppercase tracking-wider text-mist hover:text-ink', focusRing)}>
                   <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">
                     ▸
                   </span>
@@ -97,7 +97,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
                 type="button"
                 onClick={() => check(m)}
                 className={cn(
-                  'mt-auto min-h-11 w-full border border-cyan/60 px-4 py-2 font-mono text-xs font-medium uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void',
+                  'mt-auto min-h-11 w-full border border-cyan/60 px-4 py-2 text-xs font-medium uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void',
                   focusRing,
                 )}
               >

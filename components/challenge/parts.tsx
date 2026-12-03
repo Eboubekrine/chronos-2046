@@ -56,7 +56,7 @@ export function answeredCount(challenge: Challenge, answer: ChallengeAnswer, fre
 /** Retour d'un élément : icône ET texte, jamais la couleur seule. */
 export function ItemStatus({ ok, okText, koText, className }: { ok: boolean; okText: string; koText: string; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider', ok ? 'text-hope' : 'text-gold', className)}>
+    <span className={cn('font-semibold inline-flex items-center gap-1.5 text-xs uppercase tracking-wider', ok ? 'text-hope' : 'text-gold', className)}>
       {ok ? <Check className="h-4 w-4" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
       {ok ? okText : koText}
     </span>

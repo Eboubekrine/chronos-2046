@@ -35,7 +35,7 @@ function ArchiveLinks({ ids, fiction }: { ids?: string[]; fiction: boolean }) {
         <li key={a.id}>
           <Link
             href={`/exposition/${a.id}`}
-            className="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
+            className="font-semibold inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
           >
             {fiction ? 'Exposition fictive' : 'Exposition'} : {a.title}
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -51,7 +51,7 @@ export function RegionConstats({ region }: { region: EarthRegion }) {
   return (
     <>
       {/* Visible seulement sans JavaScript (la feuille <noscript> de l'explorateur dévoile alors toutes les régions). */}
-      <p className="noscript-region mt-6 hidden font-mono text-xs uppercase tracking-widest text-cyan">Région : {region.label}</p>
+      <p className="font-semibold noscript-region mt-6 hidden text-xs uppercase tracking-widest text-cyan">Région : {region.label}</p>
       <ConstatColumns region={region} />
     </>
   )
@@ -61,13 +61,13 @@ function ConstatColumns({ region }: { region: EarthRegion }) {
   return (
     <div className="mt-4 grid gap-6 md:grid-cols-2">
       <div>
-        <h3 className="font-mono text-xs uppercase tracking-wider text-gold">◆ Aujourd’hui · faits sourcés</h3>
+        <h3 className="font-semibold text-xs uppercase tracking-wider text-gold">◆ Aujourd’hui · faits sourcés</h3>
         <ul className="mt-3 space-y-3">
           {region.now.map((c) => (
             <li key={c.id} data-constat="fait" className="border border-gold/40 bg-deep p-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-gold">◆ {constatLabel(c)}</p>
+              <p className="font-semibold text-xs uppercase tracking-wider text-gold">◆ {constatLabel(c)}</p>
               <p className="mt-2 text-sm leading-relaxed">{c.text}</p>
-              <p className="mt-3 font-mono text-xs uppercase tracking-wider text-mist">{c.sources.length > 1 ? 'Sources' : 'Source'}</p>
+              <p className="font-semibold mt-3 text-xs uppercase tracking-wider text-mist">{c.sources.length > 1 ? 'Sources' : 'Source'}</p>
               <ul>
                 {c.sources.map((s) => (
                   <SourceLink key={s.url} source={s} />
@@ -79,11 +79,11 @@ function ConstatColumns({ region }: { region: EarthRegion }) {
         </ul>
       </div>
       <div>
-        <h3 className="font-mono text-xs uppercase tracking-wider text-hope">◇ 2046 · scénarios fictifs</h3>
+        <h3 className="font-semibold text-xs uppercase tracking-wider text-hope">◇ 2046 · scénarios fictifs</h3>
         <ul className="mt-3 space-y-3">
           {region.future.map((c) => (
             <li key={c.id} data-constat="scenario" className="border border-dashed border-hope/70 p-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-hope">◇ {constatLabel(c)} · 2046</p>
+              <p className="font-semibold text-xs uppercase tracking-wider text-hope">◇ {constatLabel(c)} · 2046</p>
               <p className="mt-2 text-sm leading-relaxed">{c.text}</p>
               <p className="mt-2 text-xs text-mist">Imaginé : ni prévision ni source factuelle.</p>
               <ArchiveLinks ids={c.archiveIds} fiction />

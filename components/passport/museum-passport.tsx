@@ -83,7 +83,7 @@ export function MuseumPassport() {
           </p>
         </div>
         <div className="text-left md:text-right">
-          <p className="font-mono text-xs uppercase tracking-widest text-mist">Exploration globale</p>
+          <p className="font-semibold text-xs uppercase tracking-widest text-mist">Exploration globale</p>
           <p className="font-display text-7xl font-bold tabular-nums text-cyan">{exploration}%</p>
         </div>
       </section>
@@ -94,7 +94,7 @@ export function MuseumPassport() {
           <div className="relative">
             <div className="flex items-center justify-between gap-3">
               <ChronosMark className="h-10 w-10 shrink-0 text-gold" />
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">République du Temps</p>
+              <p className="font-semibold text-xs uppercase tracking-[0.16em] text-gold">République du Temps</p>
             </div>
             <dl className="mt-10 grid grid-cols-2 gap-6 font-mono text-sm">
               <div>
@@ -127,7 +127,7 @@ export function MuseumPassport() {
         </div>
 
         <div className="bg-void p-5 sm:p-8">
-          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Fragments de mémoire</h2>
+          <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Fragments de mémoire</h2>
           <ul className="mt-6 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3" aria-label={`${restoredCount} fragments restaurés sur ${total}`}>
             {ARCHIVES.map((a) => {
               const on = isRestored(a.id)
@@ -164,7 +164,7 @@ export function MuseumPassport() {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Tampons des salles</h2>
+        <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Tampons des salles</h2>
         <ul className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
           {ROOMS.map((r, i) => {
             const v = visitedRooms.includes(r.slug)
@@ -179,7 +179,7 @@ export function MuseumPassport() {
                       <span className="font-display text-xl font-bold" style={{ color: v ? r.accent : '#94A3B8' }}>
                         {r.name}
                       </span>
-                      <span className="mt-1 font-mono text-xs uppercase tracking-widest text-mist">{v ? 'Visitée' : 'À visiter'}</span>
+                      <span className="font-semibold mt-1 text-xs uppercase tracking-widest text-mist">{v ? 'Visitée' : 'À visiter'}</span>
                     </span>
                   </span>
                 </Link>
@@ -191,7 +191,7 @@ export function MuseumPassport() {
 
       <section className="mt-16 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Missions</h2>
+          <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Missions</h2>
           <ul className="mt-6 grid gap-px bg-white/10 sm:grid-cols-2">
             {MISSIONS.map((m) => {
               const done = missions.includes(m.id)
@@ -212,7 +212,7 @@ export function MuseumPassport() {
           </ul>
         </div>
         <div>
-          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-mist">Mémoires récemment restaurées</h2>
+          <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Mémoires récemment restaurées</h2>
           {recent.length === 0 ? (
             <p className="mt-6 text-mist">
               Aucune archive restaurée pour l&apos;instant.{' '}
@@ -238,7 +238,7 @@ export function MuseumPassport() {
           )}
           {percent === 100 && (
             <div className="mt-10">
-              <Link href="/final" className="inline-flex min-h-11 items-center bg-hope px-5 py-3 font-mono text-xs uppercase tracking-widest text-void">
+              <Link href="/final" className="font-semibold inline-flex min-h-11 items-center bg-hope px-5 py-3 text-xs uppercase tracking-widest text-void">
                 Ouvrir l&apos;épilogue
               </Link>
             </div>
@@ -248,7 +248,7 @@ export function MuseumPassport() {
 
       <section aria-labelledby="stockage" className="mt-16 grid gap-8 border-t border-white/10 pt-12 lg:grid-cols-2">
         <div>
-          <h2 id="stockage" className="font-mono text-xs uppercase tracking-[0.14em] text-mist">
+          <h2 id="stockage" className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">
             Vos données sur cet appareil
           </h2>
           <p className="mt-4 max-w-xl text-mist">
@@ -283,7 +283,7 @@ export function MuseumPassport() {
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="min-h-11 border border-white/20 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-mist hover:border-anomaly hover:text-anomaly"
+              className="font-semibold min-h-11 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-mist hover:border-anomaly hover:text-anomaly"
             >
               Réinitialiser ma progression
             </button>
@@ -291,7 +291,7 @@ export function MuseumPassport() {
         </div>
 
         <div id="demo" className="border border-dashed border-gold/50 p-5 sm:p-8">
-          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-gold">Mode démonstration</h2>
+          <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-gold">Mode démonstration</h2>
           <p className="mt-4 text-mist">
             Pour présenter un musée restauré sans parcourir toutes les archives. La démonstration est{' '}
             <strong className="text-ink">séparée de votre progression</strong> : elle n&apos;utilise que le stockage de la session (
@@ -302,7 +302,7 @@ export function MuseumPassport() {
               <button
                 type="button"
                 onClick={() => demoActions.reset()}
-                className="min-h-11 border border-gold px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-gold hover:bg-gold hover:text-void"
+                className="font-semibold min-h-11 border border-gold px-4 py-2.5 text-xs uppercase tracking-wider text-gold hover:bg-gold hover:text-void"
               >
                 Quitter la démonstration
               </button>
@@ -310,7 +310,7 @@ export function MuseumPassport() {
               <button
                 type="button"
                 onClick={() => demoActions.restoreAll()}
-                className="min-h-11 border border-gold px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-gold hover:bg-gold hover:text-void"
+                className="font-semibold min-h-11 border border-gold px-4 py-2.5 text-xs uppercase tracking-wider text-gold hover:bg-gold hover:text-void"
               >
                 Lancer la démonstration
               </button>
@@ -318,7 +318,7 @@ export function MuseumPassport() {
             {demoActive && (
               <Link
                 href="/final"
-                className="inline-flex min-h-11 items-center border border-white/20 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="font-semibold inline-flex min-h-11 items-center border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
               >
                 Voir l&apos;épilogue en démonstration
               </Link>
@@ -342,14 +342,14 @@ export function MuseumPassport() {
                 ref={cancelRef}
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="min-h-11 border border-white/20 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="font-semibold min-h-11 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={doReset}
-                className="min-h-11 bg-anomaly px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-void hover:bg-ink"
+                className="font-semibold min-h-11 bg-anomaly px-4 py-2.5 text-xs uppercase tracking-wider text-void hover:bg-ink"
               >
                 Tout effacer
               </button>

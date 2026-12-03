@@ -61,7 +61,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
       >
         <div className="w-full max-w-lg border border-cyan/30 bg-deep p-6 md:p-8">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-xs uppercase tracking-widest text-cyan">
+            <p className="font-semibold text-xs uppercase tracking-widest text-cyan">
               Étape {step + 1}/{TOUR.length}
             </p>
             <button
@@ -84,7 +84,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
               type="button"
               disabled={step === 0}
               onClick={() => setStep(step - 1)}
-              className="min-h-11 font-mono text-xs uppercase tracking-widest text-mist hover:text-ink disabled:opacity-40"
+              className="font-semibold min-h-11 text-xs uppercase tracking-widest text-mist hover:text-ink disabled:opacity-40"
             >
               ← Précédent
             </button>
@@ -96,7 +96,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
                   primary.current = el
                 }}
                 onClick={() => setStep(step + 1)}
-                className="min-h-11 bg-cyan px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-void"
+                className="font-semibold min-h-11 bg-cyan px-5 py-2.5 text-xs uppercase tracking-widest text-void"
               >
                 Suivant →
               </button>
@@ -108,7 +108,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
                 }}
                 href={`/salles/${FIRST_ROOM.slug}`}
                 onClick={close}
-                className="flex min-h-11 items-center bg-gold px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-void"
+                className="font-semibold flex min-h-11 items-center bg-gold px-5 py-2.5 text-xs uppercase tracking-widest text-void"
               >
                 Commencer par {FIRST_ROOM.name}
               </Link>

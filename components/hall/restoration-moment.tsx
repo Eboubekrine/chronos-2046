@@ -43,7 +43,7 @@ export function RestorationMoment({
         <div className="min-h-[7.25rem] md:min-h-[5.25rem]">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {playing ? (
-              <p aria-hidden="true" className="font-mono text-xs uppercase tracking-[0.12em] text-mist md:tracking-[0.16em]">
+              <p aria-hidden="true" className="font-semibold text-xs uppercase tracking-[0.12em] text-mist md:tracking-[0.16em]">
                 {room ? (
                   <>
                     <span style={{ color: room.accent }}>◆ {room.name}</span> rallumée · {step}/{DOOR_COUNT}
@@ -53,7 +53,7 @@ export function RestorationMoment({
                 )}
               </p>
             ) : (
-              <p className="font-mono text-xs uppercase tracking-[0.12em] text-hope md:tracking-[0.16em]">
+              <p className="font-semibold text-xs uppercase tracking-[0.12em] text-hope md:tracking-[0.16em]">
                 Synchronisation accomplie · {DOOR_COUNT} salles en lumière
               </p>
             )}
@@ -88,7 +88,7 @@ export function RestorationMoment({
             <button
               type="button"
               onClick={skip}
-              className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-ink underline decoration-white/40 underline-offset-4 hover:text-cyan hover:decoration-cyan"
+              className="font-semibold inline-flex min-h-11 items-center text-xs uppercase tracking-widest text-ink underline decoration-white/40 underline-offset-4 hover:text-cyan hover:decoration-cyan"
             >
               Passer la séquence
             </button>
@@ -97,7 +97,7 @@ export function RestorationMoment({
               <button
                 type="button"
                 onClick={replay}
-                className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-mist underline decoration-white/30 underline-offset-4 hover:text-cyan hover:decoration-cyan"
+                className="font-semibold inline-flex min-h-11 items-center text-xs uppercase tracking-widest text-mist underline decoration-white/30 underline-offset-4 hover:text-cyan hover:decoration-cyan"
               >
                 Revoir la restauration
               </button>
@@ -109,7 +109,7 @@ export function RestorationMoment({
             tabIndex={playing ? -1 : undefined}
             aria-hidden={playing || undefined}
             className={cn(
-              'group inline-flex min-h-12 items-center gap-3 bg-hope px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-void',
+              'group inline-flex min-h-12 items-center gap-3 bg-hope px-7 py-3.5 text-xs font-semibold uppercase tracking-widest text-void',
               'shadow-[0_0_0_1px_rgb(80_201_154),0_0_44px_-6px_rgb(80_201_154_/_0.65)]',
               'transition-[opacity,transform,visibility] duration-1000 hover:bg-ink',
               playing ? 'invisible translate-y-3 opacity-0' : 'visible translate-y-0 opacity-100',

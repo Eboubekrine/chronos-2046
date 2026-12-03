@@ -273,10 +273,10 @@ export default function EarthGlobe({ target, lens, markers, selectedId, onSelect
           {lens > 0 && lens < 100 && <line x1={lensX} x2={lensX} y1="0" y2={SIZE} stroke="#54E6E7" strokeWidth="1.5" strokeDasharray="4 4" />}
           {markerNodes}
         </svg>
-        <span className="pointer-events-none absolute left-2 top-2 bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-widest text-hope">
+        <span className="font-semibold pointer-events-none absolute left-2 top-2 bg-void/90 px-2 py-1 text-xs uppercase tracking-widest text-hope">
           ◇ 2046 · imaginé
         </span>
-        <span className="pointer-events-none absolute right-2 top-2 bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-widest text-gold">
+        <span className="font-semibold pointer-events-none absolute right-2 top-2 bg-void/90 px-2 py-1 text-xs uppercase tracking-widest text-gold">
           ◆ 2026 · réel
         </span>
       </div>

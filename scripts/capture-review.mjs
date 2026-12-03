@@ -23,7 +23,8 @@ for (const [name, opts] of Object.entries(profiles)) {
     const msgs = []
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && msgs.push(`${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => msgs.push(`pageerror: ${e.message}`))
-    const res = await page.goto(base + r, { waitUntil: 'networkidle' })
+    const res = await page.goto(base + r, { waitUntil: 'load' })
+    await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(500)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     const file = `${out}/${name}${r === '/' ? '-home' : r.replaceAll('/', '_')}.png`

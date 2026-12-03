@@ -189,14 +189,14 @@ export function TimeCapsule() {
                 ref={cancelRef}
                 type="button"
                 onClick={() => setConfirmErase(false)}
-                className="min-h-11 border border-white/20 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="font-semibold min-h-11 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={erase}
-                className="min-h-11 bg-anomaly px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-void hover:bg-ink"
+                className="font-semibold min-h-11 bg-anomaly px-4 py-2.5 text-xs uppercase tracking-wider text-void hover:bg-ink"
               >
                 Effacer la capsule
               </button>

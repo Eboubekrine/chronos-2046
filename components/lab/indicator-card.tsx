@@ -48,7 +48,7 @@ export function IndicatorCard({ indicator: i, alloc }: { indicator: IndicatorRes
 
       <dl className="mt-3 space-y-2 text-sm leading-relaxed">
         <div className="flex gap-2">
-          <dt className="shrink-0 font-mono text-xs uppercase tracking-wider text-hope">
+          <dt className="font-semibold shrink-0 text-xs uppercase tracking-wider text-hope">
             <span aria-hidden="true">▲ </span>Gagné
           </dt>
           <dd className="min-w-0 text-ink">
@@ -56,7 +56,7 @@ export function IndicatorCard({ indicator: i, alloc }: { indicator: IndicatorRes
           </dd>
         </div>
         <div className="flex gap-2">
-          <dt className="shrink-0 font-mono text-xs uppercase tracking-wider text-anomaly">
+          <dt className="font-semibold shrink-0 text-xs uppercase tracking-wider text-anomaly">
             <span aria-hidden="true">▼ </span>Perdu
           </dt>
           <dd className="min-w-0 text-ink">
@@ -76,7 +76,7 @@ export function IndicatorCard({ indicator: i, alloc }: { indicator: IndicatorRes
       <details className="group mt-2">
         <summary
           className={cn(
-            'flex min-h-11 cursor-pointer items-center gap-2 py-2 font-mono text-xs uppercase tracking-wider text-mist hover:text-ink',
+            'font-semibold flex min-h-11 cursor-pointer items-center gap-2 py-2 text-xs uppercase tracking-wider text-mist hover:text-ink',
             focusRing,
           )}
         >

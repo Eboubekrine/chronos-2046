@@ -222,7 +222,7 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
       )}
 
       <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-4 md:px-8">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-mist" aria-hidden="true">
+        <p className="font-semibold text-xs uppercase tracking-[0.16em] text-mist" aria-hidden="true">
           Séquence {stepNumber(scene)}/{STEP_COUNT}
         </p>
         <div className="flex flex-wrap gap-2" data-intro-controls>
@@ -248,8 +248,8 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
       {scene === 'transmission' && (
         <section className="absolute inset-0 z-10 flex items-center justify-center px-4">
           <div className="w-full max-w-2xl border border-cyan/30 bg-void/85 animate-enter">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan/20 px-4 py-2 font-mono text-xs uppercase tracking-widest">
-              <h2 data-intro-heading tabIndex={-1} className="flex items-center gap-2 font-mono text-xs font-normal uppercase tracking-widest text-cyan">
+            <div className="font-semibold flex flex-wrap items-center justify-between gap-2 border-b border-cyan/20 px-4 py-2 text-xs uppercase tracking-widest">
+              <h2 data-intro-heading tabIndex={-1} className="flex items-center gap-2 text-xs font-normal uppercase tracking-widest text-cyan">
                 <span className="h-2 w-2 rounded-full bg-cyan animate-pulse-soft" aria-hidden="true" />
                 Transmission · 2046
               </h2>

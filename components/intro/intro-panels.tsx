@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { blurProps } from '@/lib/image-placeholders'
 import Link from 'next/link'
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { EARTH_PAN, EARTH_RATIO, SUN } from './cinema'
@@ -34,10 +35,10 @@ export function markIntroDone() {
 }
 
 export const SKIP_CLASS =
-  'border border-white/20 bg-void/60 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan'
+  'font-semibold border border-white/20 bg-void/60 px-3 py-2 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan'
 
 export const CONTROL_CLASS =
-  'border border-white/20 bg-void/60 px-3 py-2 font-mono text-xs uppercase tracking-widest text-mist hover:border-cyan hover:text-cyan sm:text-xs'
+  'font-semibold border border-white/20 bg-void/60 px-3 py-2 text-xs uppercase tracking-widest text-mist hover:border-cyan hover:text-cyan sm:text-xs'
 
 const H2 = { 'data-intro-heading': '', tabIndex: -1 } as const
 
@@ -46,7 +47,7 @@ export function NextButton({ onClick, children }: { onClick: () => void; childre
     <button
       type="button"
       onClick={onClick}
-      className="mt-6 border border-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
+      className="font-semibold mt-6 border border-cyan px-5 py-3 text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
     >
       {children}
     </button>
@@ -81,7 +82,7 @@ export function AwakenScene({ reduced }: { reduced?: boolean }) {
   const letters = 'CHRONOS'.split('')
   return (
     <section className="absolute inset-x-0 bottom-[14%] z-10 flex flex-col items-center gap-5 px-6 text-center">
-      <p className="font-mono text-xs uppercase tracking-[0.16em] text-mist animate-enter" aria-hidden="true">
+      <p className="font-semibold text-xs uppercase tracking-[0.16em] text-mist animate-enter" aria-hidden="true">
         2026 · Aujourd&apos;hui
       </p>
       <h2 {...H2} className="font-display text-4xl font-bold md:text-6xl" aria-label={TITLES.awaken}>
@@ -98,7 +99,7 @@ export function AwakenScene({ reduced }: { reduced?: boolean }) {
         </span>
       </h2>
       <p
-        className="font-mono text-xs uppercase tracking-[0.16em] text-gold"
+        className="font-semibold text-xs uppercase tracking-[0.16em] text-gold"
         style={reduced ? undefined : { animation: 'chronos-enter 0.9s ease-out 1.1s both' }}
         aria-hidden="true"
       >
@@ -111,7 +112,7 @@ export function AwakenScene({ reduced }: { reduced?: boolean }) {
 export function WarpScene({ year, progress, withText }: { year: number; progress: number; withText?: boolean }) {
   return (
     <section className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
-      <h2 {...H2} className="font-mono text-xs uppercase tracking-[0.16em] text-cyan">
+      <h2 {...H2} className="font-semibold text-xs uppercase tracking-[0.16em] text-cyan">
         {TITLES.warp}
       </h2>
       {/* L'année grossit et se dédouble légèrement (cyan / or) : la traversée se joue autour du chiffre. */}
@@ -136,7 +137,7 @@ export function FutureScene({ withImage = false }: { withImage?: boolean }) {
       {withImage && <EarthImage />}
       <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-6 pb-16 md:pb-24">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope animate-enter">{FUTURE.place}</p>
+        <p className="font-semibold text-xs uppercase tracking-[0.16em] text-hope animate-enter">{FUTURE.place}</p>
         <h2
           {...H2}
           className="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight text-balance md:text-7xl animate-enter"
@@ -154,9 +155,10 @@ export function FutureScene({ withImage = false }: { withImage?: boolean }) {
 export function EarthImage({ className = '', eager = false }: { className?: string; eager?: boolean }) {
   return (
     <Image
-      src="/images/earth-2046.png"
+      src="/images/earth-2046.webp"
       alt={FUTURE.imageAlt}
       fill
+      {...blurProps('/images/earth-2046.webp')}
       sizes="100vw"
       loading={eager ? 'eager' : undefined}
       className={`object-cover ${className}`}
@@ -243,7 +245,7 @@ export function AnomalyScene({ year, withText = true }: { year: number; withText
       // Voile de lisibilité : plus dense derrière le texte que sur les bords, pour que la Terre reste visible.
       style={{ background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(8,13,22,0.82), rgba(8,13,22,0.5) 70%, rgba(8,13,22,0.3))' }}
     >
-      <h2 {...H2} className="font-mono text-sm uppercase tracking-[0.16em] text-anomaly">
+      <h2 {...H2} className="font-semibold text-sm uppercase tracking-[0.16em] text-anomaly">
         <span aria-hidden="true">⚠ </span>
         {TITLES.anomaly}
       </h2>
@@ -276,7 +278,7 @@ export function MissionPanel({
         <Fragments still={still} />
       </div>
       <div className="animate-enter">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">{MISSION.kicker}</p>
+        <p className="font-semibold text-xs uppercase tracking-[0.16em] text-gold">{MISSION.kicker}</p>
         <h2 {...H2} className="mt-4 font-display text-4xl font-bold leading-[1.05] text-balance md:text-6xl">
           {MISSION.headline[0]}
           <span className="text-gold">{MISSION.headline[1]}</span>
@@ -284,7 +286,7 @@ export function MissionPanel({
         </h2>
         <p className="mt-6 max-w-lg leading-relaxed text-mist">{MISSION.body}</p>
         <div className="mt-8 border-l-2 border-hope pl-5">
-          <p className="font-mono text-xs uppercase tracking-widest text-hope">{MISSION.label}</p>
+          <p className="font-semibold text-xs uppercase tracking-widest text-hope">{MISSION.label}</p>
           <p className="mt-2 font-display text-xl text-ink md:text-2xl">{MISSION.statement}</p>
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -299,7 +301,7 @@ export function MissionPanel({
             <button
               type="button"
               onClick={onReplay}
-              className="font-mono text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
+              className="font-semibold text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
             >
               Revoir l&apos;introduction
             </button>
@@ -324,14 +326,14 @@ export function StaticIntro({ onReplay }: { onReplay?: () => void }) {
       <div className="relative z-10 mx-auto max-w-3xl space-y-16 px-6 py-16">
         <header className="space-y-4">
           <h1 className="font-display text-4xl font-bold tracking-[0.12em] md:text-6xl">CHRONOS 2046</h1>
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">Le Musée de Demain · Introduction (version texte)</p>
+          <p className="font-semibold text-xs uppercase tracking-[0.16em] text-gold">Le Musée de Demain · Introduction (version texte)</p>
           <Link href="/musee" className={`inline-block ${SKIP_CLASS}`}>
             Passer l&apos;introduction
           </Link>
         </header>
 
         <section aria-labelledby="st-transmission" className="space-y-3 font-mono text-sm leading-relaxed md:text-base">
-          <h2 id="st-transmission" className="font-mono text-xs uppercase tracking-[0.16em] text-cyan">
+          <h2 id="st-transmission" className="font-semibold text-xs uppercase tracking-[0.16em] text-cyan">
             {TITLES.transmission}
           </h2>
           {TRANSMISSION.map((l, i) => (
@@ -342,14 +344,14 @@ export function StaticIntro({ onReplay }: { onReplay?: () => void }) {
         </section>
 
         <section aria-labelledby="st-warp" className="space-y-3">
-          <h2 id="st-warp" className="font-mono text-xs uppercase tracking-[0.16em] text-cyan">
+          <h2 id="st-warp" className="font-semibold text-xs uppercase tracking-[0.16em] text-cyan">
             {TITLES.warp}
           </h2>
           <p className="text-mist">{WARP_TEXT}</p>
         </section>
 
         <section aria-labelledby="st-future" className="space-y-4">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">{FUTURE.place}</p>
+          <p className="font-semibold text-xs uppercase tracking-[0.16em] text-hope">{FUTURE.place}</p>
           <h2 id="st-future" className="font-display text-3xl font-bold text-balance md:text-5xl">
             {FUTURE.headline[0]}
             <span className="text-hope">{FUTURE.headline[1]}</span>
@@ -362,7 +364,7 @@ export function StaticIntro({ onReplay }: { onReplay?: () => void }) {
         </section>
 
         <section aria-labelledby="st-anomaly" className="space-y-3 border-l-2 border-anomaly pl-5">
-          <h2 id="st-anomaly" className="font-mono text-sm uppercase tracking-[0.16em] text-anomaly">
+          <h2 id="st-anomaly" className="font-semibold text-sm uppercase tracking-[0.16em] text-anomaly">
             {TITLES.anomaly}
           </h2>
           <p className="text-mist">{ANOMALY_TEXT}</p>
@@ -409,7 +411,7 @@ export function ReturningScreen({ onReplay }: { onReplay: () => void }) {
           <button
             type="button"
             onClick={onReplay}
-            className="font-mono text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
+            className="font-semibold text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
           >
             Revoir l&apos;introduction
           </button>

@@ -41,10 +41,10 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-2xl" noValidate aria-labelledby="capsule-ecrire">
-      <h2 id="capsule-ecrire" ref={headingRef} tabIndex={-1} className="font-mono text-xs uppercase tracking-[0.14em] text-gold outline-none">
+      <h2 id="capsule-ecrire" ref={headingRef} tabIndex={-1} className="font-semibold text-xs uppercase tracking-[0.14em] text-gold outline-none">
         Écrire ma capsule
       </h2>
-      <p className="mt-2 font-mono text-xs uppercase tracking-widest text-cyan">Temps 1 sur 5 · Écriture de la lettre</p>
+      <p className="font-semibold mt-2 text-xs uppercase tracking-widest text-cyan">Temps 1 sur 5 · Écriture de la lettre</p>
 
       <div className="mt-4 flex gap-3 border border-hope/40 bg-hope/5 p-4 text-sm leading-relaxed">
         <Lock className="mt-0.5 h-5 w-5 shrink-0 text-hope" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
 
       {/* La lettre */}
       <div className="mt-4 border border-gold/30 bg-deep/70 p-5 sm:p-8 md:p-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-gold/20 pb-4 font-mono text-xs uppercase tracking-widest">
+        <div className="font-semibold flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-gold/20 pb-4 text-xs uppercase tracking-widest">
           <span className="text-gold">Lettre à 2046</span>
           <span className="text-mist">{today ? `Écrite le ${today}` : ' '}</span>
         </div>
@@ -139,7 +139,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
           })}
 
           <div className="border-t border-gold/20 pt-6">
-            <label htmlFor={fieldId('signature')} className="font-mono text-xs uppercase tracking-widest text-mist">
+            <label htmlFor={fieldId('signature')} className="font-semibold text-xs uppercase tracking-widest text-mist">
               Signature (facultatif)
             </label>
             <input
@@ -175,7 +175,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-12 border border-white/20 px-6 py-4 font-mono text-xs uppercase tracking-widest hover:border-cyan hover:text-cyan"
+            className="font-semibold min-h-12 border border-white/20 px-6 py-4 text-xs uppercase tracking-widest hover:border-cyan hover:text-cyan"
           >
             Annuler, garder ma capsule
           </button>

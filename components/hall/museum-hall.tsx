@@ -3,8 +3,8 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useState } from 'react'
-import { ArrowUpRight, Compass } from 'lucide-react'
-import { ARCHIVES, ROOMS, archivesByRoom, formatCoords } from '@/lib/museum-data'
+import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
+import { ARCHIVES, ROOMS, archivesByRoom } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
 import { Eyebrow, Portal, StatusBadge } from '@/components/chronos/primitives'
@@ -46,7 +46,7 @@ function TourLauncher() {
         }}
         onPointerEnter={() => void loadTour()}
         onFocus={() => void loadTour()}
-        className="flex min-h-11 items-center justify-center gap-2 border border-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
+        className="btn btn-secondary"
       >
         <Compass className="h-4 w-4" aria-hidden="true" /> Lancer la visite guidée
       </button>
@@ -56,10 +56,12 @@ function TourLauncher() {
 }
 
 const OTHER_SPACES = [
-  { href: '/flux', t: 'Flux temporel', d: '2006 → 2046, la rivière des archives', c: 'text-cyan' },
-  { href: '/labo', t: 'Future Lab', d: 'Simulez votre 2046', c: 'text-hope' },
-  { href: '/terre', t: 'Terre 2046', d: 'Globe et lentille temporelle', c: 'text-cyan' },
-  { href: '/archives-humaines', t: 'Archives humaines', d: 'Les visages du progrès', c: 'text-gold' },
+  { href: '/flux', t: 'Flux temporel', d: '2006 → 2046, les archives dans le temps' },
+  { href: '/labo', t: 'Future Lab', d: 'Répartissez 100 points et simulez votre 2046' },
+  { href: '/nouakchott-2046', t: 'Nouakchott 2046', d: 'Deux futurs possibles pour une capitale côtière' },
+  { href: '/terre', t: 'Terre 2046', d: 'Le globe : constats 2026 et futurs imaginés' },
+  { href: '/archives-humaines', t: 'Archives humaines', d: 'Les personnes derrière les progrès' },
+  { href: '/catalogue', t: 'Catalogue', d: 'Toutes les expositions, avec recherche et filtres' },
 ]
 
 export function MuseumHall() {
@@ -79,25 +81,50 @@ export function MuseumHall() {
         <HallAtmosphere state={livingState} lightStep={step} />
 
         <div className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
-          <div className="grid gap-6 pt-10 md:grid-cols-[1fr_auto] md:items-end md:pt-14">
+          <div className="grid gap-8 pt-10 md:pt-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end">
             <div>
-              <Eyebrow>Hall central · Niveau 0 · 2026</Eyebrow>
+              <Eyebrow>Le musée de demain · 2006 → 2046</Eyebrow>
               <h1
                 id="hall-titre"
                 className="mt-4 font-display text-5xl font-bold leading-[0.95] tracking-tight text-balance md:text-7xl"
               >
                 Le Hall des <span className="text-gold">mémoires</span>
               </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/85">
+                Ce musée rassemble les réussites de l&apos;humanité entre 2006 et 2046 : des faits historiques vérifiés
+                et des futurs possibles, toujours signalés comme fiction. Les archives se sont effacées. Entrez dans une
+                salle, relevez le défi de chaque archive et rallumez le musée.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                {nextArchive ? (
+                  <Link href={`/exposition/${nextArchive.id}`} className="btn btn-primary">
+                    {restoredCount === 0 ? 'Commencer la visite' : 'Continuer la visite'}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Link href="/final" className="btn btn-primary">
+                    Lire l&apos;épilogue complet <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+                <TourLauncher />
+              </div>
             </div>
-            <div className="flex flex-col gap-1 font-mono text-xs tabular-nums text-mist md:items-end">
-              <span>{formatCoords(18.0735, -15.9582)}</span>
-              <span>T-ACTUEL 2026 · CIBLE 2046</span>
-              <span className={cn(stable ? 'text-hope' : 'text-anomaly')} data-testid="hall-flux">
-                {stable
-                  ? 'FLUX STABILISÉ'
-                  : `FLUX INSTABLE · ${remaining} ${remaining > 1 ? 'FRAGMENTS PERDUS' : 'FRAGMENT PERDU'}`}
-              </span>
-            </div>
+            <dl className="grid grid-cols-2 gap-px self-end border border-white/10 bg-white/10 text-sm lg:justify-self-end">
+              <div className="bg-void px-5 py-4">
+                <dt className="label">Lumière du musée</dt>
+                <dd className="mt-1 font-semibold" style={{ color: cfg.tone }}>
+                  {cfg.label} · {percent} %
+                </dd>
+              </div>
+              <div className="bg-void px-5 py-4">
+                <dt className="label">État du musée</dt>
+                <dd className={cn('mt-1 font-semibold', stable ? 'text-hope' : 'text-ink')} data-testid="hall-flux">
+                  {stable
+                    ? 'Entièrement restauré'
+                    : `${remaining} ${remaining > 1 ? 'fragments à restaurer' : 'fragment à restaurer'}`}
+                </dd>
+              </div>
+            </dl>
           </div>
 
           {stable && <RestorationMoment restoration={restoration} total={total} canReplay={!reduced} />}
@@ -113,7 +140,7 @@ export function MuseumHall() {
                   </p>
                   <p
                     className={cn(
-                      'font-mono text-xs uppercase tracking-widest text-ink',
+                      'font-semibold text-xs uppercase tracking-widest text-ink',
                       stable && sealed && 'font-semibold',
                     )}
                   >
@@ -121,7 +148,7 @@ export function MuseumHall() {
                   </p>
                 </div>
               </Portal>
-              <p className="mt-2 text-center font-mono text-xs uppercase tracking-widest" style={{ color: cfg.tone }}>
+              <p className="font-semibold mt-2 text-center text-xs uppercase tracking-widest" style={{ color: cfg.tone }}>
                 Palier {livingState + 1}/{LIVING_STATES.length} ·{' '}
                 <span data-testid="hall-palier">{cfg.label}</span>
               </p>
@@ -152,11 +179,11 @@ export function MuseumHall() {
           className="grid border-t border-white/10 md:grid-cols-3 md:divide-x md:divide-white/10"
         >
           <div className="py-8 md:pr-8">
-            <p className="font-mono text-xs uppercase tracking-widest text-mist">Restauration des archives</p>
+            <p className="font-semibold text-xs uppercase tracking-widest text-mist">Restauration des archives</p>
             <p className="mt-3 font-display text-5xl font-bold tabular-nums" data-testid="hall-count">
               {restoredCount}
               <span className="text-mist">/{total}</span>
-              <span className="ml-3 font-mono text-sm font-normal uppercase tracking-widest text-mist">fragments restaurés</span>
+              <span className="ml-3 text-sm font-normal uppercase tracking-widest text-mist">fragments restaurés</span>
             </p>
             <div
               className="mt-4 h-1.5 w-full bg-white/10"
@@ -168,8 +195,8 @@ export function MuseumHall() {
               aria-label="Progression de la restauration"
             >
               <div
-                className="h-full bg-gradient-to-r from-gold via-cyan to-hope transition-[width] duration-1000"
-                style={{ width: `${percent}%` }}
+                className="h-full transition-[width] duration-1000"
+                style={{ width: `${percent}%`, background: cfg.tone }}
               />
             </div>
             <p className="mt-4 text-sm leading-relaxed text-mist">
@@ -181,7 +208,7 @@ export function MuseumHall() {
           </div>
 
           <div className="border-t border-white/10 py-8 md:border-t-0 md:px-8">
-            <p className="font-mono text-xs uppercase tracking-widest text-mist">Prochaine découverte recommandée</p>
+            <p className="font-semibold text-xs uppercase tracking-widest text-mist">Prochaine découverte recommandée</p>
             {nextArchive ? (
               <Link href={`/exposition/${nextArchive.id}`} className="group mt-3 block">
                 <p className="font-mono text-sm text-gold">{nextArchive.year}</p>
@@ -198,24 +225,35 @@ export function MuseumHall() {
             )}
           </div>
 
-          <div className="flex flex-col justify-between gap-6 border-t border-white/10 py-8 md:border-t-0 md:pl-8">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-mist">Visite guidée</p>
-              <p className="mt-3 text-sm leading-relaxed text-mist">
-                Cinq étapes pour comprendre le musée, ses symboles et votre mission.
-              </p>
-            </div>
-            <TourLauncher />
+          <div className="border-t border-white/10 py-8 md:border-t-0 md:pl-8">
+            <p className="label">Comment visiter</p>
+            <ol className="mt-3 space-y-3 text-sm leading-relaxed text-ink/85">
+              <li className="flex gap-3">
+                <span className="font-mono text-gold">1</span>
+                <span>Choisissez une salle et ouvrez une archive : faits sourcés ou futurs imaginés, toujours étiquetés.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-gold">2</span>
+                <span>Relevez son défi de mémoire pour la restaurer. Essais illimités, sans chronomètre.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-gold">3</span>
+                <span>Construisez votre 2046 dans le Future Lab, puis scellez une capsule pour demain.</span>
+              </li>
+            </ol>
           </div>
         </section>
 
         <nav aria-label="Parcours d'exploration" className="mt-12">
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-mist">Autres espaces du musée</p>
-          <ul className="grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="font-semibold mb-4 text-xs uppercase tracking-widest text-mist">Autres espaces du musée</p>
+          <ul className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {OTHER_SPACES.map((l) => (
               <li key={l.href} className="bg-void">
                 <Link href={l.href} className="group flex h-full min-h-11 flex-col gap-2 p-6 hover:bg-deep">
-                  <span className={cn('font-display text-xl font-bold', l.c)}>{l.t}</span>
+                  <span className="flex items-center justify-between gap-3 font-display text-xl font-bold group-hover:text-gold">
+                    {l.t}
+                    <ArrowUpRight className="h-4 w-4 text-mist group-hover:text-gold" aria-hidden="true" />
+                  </span>
                   <span className="text-sm text-mist">{l.d}</span>
                 </Link>
               </li>

@@ -68,13 +68,13 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
             <button
               type="button"
               onClick={reset}
-              className="flex min-h-11 items-center justify-center border border-cyan bg-cyan px-5 py-3 font-mono text-xs uppercase tracking-widest text-void hover:bg-transparent hover:text-cyan"
+              className="font-semibold flex min-h-11 items-center justify-center border border-cyan bg-cyan px-5 py-3 text-xs uppercase tracking-widest text-void hover:bg-transparent hover:text-cyan"
             >
               Réessayer
             </button>
             <Link
               href="/musee"
-              className="flex min-h-11 items-center justify-center border border-white/25 px-5 py-3 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+              className="font-semibold flex min-h-11 items-center justify-center border border-white/25 px-5 py-3 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
             >
               Retourner au hall du musée
             </Link>

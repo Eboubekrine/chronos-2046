@@ -30,11 +30,11 @@ function useHydrated() {
 }
 
 const toggleBtn =
-  'inline-flex min-h-11 items-center gap-2 border px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors motion-reduce:transition-none'
+  'font-semibold inline-flex min-h-11 items-center gap-2 border px-3 py-2 text-xs uppercase tracking-wider transition-colors motion-reduce:transition-none'
 const toggleOn = 'border-cyan bg-cyan text-void'
 const toggleOff = 'border-white/25 text-ink hover:border-cyan hover:text-cyan'
 const rowGrid = 'grid gap-3 p-4 md:grid-cols-[11rem_1fr] md:items-center md:p-5'
-const rowLabel = 'font-mono text-xs uppercase tracking-[0.12em] text-mist'
+const rowLabel = 'font-semibold text-xs uppercase tracking-[0.12em] text-mist'
 
 export function Catalogue() {
   const { isRestored } = useProgress()
@@ -175,7 +175,7 @@ export function Catalogue() {
           <button
             type="button"
             onClick={reinitialiser}
-            className="inline-flex min-h-11 items-center border border-white/25 px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+            className="font-semibold inline-flex min-h-11 items-center border border-white/25 px-3 py-2 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
           >
             Réinitialiser les filtres
           </button>
@@ -203,7 +203,7 @@ export function Catalogue() {
                 >
                   {g.titre}
                 </h2>
-                <p className="font-mono text-xs uppercase tracking-wider text-mist">{g.legende}</p>
+                <p className="font-semibold text-xs uppercase tracking-wider text-mist">{g.legende}</p>
               </div>
               <ol>
                 {g.items.map((a) => (
@@ -246,14 +246,14 @@ function Entree({ archive: a, restauree }: { archive: Archive; restauree: boolea
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
             <span
-              className="inline-flex items-center px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-void"
+              className="inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-void"
               style={{ background: room.accent }}
             >
               <span className="sr-only">Salle </span>
               {room.name}
             </span>
             <StatusBadge status={a.status} />
-            <span className="font-mono text-xs uppercase tracking-wider text-mist">
+            <span className="font-semibold text-xs uppercase tracking-wider text-mist">
               <span className="sr-only">Lieu : </span>
               {a.place}
             </span>
@@ -272,7 +272,7 @@ function Entree({ archive: a, restauree }: { archive: Archive; restauree: boolea
           data-testid="catalogue-etat"
           data-restored={restauree === null ? undefined : String(restauree)}
           className={cn(
-            'inline-flex min-h-6 items-center gap-2 font-mono text-xs uppercase tracking-wider md:justify-end',
+            'font-semibold inline-flex min-h-6 items-center gap-2 text-xs uppercase tracking-wider md:justify-end',
             restauree ? 'text-gold' : 'text-mist',
           )}
         >

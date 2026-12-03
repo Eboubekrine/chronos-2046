@@ -13,18 +13,32 @@ import { cn } from '@/lib/utils'
 export const NAV = [
   { n: '01', label: 'Introduction', href: '/?intro=1' },
   { n: '02', label: 'Hall du musée', href: '/musee' },
-  { n: '03', label: 'Salles thématiques', href: '/salles/gaia' },
+  { n: '03', label: 'Salles thématiques', href: '/salles/gaia', match: '/salles' },
   { n: '04', label: 'Flux temporel', href: '/flux' },
-  { n: '05', label: 'Expositions', href: '/exposition/grande-muraille-verte' },
+  { n: '05', label: 'Expositions', href: '/exposition/grande-muraille-verte', match: '/exposition' },
   { n: '06', label: 'Future Lab', href: '/labo' },
-  { n: '07', label: 'Terre 2046', href: '/terre' },
-  { n: '08', label: 'Archives humaines', href: '/archives-humaines' },
-  { n: '09', label: 'Capsule temporelle', href: '/capsule' },
-  { n: '10', label: 'Passeport', href: '/passeport' },
-  { n: '11', label: 'Épilogue', href: '/final' },
-  { n: '12', label: 'Catalogue', href: '/catalogue' },
-  { n: '13', label: 'Bâtisseurs de demain', href: '/batisseurs' },
+  { n: '07', label: 'Nouakchott 2046', href: '/nouakchott-2046' },
+  { n: '08', label: 'Terre 2046', href: '/terre' },
+  { n: '09', label: 'Archives humaines', href: '/archives-humaines' },
+  { n: '10', label: 'Capsule temporelle', href: '/capsule' },
+  { n: '11', label: 'Passeport', href: '/passeport' },
+  { n: '12', label: 'Épilogue', href: '/final' },
+  { n: '13', label: 'Catalogue', href: '/catalogue' },
+  { n: '14', label: 'Bâtisseurs de demain', href: '/batisseurs' },
 ]
+
+/** Raccourcis permanents de l'en-tête (grand écran) ; le menu « Explorer » reste la navigation complète. */
+const QUICK_LINKS = [
+  { label: 'Hall', href: '/musee' },
+  { label: 'Flux temporel', href: '/flux' },
+  { label: 'Future Lab', href: '/labo' },
+  { label: 'Nouakchott 2046', href: '/nouakchott-2046' },
+  { label: 'Terre 2046', href: '/terre' },
+]
+
+function isActive(item: { href: string; match?: string }, pathname: string) {
+  return item.href.split('?')[0] === pathname || (item.match !== undefined && pathname.startsWith(item.match))
+}
 
 export function MuseumShell({ children }: { children: React.ReactNode }) {
   const { ratio, restoredCount, total, percent } = useProgress()
@@ -53,11 +67,33 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
+          <nav aria-label="Accès rapide" className="hidden xl:block">
+            <ul className="flex items-center gap-1">
+              {QUICK_LINKS.map((l) => {
+                const active = isActive(l, pathname)
+                return (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'flex min-h-11 items-center px-3 text-sm font-medium transition-colors',
+                        active ? 'text-gold' : 'text-ink/80 hover:text-ink',
+                      )}
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+
           <Link
             href="/passeport"
             className="hidden min-h-11 items-center gap-3 md:flex"
           >
-            <span className="font-mono text-xs uppercase tracking-widest text-mist">Mémoire restaurée</span>
+            <span className="label xl:sr-only">Mémoire restaurée</span>
             <span className="flex gap-0.5" aria-hidden="true">
               {ARCHIVES.map((a, i) => (
                 <span
@@ -80,7 +116,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
             onClick={() => setOpenedAt(pathname)}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className="flex min-h-11 min-w-11 items-center gap-2 border border-white/15 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+            className="btn btn-secondary min-w-11 px-3 py-2 text-sm"
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
             Explorer
@@ -90,13 +126,13 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
 
       <Dialog open={open} onClose={close} labelledBy="menu-chronos-titre">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-8">
-          <p id="menu-chronos-titre" className="font-mono text-xs uppercase tracking-[0.14em] text-mist">
+          <p id="menu-chronos-titre" className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">
             Navigation du musée
           </p>
           <button
             type="button"
             onClick={close}
-            className="flex min-h-11 min-w-11 items-center gap-2 border border-white/15 px-3 py-2 font-mono text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+            className="btn btn-secondary min-w-11 px-3 py-2 text-sm"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             Fermer
@@ -105,10 +141,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Menu principal" className="mx-auto grid max-w-[1440px] gap-10 px-4 pb-16 md:grid-cols-[1.4fr_1fr] md:px-8">
           <ol className="flex flex-col">
             {NAV.map((item) => {
-              const active =
-                item.href.split('?')[0] === pathname ||
-                (item.n === '03' && pathname.startsWith('/salles')) ||
-                (item.n === '05' && pathname.startsWith('/exposition'))
+              const active = isActive(item, pathname)
               return (
                 <li key={item.n} className="border-b border-white/5">
                   <Link
@@ -128,7 +161,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
             })}
           </ol>
           <div>
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-mist">Salles du musée</p>
+            <p className="font-semibold mb-4 text-xs uppercase tracking-[0.14em] text-mist">Salles du musée</p>
             <ul className="grid grid-cols-2 gap-px bg-white/5">
               {ROOMS.map((r) => (
                 <li key={r.slug} className="bg-void">

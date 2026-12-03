@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { blurProps } from '@/lib/image-placeholders'
 import Link from 'next/link'
 import { useState } from 'react'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
@@ -45,6 +46,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           alt={room.imageAlt}
           fill
           priority
+          {...blurProps(room.image)}
           sizes="100vw"
           className="object-cover transition-[filter] duration-[2000ms]"
           style={{ filter: done ? 'saturate(1) brightness(0.7)' : 'saturate(0.15) brightness(0.4) contrast(1.1)' }}
@@ -62,7 +64,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={archive.status} className="bg-void/90" />
-            <span className="bg-void/90 px-2 py-0.5 font-mono text-xs uppercase tracking-widest text-mist">
+            <span className="font-semibold bg-void/90 px-2 py-0.5 text-xs uppercase tracking-widest text-mist">
               ID CHR-{archive.year}-{String(idx + 1).padStart(3, '0')} · {archive.place}
             </span>
           </div>
@@ -85,11 +87,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
       <div className="mx-auto max-w-[1440px] px-4 md:px-8">
         <section className="grid gap-px bg-white/10 md:grid-cols-2">
           <div className="bg-void p-8 md:p-14">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-anomaly">01 · Le problème</p>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em] text-anomaly">01 · Le problème</p>
             <p className="mt-6 font-display text-2xl leading-snug md:text-3xl">{archive.problem}</p>
           </div>
           <div className="bg-void p-8 md:p-14">
-            <p className="font-mono text-xs uppercase tracking-[0.16em]" style={{ color: tone }}>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em]" style={{ color: tone }}>
               02 · {fiction ? "L'innovation imaginée" : 'La découverte'}
             </p>
             <p className="mt-6 font-display text-2xl leading-snug md:text-3xl">{archive.discovery}</p>
@@ -97,7 +99,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
         </section>
 
         <section className="py-20 md:py-28">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-cyan">03 · Le mécanisme</p>
+          <p className="font-semibold text-xs uppercase tracking-[0.16em] text-cyan">03 · Le mécanisme</p>
           <ol className="mt-10 grid gap-10 md:grid-cols-3">
             {archive.mechanism.map((m, i) => (
               <li key={m} className="relative border-t border-cyan/30 pt-6">
@@ -110,11 +112,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
 
         <section className="grid gap-12 border-y border-white/10 py-20 md:grid-cols-[1fr_1.4fr] md:py-28">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">04 · Les contributeurs</p>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em] text-gold">04 · Les contributeurs</p>
             <p className="mt-6 text-xl leading-relaxed">{archive.contributors}</p>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">05 · Impact sur l&apos;humanité</p>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em] text-hope">05 · Impact sur l&apos;humanité</p>
             <p className="mt-6 font-display text-3xl font-medium leading-snug text-balance md:text-5xl">{archive.impact}</p>
           </div>
         </section>
@@ -122,7 +124,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
         <section aria-labelledby="restore-title" className="relative my-20 overflow-hidden border border-white/10 px-2 py-14 text-center sm:px-4 md:px-6 md:py-20">
           <RestoreBurst active={animating} color={tone} done={done} />
           <div className="relative">
-            <h2 id="restore-title" className="font-mono text-xs uppercase tracking-[0.16em] text-mist">
+            <h2 id="restore-title" className="font-semibold text-xs uppercase tracking-[0.16em] text-mist">
               {done ? 'Archive restaurée' : 'Restaurer la mémoire'}
             </h2>
             <p
@@ -133,7 +135,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
                 ? `Mémoire reconnectée. ${restoredCount}/${total} fragments restaurés.`
                 : 'Ce fragment est endommagé. Relève le défi pour le rendre à la mémoire de l’humanité.'}
             </p>
-            <p className="mt-3 font-mono text-xs uppercase tracking-widest text-mist" data-testid="exhibit-room-count">
+            <p className="font-semibold mt-3 text-xs uppercase tracking-widest text-mist" data-testid="exhibit-room-count">
               Salle {room.name} · {roomCount.lit}/{roomCount.total} archives restaurées
             </p>
             {!done && (
@@ -163,10 +165,10 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
 
             {done && (
               <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <Link href={`/exposition/${next.id}`} className="bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-void hover:bg-cyan">
+                <Link href={`/exposition/${next.id}`} className="font-semibold bg-ink px-6 py-3 text-xs uppercase tracking-widest text-void hover:bg-cyan">
                   Archive suivante : {next.title}
                 </Link>
-                <Link href="/passeport" className="border border-white/20 px-6 py-3 font-mono text-xs uppercase tracking-widest hover:border-gold hover:text-gold">
+                <Link href="/passeport" className="font-semibold border border-white/20 px-6 py-3 text-xs uppercase tracking-widest hover:border-gold hover:text-gold">
                   Voir mon passeport
                 </Link>
               </div>
@@ -178,7 +180,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
 
         <section className="grid gap-12 pb-20 md:grid-cols-3">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">06 · Archives liées</p>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em] text-gold">06 · Archives liées</p>
             <ul className="mt-6 space-y-3">
               {archive.related.map((id) => {
                 const r = getArchive(id)
@@ -196,7 +198,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             </ul>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">07 · Agir aujourd&apos;hui</p>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em] text-hope">07 · Agir aujourd&apos;hui</p>
             <ul className="mt-6 space-y-4">
               {[...archive.actions, ...room.actions.slice(0, 1)].map((a) => (
                 <li key={a} className="flex gap-3 text-lg leading-relaxed">
@@ -207,7 +209,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             </ul>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-mist">08 · Sources</p>
+            <p className="font-semibold text-xs uppercase tracking-[0.16em] text-mist">08 · Sources</p>
             {archive.sources?.length ? (
               <ul className="mt-6 space-y-3">
                 {archive.sources.map((s) => (

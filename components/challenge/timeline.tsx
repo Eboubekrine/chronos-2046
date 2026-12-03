@@ -55,10 +55,10 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
 
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-widest" style={{ color: accent }}>
+      <p className="font-semibold text-xs uppercase tracking-widest" style={{ color: accent }}>
         ↑ Mémoire source · le plus ancien
       </p>
-      <p className="mt-1 font-mono text-xs uppercase tracking-widest text-mist" data-testid="tl-thread-status">
+      <p className="font-semibold mt-1 text-xs uppercase tracking-widest text-mist" data-testid="tl-thread-status">
         Fil de la frise · {connected}/{links.length} liens reconnectés
       </p>
       <ol ref={root} className="mt-4">
@@ -106,7 +106,7 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
                 }}
               />
               <div className="border bg-void p-4 md:p-5" style={{ borderColor: fb ? (fb.ok ? `${accent}99` : 'rgba(233,199,123,0.6)') : 'rgba(148,163,184,0.25)' }}>
-                <p className="font-mono text-xs uppercase tracking-widest text-mist">
+                <p className="font-semibold text-xs uppercase tracking-widest text-mist">
                   Souvenir {i + 1} sur {total}
                   {solved && (
                     <span>
@@ -153,7 +153,7 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
           )
         })}
       </ol>
-      <p className="mt-3 font-mono text-xs uppercase tracking-widest" style={{ color: accent }}>
+      <p className="font-semibold mt-3 text-xs uppercase tracking-widest" style={{ color: accent }}>
         ↓ Mémoire cible · le plus lointain
       </p>
     </div>

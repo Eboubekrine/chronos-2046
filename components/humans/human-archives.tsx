@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { blurProps } from '@/lib/image-placeholders'
 import Link from 'next/link'
 import { HUMAN_STORIES, TEXT_STORIES, type Source } from '@/lib/museum-data'
 import { Eyebrow, StatusBadge } from '@/components/chronos/primitives'
@@ -9,7 +10,7 @@ function SourceList({ sources }: { sources?: Source[] }) {
   if (!sources?.length) return null
   return (
     <div className="mt-6">
-      <p className="font-mono text-xs uppercase tracking-widest text-mist">Sources</p>
+      <p className="font-semibold text-xs uppercase tracking-widest text-mist">Sources</p>
       <ul className="mt-1">
         {sources.map((src) => (
           <li key={src.url}>
@@ -58,9 +59,9 @@ export function HumanArchives() {
           >
             <figure className={cn('relative', i % 2 === 1 && 'md:order-2')}>
               <div className="relative aspect-[4/5] overflow-hidden">
-                <Image src={s.image} alt={s.imageAlt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover sepia-[0.15]" />
+                <Image src={s.image} alt={s.imageAlt} fill {...blurProps(s.image)} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover sepia-[0.15]" />
               </div>
-              <figcaption className="mt-3 font-mono text-xs uppercase tracking-widest text-mist">
+              <figcaption className="font-semibold mt-3 text-xs uppercase tracking-widest text-mist">
                 <span className="flex justify-between gap-4">
                   <span>
                     Archive humaine n° {String(i + 1).padStart(3, '0')} · {s.place}
@@ -73,7 +74,7 @@ export function HumanArchives() {
             <div>
               <StatusBadge status={s.status} />
               <h2 className="mt-5 font-display text-5xl font-bold leading-none md:text-7xl">{s.name}</h2>
-              <p className="mt-2 font-mono text-sm uppercase tracking-widest text-gold">{s.role}</p>
+              <p className="font-semibold mt-2 text-sm uppercase tracking-widest text-gold">{s.role}</p>
               {s.quote && (
                 <blockquote className="mt-10 border-l-2 border-gold pl-6 font-display text-3xl font-medium leading-snug text-balance md:text-4xl">
                   « {s.quote} »
@@ -86,7 +87,7 @@ export function HumanArchives() {
         ))}
 
         <section aria-labelledby="mur" className="border-t border-white/10 py-16 md:py-24">
-          <h2 id="mur" className="font-mono text-xs uppercase tracking-[0.16em] text-mist">
+          <h2 id="mur" className="font-semibold text-xs uppercase tracking-[0.16em] text-mist">
             Le mur des contributions
           </h2>
           <div className="mt-10 grid gap-px bg-white/10 md:grid-cols-3">
@@ -104,7 +105,7 @@ export function HumanArchives() {
             <p className="max-w-2xl font-display text-3xl font-bold leading-tight md:text-5xl">
               Et vous, quelle trace laisserez-vous pour 2046 ?
             </p>
-            <Link href="/capsule" className="inline-flex min-h-11 items-center bg-gold px-7 py-4 font-mono text-xs font-medium uppercase tracking-widest text-void hover:bg-ink">
+            <Link href="/capsule" className="inline-flex min-h-11 items-center bg-gold px-7 py-4 text-xs font-medium uppercase tracking-widest text-void hover:bg-ink">
               Écrire à l&apos;humanité de 2046
             </Link>
           </div>

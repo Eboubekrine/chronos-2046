@@ -55,7 +55,7 @@ test.describe('Parcours musée', () => {
     const hall = page.locator('[data-living-state]').first()
     await expect(hall).toHaveAttribute('data-living-state', '0')
     await expect(page.getByTestId('hall-count')).toContainText(`0/${TOTAL_ARCHIVES}`)
-    await expect(page.getByTestId('hall-flux')).toContainText(`${TOTAL_ARCHIVES} FRAGMENTS PERDUS`)
+    await expect(page.getByTestId('hall-flux')).toContainText(`${TOTAL_ARCHIVES} fragments à restaurer`)
 
     await page.getByTestId('door-vita').click()
     await expect(page).toHaveURL(/\/salles\/vita$/)
@@ -97,7 +97,7 @@ test.describe('Parcours musée', () => {
     await expect(nexus).toHaveAttribute('data-total', '4')
     await expect(nexus).toContainText('2/4')
     await expect(page.getByTestId('hall-count')).toContainText(`6/${TOTAL_ARCHIVES}`)
-    await expect(page.getByTestId('hall-flux')).toContainText(`${TOTAL_ARCHIVES - 6} FRAGMENTS PERDUS`)
+    await expect(page.getByTestId('hall-flux')).toContainText(`${TOTAL_ARCHIVES - 6} fragments à restaurer`)
 
     await page.goto('/salles/vita')
     await expect(page.getByTestId('room-count')).toHaveText('4/4 archives')

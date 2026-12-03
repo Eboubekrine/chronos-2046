@@ -49,7 +49,7 @@ function GlobePlaceholder({ description, failed }: { description: string; failed
           className="absolute inset-[2.5%] rounded-full border border-cyan/20"
           style={{ background: 'radial-gradient(circle at 40% 35%, #163446 0%, #0D1622 70%)', boxShadow: '0 0 40px rgba(84,230,231,0.12)' }}
         />
-        <p className="absolute inset-0 flex items-center justify-center px-8 text-center font-mono text-xs uppercase tracking-widest text-mist">
+        <p className="font-semibold absolute inset-0 flex items-center justify-center px-8 text-center text-xs uppercase tracking-widest text-mist">
           {failed ? 'Globe indisponible : utilisez la liste des archives' : 'Globe en chargement…'}
         </p>
       </div>
@@ -77,7 +77,7 @@ const ArchiveGroups = memo(function ArchiveGroups({
         return (
           <div key={g.continent}>
             {/* Mobile : un continent à la fois (bouton, aria-expanded). Bureau : tout est déplié, sans bouton. */}
-            <h3 id={`continent-${slug}`} className="scroll-mt-24 font-mono text-xs uppercase tracking-widest text-cyan">
+            <h3 id={`continent-${slug}`} className="font-semibold scroll-mt-24 text-xs uppercase tracking-widest text-cyan">
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -139,7 +139,7 @@ const SelectedArchive = memo(function SelectedArchive({ archive }: { archive: Ar
       <p className="mt-3 text-sm leading-relaxed text-mist">{archive.summary}</p>
       <Link
         href={`/exposition/${archive.id}`}
-        className="mt-4 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
+        className="font-semibold mt-4 inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
       >
         Ouvrir l&apos;exposition <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
@@ -268,11 +268,11 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
         </p>
         <a
           href="#liste-archives"
-          className="mt-4 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
+          className="font-semibold mt-4 inline-flex min-h-11 items-center text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
         >
           Aller à la liste des archives (sans carte)
         </a>
-        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-wider text-mist" aria-label="Légende">
+        <ul className="font-semibold mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-wider text-mist" aria-label="Légende">
           <li>
             <span className="text-gold" aria-hidden="true">◆ </span>Fait sourcé · trait plein
           </li>
@@ -294,7 +294,7 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
                 onFocus={loadGlobe}
                 onClick={() => selectRegion(v)}
                 className={cn(
-                  'min-h-11 border px-4 py-2 font-mono text-xs uppercase tracking-wider',
+                  'font-semibold min-h-11 border px-4 py-2 text-xs uppercase tracking-wider',
                   regionId === v.id ? 'border-cyan bg-cyan text-void' : 'border-white/15 text-mist hover:text-ink',
                 )}
               >
@@ -312,7 +312,7 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
           </div>
 
           <div className="mx-auto mt-4 max-w-[640px]">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 font-mono text-xs uppercase tracking-widest text-mist">
+            <div className="font-semibold flex flex-wrap items-center justify-between gap-x-4 text-xs uppercase tracking-widest text-mist">
               <label htmlFor={sliderId}>Lentille temporelle : 2026 vers 2046</label>
               <span className="text-cyan" aria-hidden="true">
                 {lens} % en 2046 · {100 - lens} % en 2026
@@ -331,14 +331,14 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
               onPointerDown={loadGlobe}
               className="mt-1 block h-11 w-full accent-[#54E6E7]"
             />
-            <div className="flex justify-between font-mono text-xs uppercase tracking-widest text-mist" aria-hidden="true">
+            <div className="font-semibold flex justify-between text-xs uppercase tracking-widest text-mist" aria-hidden="true">
               <span>2026 · réel</span>
               <span>2046 · imaginé</span>
             </div>
           </div>
 
           <section id="lentille" className="mt-10 scroll-mt-24" aria-labelledby={`${uid}-lens-title`}>
-            <h2 id={`${uid}-lens-title`} className="font-mono text-xs uppercase tracking-widest text-cyan">
+            <h2 id={`${uid}-lens-title`} className="font-semibold text-xs uppercase tracking-widest text-cyan">
               Lentille · {region.label}
             </h2>
             <p className="sr-only" role="status">
@@ -355,7 +355,7 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
 
         <aside className="min-w-0 space-y-6">
           <div className="border border-white/10 bg-void/80 p-5">
-            <h2 className="font-mono text-xs uppercase tracking-widest text-mist">Filtres</h2>
+            <h2 className="font-semibold text-xs uppercase tracking-widest text-mist">Filtres</h2>
             <label className="mt-4 block text-sm">
               Thème
               <select
