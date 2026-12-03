@@ -3,6 +3,9 @@ pmOnFail: ignore
 packages:
   - backend/functions
 
+overrides:
+  '@grpc/grpc-js': 1.14.7
+
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
