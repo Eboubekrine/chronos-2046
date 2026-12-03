@@ -8,8 +8,11 @@ function origin(value) {
 
 const communityOrigin = origin(process.env.NEXT_PUBLIC_CHRONOS_API_BASE_URL)
 const firebaseEnabled = Boolean(process.env.NEXT_PUBLIC_FIREBASE_APP_ID)
-const connectSources = ["'self'", communityOrigin, ...(firebaseEnabled ? ['https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://firebaseappcheck.googleapis.com'] : [])].filter(Boolean)
-const scriptSources = ["'self'", "'unsafe-inline'", ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []), ...(firebaseEnabled ? ['https://www.gstatic.com', 'https://www.recaptcha.net'] : [])]
+// Hôtes réellement utilisés par le SDK Firebase 13 (vérifiés dans node_modules et en navigateur, docs/RELEASE-READINESS.md) :
+// échange App Check = content-firebaseappcheck.googleapis.com ; reCAPTCHA (v3 ou Enterprise) = www.google.com/recaptcha/
+// (script api.js | enterprise.js, iframe, XHR) et www.gstatic.com/recaptcha/. Chemins restreints, aucun hôte entier.
+const connectSources = ["'self'", communityOrigin, ...(firebaseEnabled ? ['https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://content-firebaseappcheck.googleapis.com', 'https://www.google.com/recaptcha/'] : [])].filter(Boolean)
+const scriptSources = ["'self'", "'unsafe-inline'", ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []), ...(firebaseEnabled ? ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'] : [])]
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -27,7 +30,7 @@ const securityHeaders = [
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
       `connect-src ${connectSources.join(' ')}`,
-      ...(firebaseEnabled ? ["frame-src https://www.recaptcha.net https://www.google.com"] : []),
+      ...(firebaseEnabled ? ["frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/"] : []),
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
