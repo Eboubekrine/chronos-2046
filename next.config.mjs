@@ -52,17 +52,26 @@ const nextConfig = {
     webpackBuildWorker: false,
   },
   // T15 : l'optimiseur Next est actif (hébergement Vercel / `next start`, pas d'export statique :
-  // docs/14-DEPLOYMENT.md). Les sources (public/images/*.png, 1376-1408 px de large) sont servies en
-  // AVIF puis WebP à la largeur demandée. Si un export statique devenait nécessaire, remettre
-  // `unoptimized: true` et référencer les .webp/.avif pré-générés par scripts/optimize-images.mjs
-  // (voir docs/PERF.md). Les largeurs dépassant celle des sources (1408) ne sont jamais agrandies.
+  // docs/14-DEPLOYMENT.md). Les sources (public/images/*.webp, masters qualité 85 de 1376-1408 px,
+  // 25 à 245 Ko, produits par scripts/optimize-images.mjs) sont servies en AVIF puis WebP à la largeur
+  // demandée, avec un placeholder flou (lib/image-placeholders.ts). Les largeurs dépassant celle des
+  // sources (1408) ne sont jamais agrandies. Voir docs/PERF.md § 9.
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1440],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Sources publiques des images (non versionnées) : 30 jours + revalidation en arrière-plan. Sans en-tête,
+      // Vercel servait l'image optimisée avec `max-age=0, must-revalidate` (mesuré le 2026-12-03, docs/PERF.md § 9) :
+      // le navigateur revalidait chaque image à chaque visite. L'optimiseur reprend ce max-age.
+      {
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      },
+    ]
   },
 }
 

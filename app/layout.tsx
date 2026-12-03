@@ -4,10 +4,12 @@ import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
+// Mono réservée aux dates, coordonnées et chiffres (docs/04) : une graisse, non préchargée (hors chemin critique).
 const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400'],
   variable: '--font-plex-mono',
+  preload: false,
 })
 
 /** URL publique du site, facultative : `NEXT_PUBLIC_SITE_URL` (aucun domaine n'est supposé). */
@@ -40,7 +42,6 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: 'summary', title: TITRE, description: DESCRIPTION },
-  generator: 'v0.app',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
     apple: '/apple-icon.png',

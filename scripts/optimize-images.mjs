@@ -1,27 +1,30 @@
 #!/usr/bin/env node
-// Génère les variantes WebP/AVIF responsives de public/images/*.png.
+// Produit les sources d'images servies par l'optimiseur Next et leurs placeholders flous.
 //
-// Usage (depuis la racine du dépôt) :  node scripts/optimize-images.mjs
+// Usage (depuis la racine du dépôt) :  node scripts/optimize-images.mjs <dossier-des-originaux>
 //
-// `sharp` n'est pas une dépendance directe du projet (package.json inchangé) : il est déjà présent
-// de façon transitive via Next. Le script le résout soit par `import('sharp')`, soit dans
-// node_modules/.pnpm. Sinon : `npx --yes -p sharp node scripts/optimize-images.mjs`.
-// Les PNG restent la source ; les sorties sont des fichiers statiques commités.
+// Les originaux PNG (1,6 à 2,1 Mo chacun) ne sont plus dans public/ : ils restent dans l'historique git
+// (`git show 4b3003c:public/images/room-gaia.png > /tmp/originaux/room-gaia.png`). Le script :
+//   1. écrit public/images/<nom>.webp, master WebP qualité 85 à la largeur native (90 à 245 Ko) ;
+//      l'optimiseur Next (next.config.mjs, section images) en dérive AVIF/WebP à la largeur demandée ;
+//   2. régénère lib/image-placeholders.ts : une miniature WebP de 16 px de large en data URL par image,
+//      utilisée comme `blurDataURL` (environ 100 à 200 octets chacune).
 //
-// Sorties pour chaque `nom.png` (ratio d'aspect conservé, jamais d'agrandissement) :
-//   nom.webp, nom.avif              largeur native
-//   nom-960.webp, nom-960.avif
-//   nom-640.webp, nom-640.avif
+// `sharp` n'est pas une dépendance directe : il est présent de façon transitive via Next.
 import { createRequire } from 'node:module'
-import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
-import { join, dirname, basename } from 'node:path'
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { join, dirname, basename, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const dir = join(root, 'public', 'images')
-const WIDTHS = [640, 960]
-const WEBP = { quality: 75, effort: 6 }
-const AVIF = { quality: 50, effort: 6 }
+const out = join(root, 'public', 'images')
+const srcDir = process.argv[2]
+if (!srcDir) {
+  console.error('Usage : node scripts/optimize-images.mjs <dossier-des-originaux>')
+  process.exit(1)
+}
+const MASTER = { quality: 85, effort: 6 }
+const PLACEHOLDER_WIDTH = 16
 
 async function loadSharp() {
   try {
@@ -36,34 +39,35 @@ async function loadSharp() {
 
 const kb = (n) => (n / 1024).toFixed(1).padStart(8) + ' Ko'
 const sharp = await loadSharp()
-const sources = readdirSync(dir).filter((f) => f.endsWith('.png')).sort()
-let totalIn = 0
-let totalWebp = 0
-let totalAvif = 0
-
+const sources = readdirSync(srcDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort()
+const placeholders = {}
 for (const file of sources) {
-  const name = basename(file, '.png')
-  const src = readFileSync(join(dir, file))
+  const name = basename(file, extname(file))
+  const src = readFileSync(join(srcDir, file))
   const meta = await sharp(src).metadata()
-  totalIn += src.length
-  const row = [`${file.padEnd(26)} ${meta.width}x${meta.height} png ${kb(src.length)}`]
-  for (const w of [null, ...WIDTHS.filter((x) => x < meta.width)]) {
-    const suffix = w ? `-${w}` : ''
-    const base = () => (w ? sharp(src).resize({ width: w, withoutEnlargement: true }) : sharp(src))
-    const webp = await base().webp(WEBP).toBuffer()
-    const avif = await base().avif(AVIF).toBuffer()
-    writeFileSync(join(dir, `${name}${suffix}.webp`), webp)
-    writeFileSync(join(dir, `${name}${suffix}.avif`), avif)
-    if (!w) {
-      totalWebp += webp.length
-      totalAvif += avif.length
-    }
-    row.push(`${w ?? meta.width}w webp ${kb(webp.length)} avif ${kb(avif.length)}`)
-  }
-  console.log(row.join(' | '))
+  const master = await sharp(src).webp(MASTER).toBuffer()
+  writeFileSync(join(out, `${name}.webp`), master)
+  const tiny = await sharp(src).resize({ width: PLACEHOLDER_WIDTH }).webp({ quality: 40 }).toBuffer()
+  placeholders[`/images/${name}.webp`] = `data:image/webp;base64,${tiny.toString('base64')}`
+  console.log(`${file.padEnd(26)} ${meta.width}x${meta.height} ${kb(src.length)} -> webp ${kb(master.length)}, placeholder ${tiny.length} o`)
 }
 
-const total = (n) => (n / 1024 / 1024).toFixed(2) + ' Mo'
-console.log(`\nLargeur native, ${sources.length} images : png ${total(totalIn)} -> webp ${total(totalWebp)} (x${(totalIn / totalWebp).toFixed(1)}), avif ${total(totalAvif)} (x${(totalIn / totalAvif).toFixed(1)})`)
-console.log('Octets réels des fichiers dans public/images :')
-for (const f of readdirSync(dir).sort()) console.log(`${f.padEnd(30)} ${statSync(join(dir, f)).size}`)
+const body = Object.entries(placeholders)
+  .map(([k, v]) => `  '${k}':\n    '${v}',`)
+  .join('\n')
+writeFileSync(
+  join(root, 'lib', 'image-placeholders.ts'),
+  `// Généré par scripts/optimize-images.mjs : ne pas modifier à la main.
+// Miniatures WebP de ${PLACEHOLDER_WIDTH} px de large servant de placeholder flou (next/image \`blurDataURL\`).
+export const IMAGE_PLACEHOLDERS: Readonly<Record<string, string>> = {
+${body}
+}
+
+/** Propriétés next/image d'un placeholder flou, ou aucune si l'image n'en a pas. */
+export function blurProps(src: string): { placeholder: 'blur'; blurDataURL: string } | Record<string, never> {
+  const blurDataURL = IMAGE_PLACEHOLDERS[src]
+  return blurDataURL ? { placeholder: 'blur', blurDataURL } : {}
+}
+`,
+)
+console.log(`\n${sources.length} images ; lib/image-placeholders.ts régénéré.`)

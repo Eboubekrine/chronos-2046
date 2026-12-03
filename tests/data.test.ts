@@ -216,7 +216,7 @@ describe('illustrations : mention visible et texte alternatif', () => {
 
   it('chaque image a un alt, un type et, si non photo, une mention visible', () => {
     for (const i of images) {
-      expect(i.src, i.id).toMatch(/^\/images\/.+\.png$/)
+      expect(i.src, i.id).toMatch(/^\/images\/.+\.webp$/)
       expect(i.alt.trim().length, `${i.id} alt`).toBeGreaterThan(10)
       expect(['photo', 'illustration', 'generated'], i.id).toContain(i.kind)
       if (i.kind !== 'photo') {

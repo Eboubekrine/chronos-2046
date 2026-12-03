@@ -64,7 +64,7 @@ export const ROOMS: Room[] = [
     intro:
       "Dans la salle GAÏA, les murs respirent. Ici sont conservées les décisions qui ont permis au vivant de reprendre sa place — et les futurs où les déserts redeviennent des corridors de vie.",
     accent: '#86C26B',
-    image: '/images/room-gaia.png',
+    image: '/images/room-gaia.webp',
     imageAlt:
       'Passerelle vitrée traversant une forêt tropicale sous une voûte de béton, où des visiteurs marchent parmi de grands arbres',
     imageKind: 'generated',
@@ -92,7 +92,7 @@ export const ROOMS: Room[] = [
     intro:
       "ENERGIA brille d'une lumière d'ambre. Elle raconte comment l'humanité a commencé à se libérer du charbon et du pétrole — et comment le soleil du Sahara pourrait éclairer des continents entiers.",
     accent: '#F2A541',
-    image: '/images/room-energia.png',
+    image: '/images/room-energia.webp',
     imageAlt:
       'Grande sculpture suspendue faite de panneaux solaires autour d’un soleil lumineux, devant une baie vitrée ouverte sur un désert et une centrale solaire',
     imageKind: 'generated',
@@ -120,7 +120,7 @@ export const ROOMS: Room[] = [
     intro:
       "VITA est une salle silencieuse, baignée d'une lumière turquoise. On y découvre les percées qui ont transformé la médecine — et les soins de demain, accessibles à tous, partout.",
     accent: '#2EC4B6',
-    image: '/images/room-vita.png',
+    image: '/images/room-vita.webp',
     imageAlt: 'Double hélice d’ADN lumineuse de grande taille dans une salle sombre, observée par quatre visiteurs en silhouette',
     imageKind: 'generated',
     imageNote: 'Illustration générée',
@@ -147,7 +147,7 @@ export const ROOMS: Room[] = [
     intro:
       "NEXUS est tissée de fibres lumineuses. Elle conserve l'histoire d'un monde devenu connecté — et la manière dont l'humanité a appris à protéger ses données, sa vie privée et sa liberté.",
     accent: '#6EA8FE',
-    image: '/images/room-nexus.png',
+    image: '/images/room-nexus.webp',
     imageAlt: 'Réseau de fibres lumineuses cyan suspendu au plafond d’une grande salle sombre, regardé par une visiteuse',
     imageKind: 'generated',
     imageNote: 'Illustration générée',
@@ -174,7 +174,7 @@ export const ROOMS: Room[] = [
     intro:
       "HUMANIA est la salle la plus chaleureuse du musée. Elle rappelle que les plus grandes inventions sont parfois des idées simples : apprendre ensemble, s'entraider, ne laisser personne de côté.",
     accent: '#C8734A',
-    image: '/images/room-humania.png',
+    image: '/images/room-humania.webp',
     imageAlt:
       'Visiteurs de tous âges réunis autour d’une table tactile dorée affichant une carte du monde, sous des arches de bois éclairées',
     imageKind: 'generated',
@@ -202,7 +202,7 @@ export const ROOMS: Room[] = [
     intro:
       "AQUA reflète la lumière comme une oasis. On y retrace la reconnaissance de l'eau comme droit humain, les crises évitées de justesse et les fermes de demain qui cultivent avec presque rien.",
     accent: '#3FA7D6',
-    image: '/images/room-aqua.png',
+    image: '/images/room-aqua.webp',
     imageAlt: 'Bassins d’eau reflétant des tours de culture verticales éclairées de turquoise dans une salle de musée',
     imageKind: 'generated',
     imageNote: 'Illustration générée',
@@ -790,7 +790,7 @@ export const HUMAN_STORIES: HumanStory[] = [
     place: 'Atar, Mauritanie',
     year: '2026',
     status: 'fiction',
-    image: '/images/portrait-teacher.png',
+    image: '/images/portrait-teacher.webp',
     imageAlt: 'Illustration d’une institutrice souriante dans une salle de classe ouverte sur le désert, entourée d’élèves',
     imageKind: 'generated',
     imageNote: 'Illustration générée, personnage fictif',
@@ -805,7 +805,7 @@ export const HUMAN_STORIES: HumanStory[] = [
     place: 'Hongrie → États-Unis',
     year: '2023',
     status: 'historique',
-    image: '/images/illustration-mrna.png',
+    image: '/images/illustration-mrna.webp',
     imageAlt:
       'Illustration abstraite : un brin d’ARN messager lumineux, ponctué de perles colorées, au milieu de sphères translucides',
     imageKind: 'illustration',
@@ -823,7 +823,7 @@ export const HUMAN_STORIES: HumanStory[] = [
     place: 'Kaédi, Mauritanie',
     year: '2031',
     status: 'fiction',
-    image: '/images/portrait-students.png',
+    image: '/images/portrait-students.webp',
     imageAlt: 'Illustration de trois jeunes élèves assemblant une pompe à eau solaire au crépuscule',
     imageKind: 'generated',
     imageNote: 'Illustration générée, personnages fictifs',

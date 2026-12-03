@@ -15,7 +15,7 @@ export const frac = (v: number) => v - Math.floor(v)
 
 /** Dimensions de l'image de la Terre (earth-2046) : sert à placer le soleil et l'impact à l'écran. */
 export const EARTH_RATIO = 1376 / 768
-/** Position du soleil dans l'image, en fraction de sa largeur et de sa hauteur (mesurée sur earth-2046.png). */
+/** Position du soleil dans l'image, en fraction de sa largeur et de sa hauteur (mesurée sur earth-2046.webp). */
 export const SUN = { x: 0.28, y: 0.31 } as const
 /** Point d'impact de la fracture, en pourcentage de la scène de la Terre. */
 export const IMPACT = { x: 52, y: 46 } as const
