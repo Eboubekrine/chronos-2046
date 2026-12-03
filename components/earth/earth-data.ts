@@ -7,6 +7,7 @@
  * Les marqueurs d'archives et les totaux sont dérivés de ARCHIVES (aucune coordonnée en dur).
  */
 import type { RegionId } from './earth-logic'
+import { NK_SOURCES } from '@/lib/nouakchott-data'
 
 export {
   CONTINENT_ORDER,
@@ -107,6 +108,42 @@ export const REGIONS: EarthRegion[] = [
         sources: [SRC.unccdGgwi, SRC.unccdMauritania],
         archiveIds: ['grande-muraille-verte'],
       },
+      {
+        kind: 'fait',
+        id: 'mr-solaire',
+        text: 'Selon l’IRENA (2015), la centrale solaire Cheikh Zayed (15 MW crête), mise en service à Nouakchott en 2013, fournissait 7 % de l’électricité de la capitale. En 2024, 52,2 % des Mauritaniens avaient accès à l’électricité (Banque mondiale).',
+        sources: [NK_SOURCES.irenaRra, NK_SOURCES.wbElectricite],
+      },
+      {
+        kind: 'fait',
+        id: 'mr-peche',
+        text: 'Selon la Banque mondiale (2026), la pêche représente 2,8 % du PIB mauritanien, environ 66 000 emplois directs et 300 000 indirects, et 20 % des recettes d’exportation ; le pays est le deuxième producteur et exportateur africain de produits de la pêche.',
+        sources: [NK_SOURCES.wbWacaPid],
+      },
+      {
+        kind: 'fait',
+        id: 'mr-eau',
+        text: 'Le projet Aftout Es-Saheli prélève l’eau du fleuve Sénégal à environ 200 km de Nouakchott ; selon la Banque africaine de développement (2020), près d’un million d’habitants de la capitale et de sa banlieue ont ainsi accès à l’eau potable.',
+        sources: [NK_SOURCES.opecAftout, NK_SOURCES.afdbAftout],
+      },
+      {
+        kind: 'fait',
+        id: 'mr-riz',
+        text: 'La production agricole mauritanienne provient surtout des périmètres irrigués de la vallée du fleuve Sénégal, où les rendements de riz atteignent environ 5 tonnes par hectare, parmi les plus élevés d’Afrique subsaharienne (Banque mondiale, 2019).',
+        sources: [NK_SOURCES.wbAgriculture],
+      },
+      {
+        kind: 'fait',
+        id: 'mr-arguin',
+        text: 'Inscrit au patrimoine mondial en 1989, le Parc national du Banc d’Arguin accueille en hiver plus de 2 millions d’oiseaux limicoles et constitue la plus grande zone d’alimentation, de nourricerie et de frai pour les poissons d’Afrique de l’Ouest (UICN).',
+        sources: [NK_SOURCES.iucnArguin, NK_SOURCES.unescoArguin],
+      },
+      {
+        kind: 'fait',
+        id: 'mr-ksour',
+        text: 'Les anciens ksour de Ouadane, Chinguetti, Tichitt et Oualata, villes étapes des routes caravanières transsahariennes, sont inscrits au patrimoine mondial de l’UNESCO depuis 1996.',
+        sources: [NK_SOURCES.unescoKsour],
+      },
     ],
     future: [
       {
@@ -126,6 +163,21 @@ export const REGIONS: EarthRegion[] = [
         id: 'mr-oasis',
         text: 'Des tours solaires récoltent l’humidité de l’air pour irriguer des oasis de l’Adrar.',
         archiveIds: ['oasis-atmospheriques'],
+      },
+      {
+        kind: 'scenario',
+        id: 'mr-arguin-cogestion',
+        text: 'Pêcheurs imraguen et scientifiques cogèrent les zones de reproduction du Banc d’Arguin ; les prises sont suivies et partagées en continu.',
+      },
+      {
+        kind: 'scenario',
+        id: 'mr-vallee',
+        text: 'Dans la vallée du fleuve Sénégal, des coopératives pilotent une irrigation économe et des variétés adaptées à la chaleur.',
+      },
+      {
+        kind: 'scenario',
+        id: 'mr-manuscrits',
+        text: 'Les manuscrits des bibliothèques des ksour sont numérisés sur place par des jeunes formés dans leur ville, et consultables dans le monde entier.',
       },
     ],
   },
