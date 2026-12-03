@@ -1,0 +1,20 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "chronos_capsules",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "publishedAt", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "chronos_commitments",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "publishedAt", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "chronos_future_scenarios",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "publishedAt", "order": "DESCENDING" }]
+    }
+  ],
+  "fieldOverrides": []
+}

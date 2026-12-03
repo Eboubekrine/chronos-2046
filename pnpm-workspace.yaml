@@ -1,8 +1,16 @@
 pmOnFail: ignore
 
+packages:
+  - backend/functions
+
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
 
 allowBuilds:
+  # Le SDK est configuré explicitement au runtime ; son postinstall peut sinon
+  # lire FIREBASE_WEBAPP_CONFIG et contacter l'API Firebase pendant l'installation.
+  '@firebase/util': false
   esbuild: false
+  # Ce postinstall ne fait qu'émettre un avertissement de compatibilité.
+  protobufjs: false
