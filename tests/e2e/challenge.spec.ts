@@ -183,6 +183,110 @@ test.describe('Memory Challenge : un défi par type, restauration seulement apr�
   })
 })
 
+test.describe('Memory Challenge : présentation par famille', () => {
+  test('scanner de réalité : un fragment à la fois, repères de progression, verdict natif conservé', async ({ page }) => {
+    const c = challenge('cadre-kunming-montreal--fact-or-fiction')
+    if (c.type !== 'fact-or-fiction') throw new Error('type inattendu')
+    await open(page, c.archiveId)
+    const box = root(page, c)
+    await expect(box.getByRole('radiogroup')).toHaveCount(1)
+    await expect(box.getByRole('radiogroup', { name: c.statements[0]!.text, exact: true })).toBeVisible()
+    await expect(box.getByTestId('fof-prev')).toHaveAttribute('aria-disabled', 'true')
+    await fillChallenge(page, c)
+    // Chaque repère dit son état (texte accessible, pas seulement une icône).
+    await expect(box.getByTestId(`fof-step-${c.statements[0]!.id}`)).toHaveAccessibleName(/Fragment 1 sur \d+, classé comme/)
+    await expect(box.getByTestId('challenge-progress')).toContainText(`${c.statements.length}/${c.statements.length} renseignés`)
+  })
+
+  test('fil du temps : le fil se reconnecte seulement entre jalons validés', async ({ page }) => {
+    const c = challenge('m-pesa--timeline')
+    if (c.type !== 'timeline') throw new Error('type inattendu')
+    await open(page, c.archiveId)
+    const box = root(page, c)
+    const links = c.events.length - 1
+    await expect(box.getByTestId('tl-thread-status')).toContainText(`0/${links} liens reconnectés`)
+    await expect(box.locator('[data-link="unknown"]')).toHaveCount(links)
+    await box.getByTestId('challenge-validate').click() // ordre de départ : jamais la solution
+    await expect(box.getByTestId('challenge-result')).toHaveAttribute('data-correct', 'false')
+    await expect(box.locator('[data-link="unknown"]')).toHaveCount(0)
+    await expect(box.locator('[data-link="broken"], [data-link="lit"]')).toHaveCount(links)
+    await fillChallenge(page, c)
+    await box.getByTestId('challenge-validate').click()
+    await expect(box).toHaveAttribute('data-outcome', 'solved')
+    await expect(box.locator('[data-link="lit"]')).toHaveCount(links)
+    await expect(box.getByTestId('tl-thread-status')).toContainText(`${links}/${links} liens reconnectés`)
+  })
+
+  test('découverte d’innovation : le schéma trace un lien par association, le select natif reste le contrôle', async ({ page }) => {
+    const c = challenge('ignition-fusion--innovation')
+    if (c.type !== 'innovation') throw new Error('type inattendu')
+    await open(page, c.archiveId)
+    const box = root(page, c)
+    await expect(box.locator('[data-link]')).toHaveCount(0)
+    await fillChallenge(page, c)
+    await expect(box.locator('[data-link]')).toHaveCount(c.components.length)
+    await expect(box.getByTestId('innovation-links')).toContainText(`${c.components.length}/${c.components.length} liens`)
+    await box.getByTestId('challenge-validate').click()
+    await expect(box.locator('[data-link-state="ok"]')).toHaveCount(c.components.length)
+  })
+
+  test('conseil du futur : contexte du dossier, conséquence examinée, aucune réponse unique suggérée', async ({ page }) => {
+    const c = challenge('canopee-sahelienne--decision')
+    if (c.type !== 'decision') throw new Error('type inattendu')
+    await open(page, c.archiveId)
+    const box = root(page, c)
+    await expect(box.getByTestId('decision-context')).toContainText(c.prompt)
+    await expect(box).toContainText(/pas une réponse unique/)
+    await expect(box).not.toContainText(/bonne réponse/i)
+    await fillChallenge(page, c)
+    await expect(box.getByTestId('decision-recap')).toContainText('Tu soutiens')
+    await box.getByTestId('challenge-validate').click()
+    await expect(box.locator('[data-testid^="decision-consequence-"]')).toHaveCount(1)
+  })
+
+  test('fragments de mémoire : archive lacunaire dont le compteur de lacunes progresse', async ({ page }) => {
+    const c = challenge('vaccins-arnm--fragments')
+    if (c.type !== 'fragments') throw new Error('type inattendu')
+    const blanks = Object.keys(c.solution).length
+    await open(page, c.archiveId)
+    const box = root(page, c)
+    await expect(box).toContainText(`0/${blanks} lacunes comblées`)
+    await fillChallenge(page, c)
+    await expect(box).toContainText(`${blanks}/${blanks} lacunes comblées`)
+  })
+})
+
+test.describe('Memory Challenge : animation de restauration', () => {
+  test('un seul déclenchement, courte, non bloquante, retirée à la fin', async ({ page }) => {
+    const c = challenge('vaccins-arnm--fragments')
+    await open(page, c.archiveId)
+    const box = root(page, c)
+    await solveChallenge(page, c)
+    const flight = page.getByTestId('restoration-flight')
+    await expect(flight).toHaveCount(1)
+    await expect(box).toHaveAttribute('data-restoration', 'played')
+    // Non bloquant : le sceau statique est déjà là et la suite de la visite est proposée pendant l'animation.
+    await expect(box.getByTestId('archive-restoration-seal')).toBeVisible()
+    await expect(page.getByRole('link', { name: /Voir mon passeport/ })).toBeVisible()
+    await expect(flight).toHaveCount(0, { timeout: 6_000 })
+    expect(await restoredIds(page)).toEqual([c.archiveId])
+  })
+
+  test.describe('mouvement réduit', () => {
+    test.use({ reducedMotion: 'reduce' })
+    test('équivalent statique immédiat, aucun élément animé', async ({ page }) => {
+      const c = challenge('vaccins-arnm--fragments')
+      await open(page, c.archiveId)
+      const box = root(page, c)
+      await solveChallenge(page, c)
+      await expect(box.getByTestId('archive-restoration-seal')).toBeVisible()
+      await expect(box).toHaveAttribute('data-restoration', 'static')
+      await expect(page.getByTestId('restoration-flight')).toHaveCount(0)
+      await expect(box.getByTestId('archive-restoration-signal')).toHaveCount(0)
+    })
+  })
+})
+
 test.describe('Memory Challenge : mouvement réduit', () => {
   test.use({ reducedMotion: 'reduce' })
 
@@ -208,7 +312,14 @@ test.describe('Memory Challenge : clavier et sémantique ARIA (sans lecteur d’
     await expect(box.locator('[aria-live]')).toHaveAttribute('aria-live', 'polite')
 
     // Chaque affirmation est un groupe nommé de boutons radio natifs ; la flèche et Espace suffisent.
-    for (const s of c.statements) {
+    // Un seul fragment est affiché à la fois ; les repères numérotés (boutons) et « Fragment suivant » naviguent.
+    await expect(box.getByRole('radiogroup')).toHaveCount(1)
+    for (const [i, s] of c.statements.entries()) {
+      if (i > 0) {
+        await box.getByTestId('fof-next').focus()
+        await page.keyboard.press('Enter')
+        await expect(box.getByText(`Fragment temporel ${i + 1} sur ${c.statements.length}`)).toBeFocused()
+      }
       const group = box.getByRole('radiogroup', { name: s.text, exact: true })
       await expect(group).toBeVisible()
       const want = s.verdict === 'fait' ? 'Fait sourcé' : 'Fiction du musée'

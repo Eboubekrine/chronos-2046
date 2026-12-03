@@ -37,6 +37,8 @@ export async function fillChallenge(page: Page, challenge: Challenge, answer = c
     case 'fact-or-fiction': {
       const a = answer as Record<string, 'fait' | 'fiction'>
       for (const s of challenge.statements) {
+        // Scanner de réalité : un fragment à la fois ; la frise de repères (boutons natifs) ouvre chaque fragment.
+        await root.getByTestId(`fof-step-${s.id}`).click()
         await root.getByRole('radiogroup', { name: s.text, exact: true }).getByRole('radio', { name: VERDICT_LABEL[a[s.id] as 'fait' | 'fiction'] }).check()
       }
       break

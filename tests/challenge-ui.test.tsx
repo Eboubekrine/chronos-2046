@@ -44,6 +44,27 @@ describe('MemoryChallenge (jsdom)', () => {
     expect(onSolved).toHaveBeenCalledTimes(1)
   })
 
+  it('scanner de réalité : un seul fragment (radiogroup natif) à la fois, navigation par repères', () => {
+    const challenge = CHALLENGES.find((c) => c.type === 'fact-or-fiction')!
+    const room = getRoom(ARCHIVES.find((a) => a.id === challenge.archiveId)!.room)!
+    render(<MemoryChallenge challenge={challenge} room={room} mode="bonus" />)
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1)
+    const steps = document.querySelectorAll('[data-testid^="fof-step-"]')
+    expect(steps.length).toBe(challenge.type === 'fact-or-fiction' ? challenge.statements.length : 0)
+    fireEvent.click(steps[1] as HTMLElement)
+    expect(screen.getByText(/Fragment temporel 2 sur/)).toBeTruthy()
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1)
+  })
+
+  it('conseil du futur : ne suggère pas de réponse unique', () => {
+    const challenge = CHALLENGES.find((c) => c.type === 'decision')!
+    const room = getRoom(ARCHIVES.find((a) => a.id === challenge.archiveId)!.room)!
+    render(<MemoryChallenge challenge={challenge} room={room} mode="bonus" />)
+    expect(screen.getByTestId('decision-context').textContent).toBe(challenge.prompt)
+    expect(document.body.textContent).toMatch(/pas une réponse unique/)
+    expect(document.body.textContent).not.toMatch(/bonne réponse/i)
+  })
+
   it('timeline : on part d’un ordre complet qui n’est jamais la solution', () => {
     for (const c of CHALLENGES.filter((x) => x.type === 'timeline')) {
       cleanup()

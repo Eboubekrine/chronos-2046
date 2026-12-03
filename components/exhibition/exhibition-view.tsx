@@ -34,7 +34,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
     if (done) return
     progressActions.restore(archive.id)
     setAnimating(true)
-    setTimeout(() => setAnimating(false), reduced ? 0 : 2200)
+    setTimeout(() => setAnimating(false), reduced ? 0 : 2400)
   }
 
   return (
@@ -125,7 +125,10 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             <h2 id="restore-title" className="font-mono text-xs uppercase tracking-[0.3em] text-mist">
               {done ? 'Archive restaurée' : 'Restaurer la mémoire'}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl font-display text-3xl font-bold md:text-4xl">
+            <p
+              key={done ? `restored-${restoredCount}` : 'pending'}
+              className={cn('mx-auto mt-4 max-w-xl font-display text-3xl font-bold md:text-4xl', animating && '[animation:chronos-pulse_0.8s_ease-in-out_1.7s_2]')}
+            >
               {done
                 ? `Mémoire reconnectée. ${restoredCount}/${total} fragments restaurés.`
                 : 'Ce fragment est endommagé. Relève le défi pour le rendre à la mémoire de l’humanité.'}
@@ -230,43 +233,29 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
   )
 }
 
+/**
+ * Lumière de la salle : après restauration, la section de restauration s'éclaire de la couleur de l'archive
+ * (état persistant, aussi statique en mouvement réduit). Pendant la séquence (≈ 2,3 s), un anneau se trace une seule fois.
+ * Aucun flash : seulement des opacités et un tracé.
+ */
 function RestoreBurst({ active, color, done }: { active: boolean; color: string; done: boolean }) {
-  const shards = Array.from({ length: 14 })
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
       <div
-        className="absolute inset-0 transition-opacity duration-[1500ms]"
-        style={{ opacity: done ? 1 : 0, background: `radial-gradient(circle at 50% 50%, ${color}26, transparent 60%)` }}
+        className="absolute inset-0 transition-opacity duration-[2000ms]"
+        style={{ opacity: done ? 1 : 0, background: `radial-gradient(circle at 50% 30%, ${color}26, transparent 60%)` }}
       />
       <svg viewBox="-200 -120 400 240" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
-        {shards.map((_, i) => {
-          const a = (i / shards.length) * Math.PI * 2
-          const far = active || done ? 0 : 1
-          const dist = 150 * far + (done ? 0 : 20)
-          return (
-            <polygon
-              key={i}
-              points="0,-10 8,6 -8,6"
-              fill={color}
-              fillOpacity={done ? 0.9 : 0.25}
-              style={{
-                transform: `translate(${Math.cos(a) * (done ? 70 : dist)}px, ${Math.sin(a) * (done ? 70 : dist) * 0.7}px) rotate(${done ? (a * 180) / Math.PI + 90 : i * 47}deg)`,
-                transition: `transform 1.4s cubic-bezier(.2,.8,.2,1) ${i * 40}ms, fill-opacity 1s`,
-              }}
-            />
-          )
-        })}
         <circle
           r="70"
           fill="none"
           stroke={color}
           strokeWidth="1"
           strokeDasharray="440"
-          strokeDashoffset={done ? 0 : 440}
-          style={{ transition: 'stroke-dashoffset 1.6s ease-out 0.4s', transform: 'scaleY(0.7)' }}
+          strokeDashoffset={active || done ? 0 : 440}
+          style={{ transition: 'stroke-dashoffset 1.6s ease-out 0.3s', transform: 'scaleY(0.7)', opacity: done && !active ? 0.35 : 1 }}
         />
       </svg>
-      {active && <div className="absolute inset-0 bg-white/10 [animation:chronos-pulse_0.7s_ease-in-out_3]" />}
     </div>
   )
 }
