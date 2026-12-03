@@ -25,7 +25,7 @@ export function ReportControl({ kind, id }: { kind: ContributionKind; id: string
               <option value="personal-data">Donnée personnelle</option><option value="hate">Propos haineux</option><option value="harassment">Harcèlement</option><option value="misinformation">Information trompeuse</option><option value="spam">Spam</option><option value="other">Autre</option>
             </select>
           </label>
-          <button className="min-h-11 border border-coral/60 px-4 text-coral" type="submit">Transmettre</button>
+          <button className="btn border border-anomaly/60 text-anomaly hover:bg-anomaly/10" type="submit">Transmettre</button>
           <button className="min-h-11 px-2 text-mist" type="button" onClick={() => setOpen(false)}>Annuler</button>
         </form>
       )}

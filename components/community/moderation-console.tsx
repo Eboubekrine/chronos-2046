@@ -30,20 +30,20 @@ export function ModerationConsole() {
     catch (error) { setMessage(error instanceof Error ? error.message : 'Suppression impossible.') }
   }
 
-  if (!firebaseConfigured()) return <p role="alert" className="border-l-2 border-coral p-5">Console inactive : aucune application Firebase CHRONOS n’est configurée dans cet environnement.</p>
+  if (!firebaseConfigured()) return <p role="alert" className="border-l-2 border-anomaly p-5">Console inactive : aucune application Firebase CHRONOS n’est configurée dans cet environnement.</p>
   if (demoActive()) return <p role="alert" className="border-l-2 border-gold p-5">La modération est désactivée en mode démonstration.</p>
   return <div>
     {!authenticated && <form onSubmit={login} className="grid max-w-md gap-4" aria-label="Authentification de modération">
       <label className="grid gap-2">Adresse autorisée<input required name="email" type="email" autoComplete="username" className="min-h-12 border border-white/20 bg-void px-4" /></label>
       <label className="grid gap-2">Mot de passe<input required name="password" type="password" autoComplete="current-password" className="min-h-12 border border-white/20 bg-void px-4" /></label>
-      <button className="min-h-12 bg-cyan px-5 text-void">Ouvrir la console protégée</button>
+      <button className="btn btn-primary">Ouvrir la console protégée</button>
     </form>}
     {authenticated && <>
       <section aria-labelledby="attente"><h2 id="attente" className="font-display text-3xl">En attente</h2>
-        {items.length === 0 ? <p className="mt-4 text-mist">Aucune contribution en attente.</p> : <ul className="mt-5 divide-y divide-white/10">{items.map((item) => <li key={`${item.kind}:${item.id}`} className="py-6"><p className="font-semibold text-xs uppercase text-cyan">{item.kind} · {item.id}</p><p className="mt-3 max-w-3xl break-words">{String(item.title ?? item.message ?? item.commitment ?? item.summary ?? '')}</p><div className="mt-4 flex gap-3"><button onClick={() => void decide(item, 'approved')} className="min-h-11 bg-hope px-4 text-void">Approuver</button><button onClick={() => void decide(item, 'rejected')} className="min-h-11 border border-coral px-4 text-coral">Rejeter</button></div></li>)}</ul>}
+        {items.length === 0 ? <p className="mt-4 text-mist">Aucune contribution en attente.</p> : <ul className="mt-5 divide-y divide-white/10">{items.map((item) => <li key={`${item.kind}:${item.id}`} className="py-6"><p className="font-semibold text-xs uppercase text-cyan">{item.kind} · {item.id}</p><p className="mt-3 max-w-3xl break-words">{String(item.title ?? item.message ?? item.commitment ?? item.summary ?? '')}</p><div className="mt-4 flex gap-3"><button onClick={() => void decide(item, 'approved')} className="btn bg-hope text-void hover:bg-ink">Approuver</button><button onClick={() => void decide(item, 'rejected')} className="btn border border-anomaly text-anomaly hover:bg-anomaly/10">Rejeter</button></div></li>)}</ul>}
       </section>
       <section aria-labelledby="signalements" className="mt-14"><h2 id="signalements" className="font-display text-3xl">Signalements ouverts</h2>
-        {reports.length === 0 ? <p className="mt-4 text-mist">Aucun signalement ouvert.</p> : <ul className="mt-5 divide-y divide-white/10">{reports.map((report) => <li key={report.id} className="py-5"><p>{report.reason} · {report.kind} · {report.contributionId}</p>{report.details && <p className="mt-2 text-mist">{report.details}</p>}<button onClick={() => void remove(report.kind, report.contributionId)} className="mt-3 min-h-11 border border-coral px-4 text-coral">Supprimer le contenu signalé</button></li>)}</ul>}
+        {reports.length === 0 ? <p className="mt-4 text-mist">Aucun signalement ouvert.</p> : <ul className="mt-5 divide-y divide-white/10">{reports.map((report) => <li key={report.id} className="py-5"><p>{report.reason} · {report.kind} · {report.contributionId}</p>{report.details && <p className="mt-2 text-mist">{report.details}</p>}<button onClick={() => void remove(report.kind, report.contributionId)} className="btn mt-3 border border-anomaly text-anomaly hover:bg-anomaly/10">Supprimer le contenu signalé</button></li>)}</ul>}
       </section>
     </>}
     <p role="status" className="mt-8 text-cyan">{message}</p>
