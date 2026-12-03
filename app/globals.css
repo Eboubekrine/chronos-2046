@@ -127,7 +127,8 @@
     background: var(--color-ink);
   }
   .btn-secondary {
-    border: 1px solid rgb(244 245 247 / 0.28);
+    /* 45 % : contour ≥ 3:1 sur void et deep (WCAG 1.4.11). */
+    border: 1px solid rgb(244 245 247 / 0.45);
     color: var(--color-ink);
   }
   .btn-secondary:hover:not(:disabled) {
