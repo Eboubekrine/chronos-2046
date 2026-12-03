@@ -3,8 +3,9 @@
 import { memo, type CSSProperties } from 'react'
 import type { LivingState } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
+import { ROOMS } from '@/lib/museum-data'
 import { cn } from '@/lib/utils'
-import { BEAM_MAX, LIVING_STATES, PARTICLE_MAX, RING_MAX } from './living-states'
+import { BEAM_MAX, LIVING_STATES, PARTICLE_MAX, RING_MAX, withAlpha } from './living-states'
 
 /** Générateur pseudo-aléatoire déterministe : mêmes positions côté serveur et client (pas de décalage d'hydratation). */
 function mulberry32(seed: number) {
@@ -40,6 +41,13 @@ function particleColor(pick: number, state: LivingState) {
 
 const SLOW = 'duration-[2500ms]'
 
+/** Salles allumées par défaut : toutes (état final). Valeur inférieure uniquement pendant la séquence de restauration. */
+const ALL_LIT = ROOMS.length
+/** Colonne de chaque faisceau au xl : la même colonnade que les portes du hall (le portail occupe la colonne 4). */
+const SHAFT_COLUMN = ['xl:col-start-1', 'xl:col-start-2', 'xl:col-start-3', 'xl:col-start-5', 'xl:col-start-6', 'xl:col-start-7']
+/** Obscurité de départ de la séquence de restauration (retombe à 0 salle après salle). */
+const DUSK_START = 0.62
+
 /** Nombre de particules qui dérivent sur mobile (sur PARTICLE_MAX). */
 const DRIFT_MOBILE_MAX = 16
 
@@ -48,7 +56,14 @@ const DRIFT_MOBILE_MAX = 16
  * changent à chaque palier. Les transitions sont des fondus CSS (jamais bloquants) ; en mouvement réduit,
  * la dérive des particules est supprimée mais les cinq états restent visuellement distincts.
  */
-export const HallAtmosphere = memo(function HallAtmosphere({ state }: { state: LivingState }) {
+export const HallAtmosphere = memo(function HallAtmosphere({
+  state,
+  lightStep = ALL_LIT,
+}: {
+  state: LivingState
+  /** Salles allumées (0 à 6). Ne diffère de 6 que pendant la séquence de restauration à 100 %. */
+  lightStep?: number
+}) {
   const reduced = useReducedMotion()
   const cfg = LIVING_STATES[state]
 
@@ -164,18 +179,27 @@ export const HallAtmosphere = memo(function HallAtmosphere({ state }: { state: L
         className={cn('absolute inset-0 bg-void transition-opacity', SLOW)}
         style={{ opacity: cfg.veil }}
       />
-      {/* À 100 %, les six salles se synchronisent avec le portail : différence nette avec le palier 75–99 %. */}
+      {/* Pénombre de départ de la séquence de restauration : se lève salle après salle, absente hors séquence. */}
       <div
-        className={cn('absolute inset-x-0 top-[18%] grid grid-cols-6 gap-[8vw] px-[8vw] transition-opacity', SLOW)}
-        style={{ opacity: state === 4 ? 1 : 0 }}
-      >
-        {Array.from({ length: 6 }, (_, i) => (
-          <span
-            key={i}
-            className="h-[46vh] origin-top bg-gradient-to-b from-hope/30 via-cyan/10 to-transparent"
-            style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)' }}
-          />
-        ))}
+        className="absolute inset-0 bg-void transition-opacity duration-700"
+        style={{ opacity: state === 4 ? DUSK_START * (1 - lightStep / ALL_LIT) : 0 }}
+      />
+      {/* À 100 %, les six salles se synchronisent avec le portail, chacune dans sa couleur : différence nette avec
+          le palier 75–99 %. Au xl, les faisceaux tombent sur les portes (même grille que la colonnade du hall). */}
+      <div className="absolute inset-x-0 top-[18%] mx-auto max-w-[1440px]">
+        <div className="grid grid-cols-6 gap-[8vw] px-[8vw] xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2.4fr)_repeat(3,minmax(0,1fr))] xl:gap-3 xl:px-8">
+          {ROOMS.map((r, i) => (
+            <span
+              key={r.slug}
+              className={cn('h-[46vh] origin-top transition-opacity duration-1000', SHAFT_COLUMN[i])}
+              style={{
+                opacity: state === 4 && i < lightStep ? 1 : 0,
+                background: `linear-gradient(to bottom, ${withAlpha(r.accent, 0.3)}, ${withAlpha(r.accent, 0.08)} 55%, transparent)`,
+                clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)',
+              }}
+            />
+          ))}
+        </div>
       </div>
       {/* Colonnes d'ombre sur les bords, constantes. */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,#080D16_100%)]" />

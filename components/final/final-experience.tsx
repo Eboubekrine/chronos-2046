@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Share2 } from 'lucide-react'
-import { ARCHIVES, getRoom } from '@/lib/museum-data'
+import { ARCHIVES, ROOMS, getRoom } from '@/lib/museum-data'
 import { demoActions, useDemoMode, useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
 import { MISSION_IDS } from '@/lib/progress-core'
@@ -16,6 +16,39 @@ const LINES = [
   "Mais le futur n'est pas encore écrit.",
   'Il commence avec vous.',
 ]
+
+/**
+ * Les six salles en lumière : écho de la séquence de restauration du hall (chaque salle dans sa couleur, allumée à
+ * tour de rôle). Le nom reste écrit : la couleur ne porte jamais seule le sens. Sans mouvement, tout est allumé.
+ */
+function LitRooms({ reduced }: { reduced: boolean }) {
+  const [lit, setLit] = useState(false)
+  useEffect(() => {
+    if (reduced) return
+    const t = window.setTimeout(() => setLit(true), 60)
+    return () => window.clearTimeout(t)
+  }, [reduced])
+  const on = reduced || lit
+  return (
+    <ul aria-label="Les six salles en lumière" className="mt-5 flex flex-wrap gap-x-6 gap-y-2" data-testid="final-lit-rooms">
+      {ROOMS.map((r, i) => (
+        <li
+          key={r.slug}
+          className={`font-mono text-xs uppercase tracking-widest ${reduced ? '' : 'transition-[opacity,transform] duration-700'}`}
+          style={{
+            color: r.accent,
+            opacity: on ? 1 : 0.25,
+            transform: on ? 'none' : 'translateY(6px)',
+            transitionDelay: reduced ? undefined : `${i * 280}ms`,
+          }}
+        >
+          <span aria-hidden="true">◆ </span>
+          {r.name}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /** Épilogue complet : accomplissement supplémentaire à 100 %. Monté uniquement quand le portail est restauré. */
 function FullEpilogue({ reduced }: { reduced: boolean }) {
@@ -36,6 +69,7 @@ function FullEpilogue({ reduced }: { reduced: boolean }) {
       <h2 id="epilogue-complet" className="sr-only">
         Épilogue complet
       </h2>
+      <LitRooms reduced={reduced} />
       <div className="mt-8 space-y-3">
         {LINES.map((l, i) => (
           <p
@@ -114,7 +148,7 @@ export function FinalExperience() {
         {demoActive && <DemoBanner className="mb-10 w-full text-left" />}
 
         <div className="w-60 md:w-80">
-          <Portal intensity={ratio}>
+          <Portal intensity={ratio} state={complete ? 4 : undefined}>
             <span className="font-mono text-[10px] uppercase tracking-widest text-ink">
               {complete ? 'Portail restauré' : `${restoredCount}/${total}`}
             </span>

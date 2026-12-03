@@ -175,17 +175,27 @@ test.describe('Musée vivant : cinq états', () => {
     await ctx2.close()
   })
 
-  test('100 % : conclusion affichée une seule fois par session et jamais bloquante', async ({ page }) => {
+  test('100 % : conclusion « Portail restauré » et invitation vers l’épilogue, jamais bloquantes', async ({ page }) => {
     await seed(page, ARCHIVES.map((a) => a.id))
     await page.goto('/musee')
     const moment = page.getByTestId('restoration-moment')
     await expect(moment).toBeVisible()
-    await expect(moment.getByRole('link', { name: 'Entrer dans l’épilogue' })).toBeVisible()
-    await moment.getByRole('button', { name: 'Continuer dans le hall' }).click()
-    await expect(moment).toHaveCount(0)
+    // Première visite : séquence sautable (détail dans living-restoration.spec.ts).
+    await moment.getByRole('button', { name: 'Passer la séquence' }).click()
+    await expect(moment).toHaveAttribute('data-phase', 'done')
+    await expect(moment.getByRole('heading', { name: 'Portail restauré.' })).toBeVisible()
+    await expect(moment.getByRole('link', { name: /Ouvrir l.épilogue/ })).toBeVisible()
+    // La conclusion reste en place aux visites suivantes, sans séquence.
     await page.reload()
-    await expect(page.getByTestId('restoration-moment')).toHaveCount(0)
+    await expect(page.getByTestId('restoration-moment')).toHaveAttribute('data-phase', 'done')
     await expect(page.getByTestId('hall-count')).toContainText(`${TOTAL_ARCHIVES}/${TOTAL_ARCHIVES}`)
+  })
+
+  test('sous 100 % : aucune conclusion de restauration', async ({ page }) => {
+    await seed(page, ARCHIVES.slice(0, TOTAL_ARCHIVES - 1).map((a) => a.id))
+    await page.goto('/musee')
+    await expect(page.getByTestId('hall-count')).toContainText(`${TOTAL_ARCHIVES - 1}/${TOTAL_ARCHIVES}`)
+    await expect(page.getByTestId('restoration-moment')).toHaveCount(0)
   })
 })
 
