@@ -167,7 +167,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
         <button
           type="submit"
-          className="min-h-12 flex-1 bg-cyan px-6 py-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-void hover:bg-ink"
+          className="btn btn-primary flex-1"
         >
           Sceller la capsule
         </button>

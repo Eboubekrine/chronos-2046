@@ -96,7 +96,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
                   primary.current = el
                 }}
                 onClick={() => setStep(step + 1)}
-                className="font-semibold min-h-11 bg-cyan px-5 py-2.5 text-xs uppercase tracking-widest text-void"
+                className="btn btn-primary"
               >
                 Suivant →
               </button>
@@ -108,7 +108,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
                 }}
                 href={`/salles/${FIRST_ROOM.slug}`}
                 onClick={close}
-                className="font-semibold flex min-h-11 items-center bg-gold px-5 py-2.5 text-xs uppercase tracking-widest text-void"
+                className="btn btn-primary"
               >
                 Commencer par {FIRST_ROOM.name}
               </Link>

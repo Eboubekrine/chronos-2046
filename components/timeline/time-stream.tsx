@@ -619,7 +619,7 @@ function EventPreview({
         )}
         <Link
           href={expositionHref(archive)}
-          className="font-semibold mt-6 flex min-h-11 items-center justify-center gap-2 bg-cyan px-5 py-3 text-xs uppercase tracking-widest text-void hover:bg-ink"
+          className="btn btn-primary mt-6"
         >
           Ouvrir l&apos;exposition <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>

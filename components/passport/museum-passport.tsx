@@ -239,7 +239,7 @@ export function MuseumPassport() {
           )}
           {percent === 100 && (
             <div className="mt-10">
-              <Link href="/final" className="font-semibold inline-flex min-h-11 items-center bg-hope px-5 py-3 text-xs uppercase tracking-widest text-void">
+              <Link href="/final" className="btn btn-primary">
                 Ouvrir l&apos;épilogue
               </Link>
             </div>

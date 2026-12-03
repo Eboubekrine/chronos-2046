@@ -165,7 +165,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
 
             {done && (
               <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <Link href={`/exposition/${next.id}`} className="font-semibold bg-ink px-6 py-3 text-xs uppercase tracking-widest text-void hover:bg-cyan">
+                <Link href={`/exposition/${next.id}`} className="btn btn-primary">
                   Archive suivante : {next.title}
                 </Link>
                 <Link href="/passeport" className="btn btn-secondary">

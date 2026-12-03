@@ -198,7 +198,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
       <div className="mt-8 flex flex-wrap justify-center gap-4">
         <Link
           href="/passeport"
-          className="font-semibold inline-flex min-h-11 items-center bg-gold px-6 py-3 text-xs uppercase tracking-widest text-void hover:bg-ink"
+          className="btn btn-primary"
         >
           Voir mon passeport
         </Link>

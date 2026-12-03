@@ -105,7 +105,7 @@ export function HumanArchives() {
             <p className="max-w-2xl font-display text-3xl font-bold leading-tight md:text-5xl">
               Et vous, quelle trace laisserez-vous pour 2046 ?
             </p>
-            <Link href="/capsule" className="inline-flex min-h-11 items-center bg-gold px-7 py-4 text-xs font-medium uppercase tracking-widest text-void hover:bg-ink">
+            <Link href="/capsule" className="btn btn-primary">
               Écrire à l&apos;humanité de 2046
             </Link>
           </div>
