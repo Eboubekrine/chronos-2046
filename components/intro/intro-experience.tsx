@@ -1,14 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ParticleField, type FieldMode } from './particle-field'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
+import { PortalCanvas, type Frame } from './portal-canvas'
 import {
   AnomalyScene,
   AwakenScene,
   CONTROL_CLASS,
   Coordinates,
-  EarthImage,
+  EarthStage,
   FutureScene,
   MissionPanel,
   ReturningScreen,
@@ -37,24 +38,17 @@ import { cn } from '@/lib/utils'
 
 const KEYFRAMES = `
 @keyframes intro-letter{from{opacity:0;transform:translateY(.4em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
-@keyframes intro-flash{from{opacity:1}to{opacity:0}}
-@keyframes intro-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes intro-zoom{from{transform:scale(1.22)}to{transform:scale(1)}}
+@keyframes intro-year{0%{transform:scale(.72);opacity:.95}78%{opacity:.95}100%{transform:scale(1.45);opacity:0}}
+@keyframes intro-veil{from{opacity:1}to{opacity:0}}
+@keyframes intro-warm{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+@keyframes intro-sun{0%{opacity:0;transform:scale(.25)}45%{opacity:1}100%{opacity:.75;transform:scale(1.1)}}
+@keyframes intro-streak{0%{opacity:0;transform:scaleX(0)}40%{opacity:.8}100%{opacity:.25;transform:scaleX(1)}}
+@keyframes intro-hide{to{opacity:0}}
+@keyframes intro-tint{0%{opacity:0}18%{opacity:.2}100%{opacity:.06}}
+@keyframes intro-jitter{0%{transform:translate(0)}20%{transform:translate(-.025em,.01em)}40%{transform:translate(.02em,-.01em)}60%{transform:translate(-.012em,0)}80%{transform:translate(.018em,.008em)}100%{transform:none}}
+@keyframes intro-leave{from{opacity:0}to{opacity:1}}
 `
-
-const FLASH: Partial<Record<Scene, string>> = {
-  warp: 'rgba(84,230,231,0.28)',
-  future: 'rgba(244,245,247,0.3)',
-  anomaly: 'rgba(248,113,113,0.3)',
-}
-
-const MODE: Record<Scene, FieldMode> = {
-  awaken: 'form',
-  transmission: 'portal',
-  warp: 'warp',
-  future: 'stars',
-  anomaly: 'anomaly',
-  mission: 'stars',
-}
 
 const noopSubscribe = () => () => {}
 
@@ -97,6 +91,11 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
   const [paused, setPaused] = useState(false)
   const [activated, setActivated] = useState(false)
   const [skipped, setSkipped] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const router = useRouter()
+  // Horloge de la séquence côté mutable : le canevas la lit à chaque image (60 i/s) sans repasser par React (16 i/s).
+  const tRef = useRef(0)
+  const clockRef = useRef({ at: 0, running: false, activated: false, skipped: false })
   const mainRef = useRef<HTMLElement>(null)
   const activateRef = useRef<HTMLButtonElement>(null)
   const lastScene = useRef<Scene>('awaken')
@@ -108,17 +107,36 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
 
   // Horloge unique de la séquence. Gelée en pause, hors onglet visible et tant que le portail attend le visiteur.
   useEffect(() => {
+    const clock = clockRef.current
+    clock.activated = activated
+    clock.skipped = skipped
+    clock.running = running
     if (!running) return
     let last = performance.now()
+    clock.at = last
     const id = setInterval(() => {
       const now = performance.now()
       const dt = Math.min(now - last, 120)
       last = now
+      clock.at = now
       if (document.hidden) return
-      setT((prev) => Math.min(prev + dt, activated ? AUTO_TOTAL_MS : GATE_MS))
+      tRef.current = Math.min(tRef.current + dt, activated ? AUTO_TOTAL_MS : GATE_MS)
+      setT(tRef.current)
     }, TICK_MS)
-    return () => clearInterval(id)
-  }, [running, activated])
+    return () => {
+      clearInterval(id)
+      clock.running = false
+    }
+  }, [running, activated, skipped])
+
+  // Image courante pour le canevas : l'horloge est prolongée entre deux pas de 60 ms pour une animation fluide.
+  const getFrame = useCallback((): Frame => {
+    const c = clockRef.current
+    let t = tRef.current
+    if (c.running && !document.hidden) t += Math.min(performance.now() - c.at, TICK_MS * 1.5)
+    t = Math.min(t, c.activated ? AUTO_TOTAL_MS : GATE_MS)
+    return { t, scene: c.skipped ? 'mission' : sceneAt(t, c.activated) }
+  }, [])
 
   // Échap : passage immédiat.
   useEffect(() => {
@@ -149,14 +167,23 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
   }, [canActivate])
 
   const activate = () => {
+    tRef.current = Math.max(tRef.current, GATE_MS)
     setActivated(true)
-    setT((prev) => Math.max(prev, GATE_MS))
+    setT(tRef.current)
   }
 
-  const intensity = scene === 'warp' ? sceneProgress(t, 'warp') : scene === 'anomaly' ? 1 : 0
+  // Transition douce vers le hall : voile de lumière verte (le musée), puis navigation. Clic modifié = comportement natif.
+  const enter = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    if (leaving) return
+    setLeaving(true)
+    window.setTimeout(() => router.push('/musee'), 420)
+  }
+
   const year = yearAt(t, scene)
-  const showEarth = scene === 'transmission' || scene === 'warp' || scene === 'future'
-  const flash = FLASH[scene]
+  const showEarth = scene === 'transmission' || scene === 'warp' || scene === 'future' || scene === 'anomaly'
+  const earthVisible = scene === 'future' || scene === 'anomaly'
 
   return (
     <main
@@ -172,24 +199,24 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
         {`Étape ${stepNumber(scene)} sur ${STEP_COUNT} : ${TITLES[scene]}`}
       </p>
 
-      <ParticleField mode={MODE[scene]} reduced={false} paused={paused || scene === 'future'} intensity={intensity} />
-
       {showEarth && (
         <div
-          className={cn('absolute inset-0 z-[5] transition-opacity duration-700', scene === 'future' ? 'opacity-100' : 'opacity-0')}
+          className={cn('absolute inset-0 z-[5] overflow-hidden', earthVisible ? 'visible' : 'invisible')}
           aria-hidden={scene !== 'future'}
         >
-          <div className="absolute inset-0" style={scene === 'future' ? { animation: 'intro-zoom 3.4s ease-out both' } : undefined}>
-            <EarthImage />
-          </div>
+          <EarthStage scene={scene} />
         </div>
       )}
 
-      {flash && (
+      <PortalCanvas getFrame={getFrame} paused={paused} scene={scene} />
+
+      {leaving && (
         <div
-          key={scene}
-          className="pointer-events-none absolute inset-0 z-30"
-          style={{ background: flash, animation: 'intro-flash 0.8s ease-out both' }}
+          className="pointer-events-none absolute inset-0 z-40"
+          style={{
+            background: 'radial-gradient(circle at 50% 55%, rgba(80,201,154,0.26), #080D16 72%)',
+            animation: 'intro-leave 0.42s ease-in both',
+          }}
           aria-hidden="true"
         />
       )}
@@ -220,7 +247,7 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
 
       {scene === 'transmission' && (
         <section className="absolute inset-0 z-10 flex items-center justify-center px-4">
-          <div className="w-full max-w-2xl border border-cyan/30 bg-void/80 backdrop-blur-sm animate-enter">
+          <div className="w-full max-w-2xl border border-cyan/30 bg-void/85 animate-enter">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan/20 px-4 py-2 font-mono text-[11px] uppercase tracking-widest">
               <h2 data-intro-heading tabIndex={-1} className="flex items-center gap-2 font-mono text-[11px] font-normal uppercase tracking-widest text-cyan">
                 <span className="h-2 w-2 rounded-full bg-cyan animate-pulse-soft" aria-hidden="true" />
@@ -256,7 +283,7 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
 
       {scene === 'mission' && (
         <section className="absolute inset-0 z-10 overflow-y-auto">
-          <MissionPanel onReplay={onReplay} />
+          <MissionPanel onReplay={onReplay} onEnter={enter} />
         </section>
       )}
     </main>

@@ -2,12 +2,14 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { EARTH_PAN, EARTH_RATIO, SUN } from './cinema'
 import { ParticleField } from './particle-field'
 import { ANOMALY_TEXT, FUTURE, MISSION, TITLES, TRANSMISSION, WARP_TEXT, formatCoordinates } from './narrative'
 import { ChronosMark } from '@/components/chronos/primitives'
 import { progressActions, useProgress } from '@/lib/progress'
-import { TOTAL_ARCHIVES } from '@/lib/museum-data'
+import { ROOMS, TOTAL_ARCHIVES } from '@/lib/museum-data'
+import type { Scene } from './timeline'
 import { useReducedMotion } from '@/lib/motion'
 
 /** Clé dédiée à l'introduction : jamais la progression du musée (`chronos-2046:progress:v1`). */
@@ -112,7 +114,12 @@ export function WarpScene({ year, progress, withText }: { year: number; progress
       <h2 {...H2} className="font-mono text-xs uppercase tracking-[0.4em] text-cyan">
         {TITLES.warp}
       </h2>
-      <p className="font-display text-[22vw] font-bold leading-none tabular-nums md:text-[14rem]" aria-hidden="true">
+      {/* L'année grossit et se dédouble légèrement (cyan / or) : la traversée se joue autour du chiffre. */}
+      <p
+        className="font-display text-[22vw] font-bold leading-none tabular-nums [text-shadow:-0.025em_0_rgba(84,230,231,0.4),0.025em_0_rgba(233,199,123,0.32)] md:text-[14rem]"
+        style={{ animation: 'intro-year 2.8s cubic-bezier(0.5,0,0.9,0.6) both' }}
+        aria-hidden="true"
+      >
         {year}
       </p>
       <div className="mt-4 h-px w-64 bg-white/10" aria-hidden="true">
@@ -127,7 +134,7 @@ export function FutureScene({ withImage = false }: { withImage?: boolean }) {
   return (
     <section className="absolute inset-0 z-10">
       {withImage && <EarthImage />}
-      <div className="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-6 pb-16 md:pb-24">
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope animate-enter">{FUTURE.place}</p>
         <h2
@@ -144,27 +151,106 @@ export function FutureScene({ withImage = false }: { withImage?: boolean }) {
   )
 }
 
-export function EarthImage({ className = '' }: { className?: string }) {
+export function EarthImage({ className = '', eager = false }: { className?: string; eager?: boolean }) {
   return (
     <Image
       src="/images/earth-2046.png"
       alt={FUTURE.imageAlt}
       fill
       sizes="100vw"
+      loading={eager ? 'eager' : undefined}
       className={`object-cover ${className}`}
     />
   )
 }
 
-export function AnomalyScene({ year, reduced, withText = true }: { year: number; reduced?: boolean; withText?: boolean }) {
+/** Cadre « cover » de l'image de la Terre : mêmes calculs que `earthRect` (cinema.ts), pour que le soleil et l'impact tombent juste. */
+const STAGE_STYLE = {
+  '--ew': `max(100vw, calc(100dvh * ${EARTH_RATIO}))`,
+  width: 'var(--ew)',
+  height: `calc(var(--ew) / ${EARTH_RATIO})`,
+  left: `calc((100vw - var(--ew)) * ${EARTH_PAN})`,
+  top: `calc((100dvh - var(--ew) / ${EARTH_RATIO}) * 0.5)`,
+} as CSSProperties
+
+/**
+ * La Terre 2046 sur la même image : l'aube qui la gagne (future), puis sa fracture (anomaly : l'image intacte laisse
+ * la place aux fragments du canevas). Décor seulement : l'alternative textuelle reste celle de l'image intacte.
+ */
+export function EarthStage({ scene }: { scene: Scene }) {
+  const future = scene === 'future'
+  const anomaly = scene === 'anomaly'
+  const dark = scene === 'warp' || future
   return (
-    <section className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-anomaly/5 px-4 text-center">
+    <div className="absolute" style={STAGE_STYLE} data-earth="">
+      <div className="absolute inset-0" style={future ? { animation: 'intro-zoom 3.4s cubic-bezier(0.2,0.6,0.2,1) both' } : undefined}>
+        <div className="absolute inset-0" style={anomaly ? { animation: 'intro-hide 0.01s linear 0.2s both' } : undefined}>
+          <EarthImage eager />
+        </div>
+        {dark && (
+          // Aube en deux voiles qui se lèvent : l'ombre cède d'abord partout, puis recule vers la droite, depuis le soleil
+          // levant. Opacité seule (couches fixes) : aucune grande surface n'est repeinte pendant l'animation.
+          <>
+            <div
+              className="absolute inset-0"
+              style={{ background: 'rgba(8,13,22,0.9)', animation: future ? 'intro-veil 1.5s ease-in-out both' : undefined }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'linear-gradient(90deg, rgba(8,13,22,0) 8%, rgba(8,13,22,0.9) 100%)',
+                animation: future ? 'intro-veil 2.7s ease-in-out both' : undefined,
+              }}
+            />
+          </>
+        )}
+        {future && (
+          <>
+            <div className="absolute inset-0" style={{ background: 'rgba(233,170,90,0.12)', animation: 'intro-warm 3s ease-in-out both' }} />
+            <div
+              className="absolute aspect-square w-[70%]"
+              style={{
+                left: `${SUN.x * 100}%`,
+                top: `${SUN.y * 100}%`,
+                marginLeft: '-35%',
+                marginTop: `-${35 * EARTH_RATIO}%`,
+                background: 'radial-gradient(circle, rgba(255,230,180,0.55) 0%, rgba(240,175,90,0.22) 26%, rgba(240,175,90,0) 60%)',
+                animation: 'intro-sun 3s ease-out both',
+              }}
+            />
+            <div
+              className="absolute h-px w-[130%]"
+              style={{
+                left: `${SUN.x * 100 - 65}%`,
+                top: `${SUN.y * 100}%`,
+                background: 'linear-gradient(90deg, rgba(255,230,180,0), rgba(255,230,180,0.75), rgba(255,230,180,0))',
+                animation: 'intro-streak 2.4s ease-out 0.2s both',
+              }}
+            />
+          </>
+        )}
+        {/* Fracture : les fragments sont dessinés sur le canevas (portal-canvas.tsx), qui reprend l'image intacte. */}
+        {anomaly && <div className="absolute inset-0 bg-anomaly" style={{ animation: 'intro-tint 2s ease-out both' }} />}
+      </div>
+    </div>
+  )
+}
+
+export function AnomalyScene({ year, withText = true }: { year: number; withText?: boolean }) {
+  return (
+    <section
+      className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center"
+      // Voile de lisibilité : plus dense derrière le texte que sur les bords, pour que la Terre reste visible.
+      style={{ background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(8,13,22,0.82), rgba(8,13,22,0.5) 70%, rgba(8,13,22,0.3))' }}
+    >
       <h2 {...H2} className="font-mono text-sm uppercase tracking-[0.4em] text-anomaly">
         <span aria-hidden="true">⚠ </span>
         {TITLES.anomaly}
       </h2>
+      {/* Quelques secousses espacées (2,5 par seconde au plus), jamais de clignotement continu. */}
       <p
-        className={`font-display text-[22vw] font-bold leading-none tabular-nums text-anomaly md:text-[14rem] ${reduced ? '' : 'animate-glitch'}`}
+        className="font-display text-[22vw] font-bold leading-none tabular-nums text-anomaly [text-shadow:-0.03em_0_rgba(84,230,231,0.5),0.03em_0_rgba(233,199,123,0.35)] md:text-[14rem]"
+        style={{ animation: 'intro-jitter 2s steps(1, end) both' }}
         aria-hidden="true"
       >
         {year}
@@ -174,11 +260,20 @@ export function AnomalyScene({ year, reduced, withText = true }: { year: number;
   )
 }
 
-export function MissionPanel({ onReplay, onEnter }: { onReplay?: () => void; onEnter?: () => void }) {
+export function MissionPanel({
+  onReplay,
+  onEnter,
+  still = false,
+}: {
+  onReplay?: () => void
+  onEnter?: (e: MouseEvent<HTMLAnchorElement>) => void
+  /** Sans aucune animation (version texte, mouvement réduit). */
+  still?: boolean
+}) {
   return (
     <div className="mx-auto grid min-h-full max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-[1fr_1.1fr]">
       <div className="relative mx-auto w-full max-w-sm animate-enter" aria-hidden="true">
-        <Fragments />
+        <Fragments still={still} />
       </div>
       <div className="animate-enter">
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-gold">{MISSION.kicker}</p>
@@ -274,7 +369,7 @@ export function StaticIntro({ onReplay }: { onReplay?: () => void }) {
         </section>
 
         <section aria-label={TITLES.mission} className="-mx-6">
-          <MissionPanel onReplay={onReplay} />
+          <MissionPanel onReplay={onReplay} still />
         </section>
       </div>
     </main>
@@ -324,7 +419,11 @@ export function ReturningScreen({ onReplay }: { onReplay: () => void }) {
   )
 }
 
-function Fragments() {
+/**
+ * Les six fragments de la Terre fracturée, chacun à la couleur d'une salle : ils se dispersent vers les salles du musée.
+ * Décor (aria-hidden) : les salles sont nommées dans le hall et dans les salles elles-mêmes.
+ */
+function Fragments({ still }: { still: boolean }) {
   const shards = [
     'M200 40 L260 120 L200 150 Z',
     'M260 120 L340 160 L300 230 L200 150 Z',
@@ -333,21 +432,24 @@ function Fragments() {
     'M100 260 L60 170 L130 110 L200 150 Z',
     'M130 110 L200 40 L200 150 Z',
   ]
-  const colors = ['#E9C77B', '#54E6E7', '#50C99A', '#E9C77B', '#54E6E7', '#50C99A']
   return (
     <svg viewBox="0 0 400 380" className="w-full">
-      {shards.map((d, i) => (
-        <g
-          key={i}
-          style={{
-            transform: `translate(${Math.cos(i) * 22}px, ${Math.sin(i * 1.7) * 22}px) rotate(${(i - 3) * 4}deg)`,
-            transformOrigin: '200px 190px',
-          }}
-          className="animate-drift"
-        >
-          <path d={d} fill={colors[i]} fillOpacity="0.08" stroke={colors[i]} strokeOpacity="0.7" />
-        </g>
-      ))}
+      {shards.map((d, i) => {
+        const color = ROOMS[i % ROOMS.length].accent
+        return (
+          <g
+            key={i}
+            style={{
+              transform: `translate(${Math.cos(i) * 40}px, ${Math.sin(i * 1.7) * 40}px) rotate(${(i - 3) * 4}deg)`,
+              transformOrigin: '200px 190px',
+              ...(still ? {} : { animationDelay: `${-i * 1.3}s` }),
+            }}
+            className={still ? undefined : 'animate-drift'}
+          >
+            <path d={d} fill={color} fillOpacity="0.1" stroke={color} strokeOpacity="0.8" />
+          </g>
+        )
+      })}
       <foreignObject x="170" y="160" width="60" height="60">
         <ChronosMark className="h-full w-full text-ink/60" />
       </foreignObject>

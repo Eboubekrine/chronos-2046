@@ -12,11 +12,11 @@ export const ORDER: readonly Scene[] = [...AUTO_SCENES, 'mission']
 
 /** Durée de chaque scène automatique, en millisecondes. */
 export const SCENE_MS: Record<AutoScene, number> = {
-  awaken: 2400,
+  awaken: 2200,
   transmission: 3200,
   warp: 2800,
   future: 3000,
-  anomaly: 1800,
+  anomaly: 2000,
 }
 
 /** Plafond fixé par CHR-01 pour la séquence automatique (attente volontaire exclue). */
