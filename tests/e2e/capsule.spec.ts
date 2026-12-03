@@ -156,6 +156,209 @@ test.describe('Capsule : écrire, sceller, retrouver, exporter, effacer', () => 
   })
 })
 
+const STEP = (page: Page) => page.getByTestId('ceremony-step')
+const LOCAL_STRIP = /Stockée sur cet appareil uniquement · non envoyée · aucune requête réseau/
+const RETENTION = /tant que celui-ci conserve ses données/
+const SYMBOLIC = /Le voyage vers 2046 est symbolique/
+
+/** Aucun fetch/XHR/beacon ni requête hors origine (hors préchargements RSC en GET) : liste des requêtes fautives. */
+function offending(seen: Request[], origin: string) {
+  return seen.filter((r) => {
+    const u = new URL(r.url())
+    if (u.protocol === 'blob:' || u.protocol === 'data:') return false
+    if (u.origin !== origin) return true
+    if (r.method() !== 'GET' || r.postData()) return true
+    return ['fetch', 'xhr', 'websocket', 'eventsource', 'ping'].includes(r.resourceType()) && !u.search.includes('_rsc=')
+  })
+}
+
+test.describe('Expérience en 5 temps', () => {
+  test('1 · écriture : la lettre, la jauge qui se remplit et l’honnêteté locale visibles', async ({ page }) => {
+    await page.goto('/capsule')
+    await expect(page.getByText('Temps 1 sur 5 · Écriture de la lettre')).toBeVisible()
+    await expect(page.getByText('Lettre à 2046')).toBeVisible()
+    await expect(page.getByText('Capsule vide : trois réponses à écrire.')).toBeVisible()
+    await expect(page.getByText(/aucune livraison prévue/)).toBeVisible()
+    await field(page, PROBLEM).fill('Un premier mot')
+    await expect(page.getByText('1 réponse sur 3 écrite.')).toBeVisible()
+    await field(page, INNOVATION).fill('Un second')
+    await field(page, ACTION).fill('Un troisième')
+    await expect(page.getByText('3 réponses sur 3 écrites.')).toBeVisible()
+    // La jauge est décorative : la progression n'est pas annoncée en rafale.
+    await expect(page.getByRole('status')).toHaveCount(1)
+    await expect(page.getByRole('status')).toHaveText(/^\s*$/)
+  })
+
+  test('2 à 5 · assemblage, scellement, transmission, confirmation : étapes annoncées, une seule région role=status', async ({ page }) => {
+    await page.goto('/capsule')
+    await fillAll(page)
+    await SEAL(page).click()
+
+    const status = page.getByRole('status')
+    await expect(status).toHaveCount(1)
+    // Annonce unique : code, stockage local, non envoyée, et les étapes de la séquence.
+    await expect(status).toContainText('Capsule scellée. Code CHR-')
+    await expect(status).toContainText("n'a été envoyée à personne")
+    await expect(status).toContainText('assemblage, scellement, transmission symbolique vers 2046, confirmation')
+
+    // Les trois phases se succèdent, le texte d'étape reste lisible et l'honnêteté reste visible à chaque phase.
+    await expect(STEP(page)).toContainText('Temps 2 sur 5 · Assemblage')
+    await expect(page.getByText(LOCAL_STRIP)).toBeVisible()
+    await expect(STEP(page)).toContainText('Temps 3 sur 5 · Scellement', { timeout: 4000 })
+    await expect(page.getByText(LOCAL_STRIP)).toBeVisible()
+    await expect(STEP(page)).toContainText('Temps 4 sur 5 · Transmission symbolique', { timeout: 4000 })
+    await expect(page.getByText(LOCAL_STRIP)).toBeVisible()
+    await expect(page.getByRole('status')).toHaveCount(1)
+
+    // Temps 5 : confirmation personnalisée.
+    await expect(heading(page)).toBeFocused({ timeout: 6000 })
+    await expect(page.getByTestId('ceremony')).toHaveCount(0)
+    await expect(page.getByText('Temps 5 sur 5 · Capsule scellée')).toBeVisible()
+    await expect(page.getByTestId('personal-quote')).toHaveText(`«\u00a0${A.action}\u00a0»`)
+    await expect(page.getByText('Signé : Awa, Dakar')).toBeVisible()
+    await expect(page.getByText('Scellée le', { exact: true })).toBeVisible()
+    await expect(page.getByText('Ouverture symbolique', { exact: true })).toBeVisible()
+    await expect(page.getByRole('status')).toHaveCount(1)
+  })
+
+  test('la séquence animée dure environ 4 à 5 secondes', async ({ page }) => {
+    await page.goto('/capsule')
+    await fillAll(page)
+    const t0 = Date.now()
+    await SEAL(page).click()
+    await expect(page.getByTestId('ceremony')).toBeVisible()
+    await expect(heading(page)).toBeVisible({ timeout: 8000 })
+    const ms = Date.now() - t0
+    expect(ms).toBeGreaterThan(3500)
+    expect(ms).toBeLessThan(6500)
+  })
+
+  test('saut possible dès le premier temps : confirmation immédiate, capsule déjà enregistrée', async ({ page }) => {
+    await page.goto('/capsule')
+    await fillAll(page)
+    await SEAL(page).click()
+    await expect(STEP(page)).toContainText('Assemblage')
+    expect((await progress(page)).capsule.problem).toBe(A.problem) // enregistrée avant la fin de l'animation
+    await page.getByRole('button', { name: "Passer l'animation" }).click()
+    await expect(heading(page)).toBeFocused()
+    await expect(page.getByTestId('ceremony')).toHaveCount(0)
+    await expect(page.getByRole('status')).toHaveCount(1)
+    // Aucun minuteur résiduel ne ramène la cérémonie ni ne vole le focus.
+    await page.waitForTimeout(1500)
+    await expect(page.getByTestId('ceremony')).toHaveCount(0)
+    await expect(heading(page)).toBeFocused()
+  })
+
+  test('mouvement réduit : confirmation directe sans cérémonie, avec le texte d’honnêteté et de conservation', async ({ page }) => {
+    await sealQuick(page)
+    await expect(page.getByTestId('ceremony')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: "Passer l'animation" })).toHaveCount(0)
+    await expect(heading(page)).toBeFocused()
+    await expect(page.getByRole('status')).toHaveCount(1)
+    await expect(page.getByRole('status')).not.toContainText('assemblage')
+    await expect(page.getByRole('heading', { name: 'Où est votre capsule ?' })).toBeVisible()
+    await expect(page.getByText(RETENTION)).toBeVisible()
+    await expect(page.getByText(SYMBOLIC)).toBeVisible()
+    await expect(page.getByText(/Exportez-la pour la garder/)).toBeVisible()
+  })
+
+  test('la confirmation ne promet ni conservation permanente ni livraison', async ({ page }) => {
+    await sealQuick(page)
+    const body = (await page.locator('main').innerText()).toLowerCase()
+    expect(body).toContain('envoyée à personne')
+    expect(body).toMatch(/aucune livraison/)
+    expect(body).not.toMatch(/pour toujours|à jamais|garantie|vous sera livrée|vous sera envoyée|nous vous la rendrons/)
+  })
+
+  test('aucune requête sortante pendant la séquence animée complète', async ({ page }) => {
+    await page.goto('/capsule', { waitUntil: 'networkidle' })
+    const seen: Request[] = []
+    page.on('request', (r) => seen.push(r))
+    await fillAll(page)
+    await SEAL(page).click()
+    await expect(heading(page)).toBeVisible({ timeout: 8000 })
+    await page.waitForTimeout(400)
+    expect(offending(seen, new URL(page.url()).origin).map((r) => `${r.method()} ${r.url()}`)).toEqual([])
+    expect(seen.some((r) => r.url().includes(encodeURIComponent(A.problem.slice(0, 12))))).toBe(false)
+  })
+
+  test('320 px : aucun débordement horizontal à chaque phase de la cérémonie', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 640 } })
+    const page = await ctx.newPage()
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    await page.goto('/capsule')
+    await fillAll(page, { problem: 'M'.repeat(480), signature: 'S'.repeat(60) })
+    await SEAL(page).click()
+    for (const phase of ['0', '1', '2']) {
+      await expect(page.getByTestId('ceremony')).toHaveAttribute('data-phase', phase, { timeout: 4000 })
+      expect(await overflow()).toBeLessThanOrEqual(0)
+    }
+    await expect(heading(page)).toBeVisible({ timeout: 6000 })
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    await ctx.close()
+  })
+
+  test('cible « Passer l’animation » d’au moins 44 px', async ({ page }) => {
+    await page.goto('/capsule')
+    await fillAll(page)
+    await SEAL(page).click()
+    const skip = await page.getByRole('button', { name: "Passer l'animation" }).boundingBox()
+    expect(skip!.height).toBeGreaterThanOrEqual(43.5)
+    expect(skip!.width).toBeGreaterThanOrEqual(43.5)
+  })
+
+  test('axe : aucune violation critique ou sérieuse pendant la cérémonie', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('chronos-2046:intro-seen', '1'))
+    await page.goto('/capsule', { waitUntil: 'networkidle' })
+    await fillAll(page)
+    await SEAL(page).click()
+    await expect(page.getByTestId('ceremony')).toHaveAttribute('data-phase', '1', { timeout: 4000 })
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
+    expect(blocking.map((v) => `${v.id} (${v.impact}) : ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+  })
+})
+
+// Preuves visuelles (VISUAL_EVIDENCE=1) : artifacts/visual-review/after/capsule/
+test.describe('Preuves visuelles de la séquence', () => {
+  test.skip(!process.env.VISUAL_EVIDENCE, 'preuves visuelles : VISUAL_EVIDENCE=1')
+  test('captures des 5 temps', async ({ page }, info) => {
+    const size = info.project.name === 'desktop' ? 'desktop' : 'mobile'
+    const dir = 'artifacts/visual-review/after/capsule'
+    const { mkdirSync } = await import('node:fs')
+    mkdirSync(dir, { recursive: true })
+    const shot = (name: string, full = false) => page.screenshot({ path: `${dir}/${name}-${size}.png`, fullPage: full })
+    await page.addInitScript(() => localStorage.setItem('chronos-2046:intro-seen', '1'))
+    await page.goto('/capsule', { waitUntil: 'networkidle' })
+    await shot('1-formulaire-vide', true)
+    await fillAll(page, {
+      problem: "L'accès à l'eau potable dans les villages du Sahel",
+      innovation: "Des tours qui récoltent l'humidité de l'air la nuit",
+    })
+    await page.waitForTimeout(700)
+    await shot('1-formulaire-rempli', true)
+    await SEAL(page).click()
+    const at = (phase: string) => expect(page.getByTestId('ceremony')).toHaveAttribute('data-phase', phase, { timeout: 4000 })
+    await page.waitForTimeout(700)
+    await shot('2-assemblage')
+    await at('1')
+    await page.waitForTimeout(450)
+    await shot('3-scellement')
+    await at('2')
+    await page.waitForTimeout(150)
+    await shot('4-transmission-a')
+    await page.waitForTimeout(150)
+    await shot('4-transmission-b')
+    await page.waitForTimeout(150)
+    await shot('4-transmission-c')
+    await page.waitForTimeout(150)
+    await shot('4-transmission-d')
+    await expect(heading(page)).toBeVisible({ timeout: 6000 })
+    await page.waitForTimeout(1200)
+    await shot('5-confirmation', true)
+  })
+})
+
 test.describe('Formulaire accessible', () => {
   test('erreurs textuelles associées, mission non validée tant que rien n’est scellé', async ({ page }) => {
     await page.goto('/capsule')
