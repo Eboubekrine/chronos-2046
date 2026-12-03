@@ -189,7 +189,7 @@ export function TimeCapsule() {
                 ref={cancelRef}
                 type="button"
                 onClick={() => setConfirmErase(false)}
-                className="font-semibold min-h-11 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="btn btn-secondary"
               >
                 Annuler
               </button>

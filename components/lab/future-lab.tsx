@@ -158,7 +158,7 @@ export function FutureLab() {
                 type="button"
                 onClick={() => changeAlloc({ ...p.alloc })}
                 className={cn(
-                  'font-semibold min-h-11 border border-white/15 px-3 text-xs uppercase tracking-wider text-mist hover:border-cyan hover:text-cyan',
+                  'btn btn-secondary px-3 py-2 text-sm',
                   focusRing,
                 )}
               >
@@ -169,7 +169,7 @@ export function FutureLab() {
               type="button"
               onClick={() => changeAlloc({ ...ZERO_ALLOC })}
               className={cn(
-                'font-semibold inline-flex min-h-11 items-center gap-1.5 border border-transparent px-3 text-xs uppercase tracking-wider text-mist hover:text-ink',
+                'btn px-3 py-2 text-sm text-mist hover:text-ink',
                 focusRing,
               )}
             >
@@ -183,8 +183,7 @@ export function FutureLab() {
             aria-disabled={!validation.ok}
             aria-describedby="lab-save-hint"
             className={cn(
-              'mt-6 min-h-11 w-full bg-hope px-5 py-3 text-xs font-medium uppercase tracking-widest text-void',
-              validation.ok ? 'hover:bg-ink' : 'cursor-not-allowed opacity-50',
+              'btn btn-primary mt-6 w-full',
               focusRing,
             )}
           >

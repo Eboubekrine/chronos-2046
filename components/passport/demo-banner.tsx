@@ -19,7 +19,7 @@ export function DemoBanner({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => demoActions.reset()}
-        className="font-semibold min-h-11 shrink-0 border border-gold px-4 py-2 text-xs uppercase tracking-widest text-gold hover:bg-gold hover:text-void"
+        className="btn border border-gold/70 text-gold hover:bg-gold hover:text-void shrink-0"
       >
         Quitter la démonstration
       </button>

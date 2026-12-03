@@ -208,7 +208,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
         <button
           type="button"
           onClick={onErase}
-          className="font-semibold inline-flex min-h-11 items-center border border-white/20 px-5 py-2.5 text-xs uppercase tracking-widest text-mist hover:border-anomaly hover:text-anomaly"
+          className="btn btn-secondary text-mist hover:text-anomaly"
         >
           Effacer ma capsule
         </button>

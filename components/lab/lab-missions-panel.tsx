@@ -97,7 +97,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
                 type="button"
                 onClick={() => check(m)}
                 className={cn(
-                  'mt-auto min-h-11 w-full border border-cyan/60 px-4 py-2 text-xs font-medium uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void',
+                  'btn btn-secondary mt-auto w-full',
                   focusRing,
                 )}
               >

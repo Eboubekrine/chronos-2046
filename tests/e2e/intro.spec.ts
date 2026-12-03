@@ -18,6 +18,21 @@ const liveRegions = (page: Page) =>
   }))
 
 test.describe('Portail temporel (CHR-01)', () => {
+  test('entrée directe dès la première seconde, sans valider la mission intro', async ({ page }) => {
+    await page.goto('/')
+    const enterNow = page.getByRole('link', { name: 'Entrer directement' })
+    await expect(enterNow).toBeVisible()
+    await enterNow.click()
+    await expect(page).toHaveURL(/\/musee$/)
+    await expect(page.getByRole('heading', { level: 1, name: /Hall des mémoires/ })).toBeVisible()
+    expect(await page.evaluate((k) => localStorage.getItem(k), SEEN_KEY)).toBe('1')
+    const progress = await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY)
+    expect(progress === null || !JSON.parse(progress).missions.includes('intro')).toBe(true)
+    // Retour : l'introduction n'est plus imposée.
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Retourner au musée' })).toBeVisible()
+  })
+
   test('la séquence automatique dure moins de 15 s en temps réel', async ({ page }) => {
     await page.goto('/')
     await expect(skipButton(page)).toBeVisible() // séquence hydratée = début de l'horloge

@@ -26,6 +26,13 @@ export function readEntry() {
   return { seen, replay }
 }
 
+/** Entrée directe pendant la séquence : l'introduction ne sera plus imposée, la mission `intro` reste à accomplir. */
+export function markIntroSeen() {
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, '1')
+  } catch {} // non bloquant
+}
+
 /** À appeler quand le visiteur a atteint la mission (ou lu l'alternative statique). */
 export function markIntroDone() {
   try {
@@ -37,6 +44,10 @@ export function markIntroDone() {
 export const SKIP_CLASS =
   'font-semibold border border-white/20 bg-void/60 px-3 py-2 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan'
 
+/** Entrée immédiate dans le musée, visible dès la première seconde de l'introduction. */
+export const ENTER_NOW_CLASS =
+  'inline-flex items-center bg-gold px-3 py-2 text-sm font-semibold text-void hover:bg-ink'
+
 export const CONTROL_CLASS =
   'font-semibold border border-white/20 bg-void/60 px-3 py-2 text-xs uppercase tracking-widest text-mist hover:border-cyan hover:text-cyan sm:text-xs'
 
@@ -47,7 +58,7 @@ export function NextButton({ onClick, children }: { onClick: () => void; childre
     <button
       type="button"
       onClick={onClick}
-      className="font-semibold mt-6 border border-cyan px-5 py-3 text-xs uppercase tracking-widest text-cyan hover:bg-cyan hover:text-void"
+      className="btn btn-secondary mt-6"
     >
       {children}
     </button>
@@ -293,7 +304,7 @@ export function MissionPanel({
           <Link
             href="/musee"
             onClick={onEnter}
-            className="bg-gold px-7 py-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-void hover:bg-ink"
+            className="btn btn-primary px-7 py-4 text-base"
           >
             Entrer dans le musée
           </Link>
@@ -404,7 +415,7 @@ export function ReturningScreen({ onReplay }: { onReplay: () => void }) {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/musee"
-            className="bg-gold px-7 py-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-void hover:bg-ink"
+            className="btn btn-primary px-7 py-4 text-base"
           >
             Retourner au musée
           </Link>

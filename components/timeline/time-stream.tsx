@@ -205,7 +205,7 @@ export function TimeStream() {
               <button
                 type="button"
                 onClick={reset}
-                className="font-semibold min-h-11 border border-white/20 px-3 py-2 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="btn btn-secondary"
               >
                 Réinitialiser
               </button>
@@ -311,7 +311,7 @@ export function TimeStream() {
               <button
                 type="button"
                 onClick={reset}
-                className="font-semibold mt-4 min-h-11 border border-cyan px-4 py-2 text-xs uppercase tracking-wider text-cyan hover:bg-cyan/10"
+                className="btn btn-secondary mt-4"
               >
                 Réinitialiser les filtres
               </button>
@@ -558,7 +558,7 @@ function EventPreview({
           <button
             type="button"
             onClick={onClose}
-            className="font-semibold flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 border border-white/20 px-3 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+            className="btn btn-secondary min-w-11 shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             Fermer

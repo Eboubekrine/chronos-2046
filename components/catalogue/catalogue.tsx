@@ -175,7 +175,7 @@ export function Catalogue() {
           <button
             type="button"
             onClick={reinitialiser}
-            className="font-semibold inline-flex min-h-11 items-center border border-white/25 px-3 py-2 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+            className="btn btn-secondary"
           >
             Réinitialiser les filtres
           </button>

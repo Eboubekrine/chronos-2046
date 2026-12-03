@@ -284,7 +284,7 @@ export function MuseumPassport() {
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="font-semibold min-h-11 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-mist hover:border-anomaly hover:text-anomaly"
+              className="btn btn-secondary text-mist hover:text-anomaly"
             >
               Réinitialiser ma progression
             </button>
@@ -303,7 +303,7 @@ export function MuseumPassport() {
               <button
                 type="button"
                 onClick={() => demoActions.reset()}
-                className="font-semibold min-h-11 border border-gold px-4 py-2.5 text-xs uppercase tracking-wider text-gold hover:bg-gold hover:text-void"
+                className="btn border border-gold/70 text-gold hover:bg-gold hover:text-void"
               >
                 Quitter la démonstration
               </button>
@@ -311,7 +311,7 @@ export function MuseumPassport() {
               <button
                 type="button"
                 onClick={() => demoActions.restoreAll()}
-                className="font-semibold min-h-11 border border-gold px-4 py-2.5 text-xs uppercase tracking-wider text-gold hover:bg-gold hover:text-void"
+                className="btn border border-gold/70 text-gold hover:bg-gold hover:text-void"
               >
                 Lancer la démonstration
               </button>
@@ -319,7 +319,7 @@ export function MuseumPassport() {
             {demoActive && (
               <Link
                 href="/final"
-                className="font-semibold inline-flex min-h-11 items-center border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="btn btn-secondary"
               >
                 Voir l&apos;épilogue en démonstration
               </Link>
@@ -343,7 +343,7 @@ export function MuseumPassport() {
                 ref={cancelRef}
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="font-semibold min-h-11 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-wider text-ink hover:border-cyan hover:text-cyan"
+                className="btn btn-secondary"
               >
                 Annuler
               </button>

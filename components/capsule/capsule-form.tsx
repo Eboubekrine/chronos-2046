@@ -175,7 +175,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
           <button
             type="button"
             onClick={onCancel}
-            className="font-semibold min-h-12 border border-white/20 px-6 py-4 text-xs uppercase tracking-widest hover:border-cyan hover:text-cyan"
+            className="btn btn-secondary"
           >
             Annuler, garder ma capsule
           </button>

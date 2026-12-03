@@ -218,7 +218,7 @@ export function SealingCeremony({ capsule, onDone }: { capsule: Capsule; onDone(
         ref={skipRef}
         type="button"
         onClick={() => doneRef.current()}
-        className="font-semibold mt-6 min-h-11 border border-white/20 px-5 py-2.5 text-xs uppercase tracking-widest text-ink hover:border-cyan hover:text-cyan"
+        className="btn btn-secondary mt-6"
       >
         Passer l&apos;animation
       </button>
