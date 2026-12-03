@@ -22,6 +22,7 @@ const ROUTES_STATIQUES = [
   '/flux',
   '/labo',
   '/terre',
+  '/nouakchott-2046',
   '/archives-humaines',
   '/catalogue',
   '/batisseurs',

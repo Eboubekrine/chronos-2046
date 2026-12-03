@@ -53,6 +53,15 @@ export function RegionConstats({ region }: { region: EarthRegion }) {
       {/* Visible seulement sans JavaScript (la feuille <noscript> de l'explorateur dévoile alors toutes les régions). */}
       <p className="font-semibold noscript-region mt-6 hidden text-xs uppercase tracking-widest text-cyan">Région : {region.label}</p>
       <ConstatColumns region={region} />
+      {region.id === 'mauritanie' && (
+        <Link
+          href="/nouakchott-2046"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
+        >
+          Exposition : Nouakchott 2046, deux futurs possibles
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+      )}
     </>
   )
 }
