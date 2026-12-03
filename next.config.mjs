@@ -59,6 +59,8 @@ const nextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1440],
+    // 65 : héros assombris par un filtre (brightness 0,4–0,7), artefacts invisibles ; 75 : valeur par défaut.
+    qualities: [65, 75],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {

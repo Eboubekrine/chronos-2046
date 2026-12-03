@@ -46,6 +46,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           alt={room.imageAlt}
           fill
           priority
+          quality={65}
           {...blurProps(room.image)}
           sizes="100vw"
           className="object-cover transition-[filter] duration-[2000ms]"

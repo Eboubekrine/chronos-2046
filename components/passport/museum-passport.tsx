@@ -133,6 +133,7 @@ export function MuseumPassport() {
                 <li key={a.id}>
                   <Link
                     href={`/exposition/${a.id}`}
+                    prefetch={false}
                     title={a.title}
                     className="group block aspect-square"
                     aria-label={`${a.title} — ${on ? 'restaurée' : 'non restaurée'}`}

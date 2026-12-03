@@ -261,6 +261,7 @@ function Entree({ archive: a, restauree }: { archive: Archive; restauree: boolea
           <h3 className="mt-3 font-display text-2xl font-bold leading-tight md:text-3xl">
             <Link
               href={`/exposition/${a.id}`}
+              prefetch={false}
               className="inline-flex min-h-11 items-center hover:text-cyan focus-visible:outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-cyan"
             >
               {a.title}
