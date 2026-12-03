@@ -22,6 +22,7 @@ const MISSIONS: { id: MissionId; title: string; text: string; href: string }[] =
   { id: 'earth', title: 'Cartographe', text: 'Explorer la Terre de 2046', href: '/terre' },
   { id: 'humans', title: 'Gardien des visages', text: 'Visiter les archives humaines', href: '/archives-humaines' },
   { id: 'capsule', title: 'Messager', text: 'Envoyer une capsule à 2046', href: '/capsule' },
+  { id: 'nouakchott', title: 'Construire Nouakchott 2046', text: 'Valider un plan de 100 points au Future Lab', href: '/labo#nouakchott' },
 ]
 
 let storageProbe: boolean | undefined
@@ -196,7 +197,7 @@ export function MuseumPassport() {
             {MISSIONS.map((m) => {
               const done = missions.includes(m.id)
               return (
-                <li key={m.id} className="bg-void">
+                <li key={m.id} className="bg-void sm:last:odd:col-span-2">
                   <Link href={m.href} className="flex h-full min-h-11 items-start gap-4 p-5 hover:bg-deep">
                     <span className={cn('mt-1 h-3 w-3 shrink-0 rotate-45', done ? 'bg-hope' : 'border border-mist/50')} aria-hidden="true" />
                     <span>

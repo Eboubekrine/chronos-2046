@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  EMPTY_PROGRESS, clearCapsule, derive, livingStateFor, parseStored, restoreArchive, sanitizeProgress, sealCapsule, visitRoom, completeMission,
+  EMPTY_PROGRESS, MISSION_IDS, clearCapsule, derive, livingStateFor, parseStored, restoreArchive, sanitizeProgress, sealCapsule, visitRoom, completeMission,
   type Universe,
 } from '@/lib/progress-core'
 
@@ -82,4 +82,26 @@ describe('livingState & derive', () => {
     expect(d.remaining).toBe(0)
   })
   it('20 archives : 5/20 = 25 % → état 1', () => expect(livingStateFor(5, 20)).toBe(1))
+})
+
+describe('mission nouakchott (contrat MISSION_IDS)', () => {
+  it('ajoutée en fin de liste, les identifiants historiques gardent leur ordre', () => {
+    expect(MISSION_IDS.at(-1)).toBe('nouakchott')
+    expect(MISSION_IDS.slice(0, 6)).toEqual(['intro', 'timeline', 'lab', 'earth', 'capsule', 'humans'])
+  })
+  it('acceptée par completeMission et conservée par sanitizeProgress', () => {
+    const s = completeMission(EMPTY_PROGRESS, 'nouakchott')
+    expect(s.missions).toEqual(['nouakchott'])
+    expect(completeMission(s, 'nouakchott')).toBe(s)
+    expect(sanitizeProgress(JSON.parse(JSON.stringify(s)), u, NOW).missions).toEqual(['nouakchott'])
+  })
+  it('un ancien état stocké sans nouakchott se charge toujours (v0 et v1)', () => {
+    const v1 = JSON.stringify({ v: 1, restored: [{ id: 'a', at: NOW }], visitedRooms: ['gaia'], missions: ['intro', 'lab'], capsule: null })
+    expect(parseStored(v1, u, NOW)?.missions).toEqual(['intro', 'lab'])
+    const v0 = JSON.stringify({ restored: ['a'], missions: ['capsule'] })
+    expect(parseStored(v0, u, NOW)?.missions).toEqual(['capsule'])
+  })
+  it('les identifiants inconnus restent filtrés', () => {
+    expect(sanitizeProgress({ missions: ['nouakchott', 'Nouakchott', 'nouakchott-2046', 7, 'nouakchott'] }, u, NOW).missions).toEqual(['nouakchott'])
+  })
 })
