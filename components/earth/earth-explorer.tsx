@@ -1,188 +1,260 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo'
-import { feature } from 'topojson-client'
-import type { FeatureCollection, Geometry } from 'geojson'
-import world from 'world-atlas/countries-110m.json'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
-import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, formatCoords, getArchive, getRoom, type Archive, type RoomSlug } from '@/lib/museum-data'
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, formatCoords, getRoom, getArchive, type Archive, type Continent, type RoomSlug } from '@/lib/museum-data'
 import { Eyebrow, StatusBadge } from '@/components/chronos/primitives'
 import { MissionTracker } from '@/components/chronos/trackers'
-import { useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import {
+  CONTINENT_ORDER,
   DEFAULT_REGION,
-  REGIONS,
-  constatLabel,
+  REGION_NAV,
   filterArchives,
-  getRegion,
+  getRegionNav,
   globeDescription,
   groupByContinent,
   lensValueText,
   markersFor,
-  type EarthSource,
+  type ArchiveGroup,
   type RegionId,
-} from './earth-data'
+  type RegionNav,
+} from './earth-logic'
+import type { EarthGlobeProps, GlobeTarget } from './earth-globe'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const topo = world as any
-const countries = feature(topo, topo.objects.countries) as unknown as FeatureCollection<Geometry, { name: string }>
-const graticule = geoGraticule10()
+/**
+ * Terre 2046 : coque interactive. Le texte utile (introduction, constats de TOUTES les régions rendus côté serveur,
+ * liste des archives par continent, filtres) est servi dans le HTML et fonctionne sans le globe. Le globe
+ * (d3-geo + world-atlas) est un module séparé chargé par `import()` quand son emplacement approche de l'écran
+ * ou dès que le visiteur touche une commande du globe. L'emplacement a une taille réservée (aucun décalage).
+ */
 
-const SIZE = 600
-const RADIUS = 285
-const clampLat = (y: number) => Math.max(-70, Math.min(70, y))
+const continentSlug = (c: Continent) => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const defaultNav = getRegionNav(DEFAULT_REGION)
 
-const dateFr = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-
-function SourceLink({ source }: { source: EarthSource }) {
+/** Emplacement réservé du globe : même cadre que le globe, description textuelle déjà disponible. */
+function GlobePlaceholder({ description, failed }: { description: string; failed: boolean }) {
   return (
-    <li className="flex min-h-11 flex-col justify-center text-xs leading-snug">
-      <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-cyan underline underline-offset-2 hover:text-ink">
-        {source.label}
-        <span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>
-      </a>
-      <span className="font-mono text-[11px] text-mist">
-        Consultée le {dateFr(source.consultedOn)}
-        {source.verification === 'extrait' ? ' · vérifiée par extrait seulement' : ' · page lue'}
-      </span>
-    </li>
+    <>
+      <div
+        role="img"
+        aria-label={description}
+        data-globe="pending"
+        className="relative mx-auto mt-6 aspect-square w-full max-w-[640px]"
+        style={{ contain: 'layout paint style' }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-[2.5%] rounded-full border border-cyan/20"
+          style={{ background: 'radial-gradient(circle at 40% 35%, #163446 0%, #0D1622 70%)', boxShadow: '0 0 40px rgba(84,230,231,0.12)' }}
+        />
+        <p className="absolute inset-0 flex items-center justify-center px-8 text-center font-mono text-[11px] uppercase tracking-widest text-mist">
+          {failed ? 'Globe indisponible : utilisez la liste des archives' : 'Globe en chargement…'}
+        </p>
+      </div>
+      <div className="mx-auto mt-3 min-h-11 max-w-[640px]" aria-hidden="true" />
+    </>
   )
 }
 
-function ArchiveLinks({ ids, fiction }: { ids?: string[]; fiction: boolean }) {
-  const items = (ids ?? []).map((id) => getArchive(id)).filter((a): a is Archive => Boolean(a))
-  if (items.length === 0) return null
+const ArchiveGroups = memo(function ArchiveGroups({
+  groups,
+  open,
+  onToggle,
+}: {
+  groups: ArchiveGroup[]
+  open: Continent | null
+  onToggle: (c: Continent) => void
+}) {
   return (
-    <ul className="mt-2 space-y-1">
-      {items.map((a) => (
-        <li key={a.id}>
-          <Link
-            href={`/exposition/${a.id}`}
-            className="inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
-          >
-            {fiction ? 'Exposition fictive' : 'Exposition'} : {a.title}
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-8 xl:grid-cols-3">
+      {groups.map((g) => {
+        const slug = continentSlug(g.continent)
+        const isOpen = open === g.continent
+        const panelId = `liste-${slug}`
+        const title = `${g.continent} · ${g.archives.length}`
+        return (
+          <div key={g.continent}>
+            {/* Mobile : un continent à la fois (bouton, aria-expanded). Bureau : tout est déplié, sans bouton. */}
+            <h3 id={`continent-${slug}`} className="scroll-mt-24 font-mono text-xs uppercase tracking-widest text-cyan">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => onToggle(g.continent)}
+                className="flex min-h-11 w-full items-center justify-between gap-3 border border-white/15 px-3 text-left uppercase tracking-widest md:hidden"
+              >
+                <span>{title}</span>
+                <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform', isOpen && 'rotate-180')} aria-hidden="true" />
+              </button>
+              <span className="hidden md:inline">{title}</span>
+            </h3>
+            <div id={panelId} className={cn(!isOpen && 'max-md:hidden')}>
+              {g.archives.length === 0 ? (
+                <p className="mt-3 text-sm text-mist">Aucune archive dans cette région avec ces filtres.</p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {g.archives.map((a) => (
+                    <li key={a.id}>
+                      <Link
+                        href={`/exposition/${a.id}`}
+                        className={cn(
+                          'flex min-h-11 flex-col gap-1 border p-3 hover:bg-deep',
+                          a.status === 'historique' ? 'border-gold/40' : 'border-dashed border-hope/70',
+                        )}
+                      >
+                        <span className={cn('font-mono text-[11px] uppercase tracking-wider tabular-nums', a.status === 'historique' ? 'text-gold' : 'text-hope')}>
+                          {a.year} · {a.status === 'historique' ? '◆ Fait historique' : '◇ Scénario fictif'}
+                        </span>
+                        <span className="font-display text-base font-bold leading-snug">{a.title}</span>
+                        <span className="text-xs text-mist">
+                          {getRoom(a.room)!.name} · {a.place}, {a.country}
+                        </span>
+                        <span className="font-mono text-[11px] tabular-nums text-mist">{formatCoords(a.lat, a.lon)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )
+      })}
+    </div>
   )
-}
+})
 
-export function EarthExplorer() {
-  const reduced = useReducedMotion()
+const SelectedArchive = memo(function SelectedArchive({ archive }: { archive: Archive }) {
+  const room = getRoom(archive.room)!
+  return (
+    <div className="border border-white/10 bg-deep p-5" aria-live="polite">
+      <p className="font-mono text-[11px] tracking-widest" style={{ color: room.accent }}>
+        {room.name} · {archive.place}, {archive.country}
+      </p>
+      <p className="mt-1 font-mono text-[11px] tabular-nums text-mist">{formatCoords(archive.lat, archive.lon)}</p>
+      <p className={cn('mt-3 font-display text-4xl font-bold', archive.status === 'fiction' ? 'text-hope' : 'text-gold')}>{archive.year}</p>
+      <p className="mt-1 font-display text-xl font-bold">{archive.title}</p>
+      <StatusBadge status={archive.status} className="mt-3" />
+      <p className="mt-3 text-sm leading-relaxed text-mist">{archive.summary}</p>
+      <Link
+        href={`/exposition/${archive.id}`}
+        className="mt-4 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
+      >
+        Ouvrir l&apos;exposition <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </div>
+  )
+})
+
+export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId, ReactNode> }) {
   const uid = useId()
-  const [rot, setRot] = useState<[number, number]>(getRegion(DEFAULT_REGION).rot)
   const [regionId, setRegionId] = useState<RegionId>(DEFAULT_REGION)
+  const [target, setTarget] = useState<GlobeTarget>({ rot: defaultNav.rot, n: 0 })
   const [theme, setTheme] = useState<RoomSlug | 'all'>('all')
   const [maxYear, setMaxYear] = useState(2046)
   const [lens, setLens] = useState(50)
   const [selectedId, setSelectedId] = useState<string | null>('hydrogene-nouakchott')
-  const drag = useRef<{ x: number; y: number; r: [number, number]; moved: boolean } | null>(null)
-  const justDragged = useRef(false)
-  const raf = useRef<number | null>(null)
+  const [openContinent, setOpenContinent] = useState<Continent | null>(defaultNav.continent)
+  const [announce, setAnnounce] = useState('')
+  const [Globe, setGlobe] = useState<ComponentType<EarthGlobeProps> | null>(null)
+  const [globeFailed, setGlobeFailed] = useState(false)
+  const slotRef = useRef<HTMLDivElement>(null)
+  const armed = useRef(false)
 
-  const region = getRegion(regionId)
+  const region = getRegionNav(regionId)
   const selected = selectedId ? (getArchive(selectedId) ?? null) : null
-
-  const projection = useMemo(
-    () => geoOrthographic().scale(RADIUS).translate([SIZE / 2, SIZE / 2]).rotate([rot[0], rot[1]]).clipAngle(90),
-    [rot],
-  )
-  const path = geoPath(projection)
 
   const filtered = useMemo(() => filterArchives(ARCHIVES, { room: theme, maxYear }), [theme, maxYear])
   const markers = useMemo(() => markersFor(filtered), [filtered])
   const groups = useMemo(() => groupByContinent(filtered), [filtered])
+  const description = useMemo(() => globeDescription(filtered), [filtered])
 
-  const stopTween = useCallback(() => {
-    if (raf.current !== null) cancelAnimationFrame(raf.current)
-    raf.current = null
+  /** Charge le module du globe (une seule fois). */
+  const loadGlobe = useCallback(() => {
+    if (armed.current) return
+    armed.current = true
+    import('./earth-globe').then(
+      (m) => setGlobe(() => m.default),
+      () => setGlobeFailed(true),
+    )
   }, [])
-  useEffect(() => stopTween, [stopTween])
 
-  /** Pivote vers une rotation : instantané en mouvement réduit, interpolé sinon. Jamais de rotation automatique. */
-  const rotateTo = useCallback(
-    (target: [number, number]) => {
-      stopTween()
-      if (reduced) {
-        setRot(target)
-        return
-      }
-      const from = rot
-      // plus court chemin en longitude
-      const dLon = ((((target[0] - from[0]) % 360) + 540) % 360) - 180
-      const start = performance.now()
-      const duration = 600
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / duration)
-        const e = 1 - Math.pow(1 - t, 3)
-        setRot([from[0] + dLon * e, from[1] + (target[1] - from[1]) * e])
-        raf.current = t < 1 ? requestAnimationFrame(step) : null
-      }
-      raf.current = requestAnimationFrame(step)
-    },
-    [reduced, rot, stopTween],
-  )
-
-  const nudge = (dx: number, dy: number) => {
-    stopTween()
-    setRot(([x, y]) => [x + dx, clampLat(y + dy)])
-  }
-
-  const onPointerDown = (e: React.PointerEvent) => {
-    stopTween()
-    drag.current = { x: e.clientX, y: e.clientY, r: rot, moved: false }
-  }
-  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    const d = drag.current
-    if (!d) return
-    const dx = e.clientX - d.x
-    const dy = e.clientY - d.y
-    if (!d.moved && Math.hypot(dx, dy) < 5) return
-    if (!d.moved) {
-      d.moved = true
-      e.currentTarget.setPointerCapture?.(e.pointerId)
+  // Chargement différé : quand l'emplacement approche de l'écran (marge 300 px), sinon à la première interaction.
+  useEffect(() => {
+    const el = slotRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      loadGlobe()
+      return
     }
-    setRot([d.r[0] + dx * 0.3, clampLat(d.r[1] - dy * 0.3)])
-  }
-  const endDrag = () => {
-    justDragged.current = Boolean(drag.current?.moved)
-    drag.current = null
-    if (justDragged.current) setTimeout(() => (justDragged.current = false), 0)
-  }
+    let idle: number | undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        io.disconnect()
+        // Après l'hydratation : le texte et les commandes passent avant le globe (inactivité, 1,5 s au plus).
+        idle = window.requestIdleCallback ? window.requestIdleCallback(loadGlobe, { timeout: 1500 }) : window.setTimeout(loadGlobe, 300)
+      },
+      { rootMargin: '300px 0px' },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      if (idle !== undefined) (window.cancelIdleCallback ?? window.clearTimeout)(idle)
+    }
+  }, [loadGlobe])
 
-  const center: [number, number] = [-rot[0], -rot[1]]
+  const selectRegion = useCallback((v: RegionNav, opts?: { hash?: boolean }) => {
+    setRegionId(v.id)
+    setTarget((t) => ({ rot: v.rot, n: t.n + 1 }))
+    setOpenContinent(v.continent)
+    if (opts?.hash !== false) history.replaceState(history.state, '', `#region-${v.id}`)
+  }, [])
 
-  const globe = (era: '2026' | '2046') => (
-    <>
-      <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill={era === '2046' ? '#0E2A3A' : '#0D1622'} />
-      <path d={path(graticule) ?? ''} fill="none" stroke={era === '2046' ? '#54E6E7' : '#94A3B8'} strokeOpacity={era === '2046' ? 0.18 : 0.08} />
-      {countries.features.map((f, i) => {
-        const isMr = f.properties?.name === 'Mauritania'
-        return (
-          <path
-            key={i}
-            d={path(f) ?? ''}
-            fill={era === '2046' ? (isMr ? '#50C99A' : '#2E6B58') : isMr ? '#8A7350' : '#2A3444'}
-            stroke={era === '2046' ? '#50C99A' : '#94A3B8'}
-            strokeOpacity={era === '2046' ? 0.5 : 0.25}
-            strokeWidth={0.5}
-          />
-        )
-      })}
-    </>
+  const toggleContinent = useCallback(
+    (c: Continent) => {
+      const next = openContinent === c ? null : c
+      setOpenContinent(next)
+      setAnnounce(`${c} : liste ${next ? 'dépliée' : 'repliée'}`)
+      history.replaceState(history.state, '', `#continent-${continentSlug(c)}`)
+    },
+    [openContinent],
   )
 
-  const lensX = (SIZE * lens) / 100
+  const onSelect = useCallback((id: string) => setSelectedId(id), [])
+
+  // Lien direct : #region-afrique (lentille) ou #continent-asie (liste). Lu au montage et à chaque hashchange.
+  useEffect(() => {
+    const apply = (initial: boolean) => {
+      const h = decodeURIComponent(window.location.hash.slice(1))
+      if (h.startsWith('region-')) {
+        const v = REGION_NAV.find((r) => r.id === h.slice(7))
+        if (v) {
+          selectRegion(v, { hash: false })
+          if (initial) document.getElementById('lentille')?.scrollIntoView({ block: 'start' })
+        }
+      } else if (h.startsWith('continent-')) {
+        const c = CONTINENT_ORDER.find((x) => continentSlug(x) === h.slice(10))
+        if (c) setOpenContinent(c)
+      }
+    }
+    const t = window.setTimeout(() => apply(true), 0)
+    const onHash = () => apply(false)
+    window.addEventListener('hashchange', onHash)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('hashchange', onHash)
+    }
+  }, [selectRegion])
+
   const sliderId = `${uid}-lens`
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-24 md:px-8">
+      {/* Sans JavaScript : rien n'est caché (toutes les régions et tous les continents sont dépliés). */}
+      <noscript>
+        <style>{'[id^="panneau-"]{display:block!important}.max-md\\:hidden{display:block!important}.noscript-region{display:block!important}#liste-archives h3 button{display:none!important}#liste-archives h3 span.hidden{display:inline!important}'}</style>
+      </noscript>
       <MissionTracker mission="earth" />
       <section className="pt-12 md:pt-16">
         <Eyebrow>Salle 07 · Cartographie temporelle</Eyebrow>
@@ -213,15 +285,14 @@ export function EarthExplorer() {
       <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_400px]">
         <div className="min-w-0">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Centrer le globe sur une région">
-            {REGIONS.map((v) => (
+            {REGION_NAV.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 aria-pressed={regionId === v.id}
-                onClick={() => {
-                  setRegionId(v.id)
-                  rotateTo(v.rot)
-                }}
+                onPointerEnter={loadGlobe}
+                onFocus={loadGlobe}
+                onClick={() => selectRegion(v)}
                 className={cn(
                   'min-h-11 border px-4 py-2 font-mono text-[11px] uppercase tracking-wider',
                   regionId === v.id ? 'border-cyan bg-cyan text-void' : 'border-white/15 text-mist hover:text-ink',
@@ -232,98 +303,12 @@ export function EarthExplorer() {
             ))}
           </div>
 
-          <div className="relative mx-auto mt-6 aspect-square w-full max-w-[640px]">
-            <svg
-              viewBox={`0 0 ${SIZE} ${SIZE}`}
-              className="h-full w-full cursor-grab select-none active:cursor-grabbing"
-              style={{ touchAction: 'pan-y' }}
-              role="img"
-              aria-label={globeDescription(filtered)}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={endDrag}
-              onPointerCancel={endDrag}
-            >
-              <defs>
-                <radialGradient id={`${uid}-atmo`}>
-                  <stop offset="88%" stopColor="#54E6E7" stopOpacity="0" />
-                  <stop offset="94%" stopColor="#54E6E7" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#54E6E7" stopOpacity="0" />
-                </radialGradient>
-                <clipPath id={`${uid}-clip`}>
-                  <rect x="0" y="0" width={lensX} height={SIZE} />
-                </clipPath>
-                <radialGradient id={`${uid}-shade`} cx="40%" cy="35%">
-                  <stop offset="0%" stopColor="#fff" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#000" stopOpacity="0.45" />
-                </radialGradient>
-              </defs>
-              <circle cx={SIZE / 2} cy={SIZE / 2} r={300} fill={`url(#${uid}-atmo)`} />
-              <g>{globe('2026')}</g>
-              <g clipPath={`url(#${uid}-clip)`}>{globe('2046')}</g>
-              <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill={`url(#${uid}-shade)`} pointerEvents="none" />
-              {lens > 0 && lens < 100 && (
-                <line x1={lensX} x2={lensX} y1="0" y2={SIZE} stroke="#54E6E7" strokeWidth="1.5" strokeDasharray="4 4" />
-              )}
-              {markers.map((m) => {
-                if (geoDistance([m.lon, m.lat], center) > Math.PI / 2 - 0.05) return null
-                const p = projection([m.lon, m.lat])
-                if (!p) return null
-                const archive = getArchive(m.id)
-                if (!archive) return null
-                const room = getRoom(archive.room)!
-                const active = selectedId === m.id
-                return (
-                  // Décoratif : la liste des archives est l'équivalent clavier/lecteur d'écran (aria-hidden, hors tabulation).
-                  <g
-                    key={m.id}
-                    aria-hidden="true"
-                    transform={`translate(${p[0]} ${p[1]})`}
-                    onClick={() => !justDragged.current && setSelectedId(m.id)}
-                    className="cursor-pointer"
-                  >
-                    <circle
-                      r={active ? 16 : 11}
-                      fill={room.accent}
-                      fillOpacity="0.15"
-                      stroke={room.accent}
-                      strokeOpacity="0.6"
-                      className={reduced ? undefined : 'animate-pulse-soft'}
-                    />
-                    {m.status === 'historique' ? (
-                      <rect x="-4" y="-4" width="8" height="8" transform="rotate(45)" fill={room.accent} />
-                    ) : (
-                      <rect x="-4" y="-4" width="8" height="8" transform="rotate(45)" fill="#080D16" stroke={room.accent} strokeWidth="1.5" strokeDasharray="2 1.5" />
-                    )}
-                  </g>
-                )
-              })}
-            </svg>
-            <span className="pointer-events-none absolute left-2 top-2 bg-void/90 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-hope">
-              ◇ 2046 · imaginé
-            </span>
-            <span className="pointer-events-none absolute right-2 top-2 bg-void/90 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-gold">
-              ◆ 2026 · réel
-            </span>
-          </div>
-
-          <div className="mx-auto mt-3 flex max-w-[640px] flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Pivoter le globe">
-            {[
-              { label: 'vers la gauche', dx: 10, dy: 0, Icon: ArrowLeft },
-              { label: 'vers la droite', dx: -10, dy: 0, Icon: ArrowRight },
-              { label: 'vers le haut', dx: 0, dy: -10, Icon: ArrowUp },
-              { label: 'vers le bas', dx: 0, dy: 10, Icon: ArrowDown },
-            ].map(({ label, dx, dy, Icon }) => (
-              <button
-                key={label}
-                type="button"
-                aria-label={`Pivoter le globe ${label}`}
-                onClick={() => nudge(dx, dy)}
-                className="flex h-11 w-11 items-center justify-center border border-white/15 text-mist hover:text-ink"
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </button>
-            ))}
+          <div ref={slotRef}>
+            {Globe ? (
+              <Globe target={target} lens={lens} markers={markers} selectedId={selectedId} onSelect={onSelect} description={description} />
+            ) : (
+              <GlobePlaceholder description={description} failed={globeFailed} />
+            )}
           </div>
 
           <div className="mx-auto mt-4 max-w-[640px]">
@@ -342,6 +327,8 @@ export function EarthExplorer() {
               value={lens}
               aria-valuetext={lensValueText(lens)}
               onChange={(e) => setLens(Number(e.target.value))}
+              onFocus={loadGlobe}
+              onPointerDown={loadGlobe}
               className="mt-1 block h-11 w-full accent-[#54E6E7]"
             />
             <div className="flex justify-between font-mono text-[11px] uppercase tracking-widest text-mist" aria-hidden="true">
@@ -350,48 +337,19 @@ export function EarthExplorer() {
             </div>
           </div>
 
-          <section className="mt-10" aria-labelledby={`${uid}-lens-title`}>
+          <section id="lentille" className="mt-10 scroll-mt-24" aria-labelledby={`${uid}-lens-title`}>
             <h2 id={`${uid}-lens-title`} className="font-mono text-[11px] uppercase tracking-widest text-cyan">
               Lentille · {region.label}
             </h2>
             <p className="sr-only" role="status">
               Constats affichés pour : {region.label}
             </p>
-            <div className="mt-4 grid gap-6 md:grid-cols-2">
-              <div>
-                <h3 className="font-mono text-xs uppercase tracking-wider text-gold">◆ Aujourd’hui · faits sourcés</h3>
-                <ul className="mt-3 space-y-3">
-                  {region.now.map((c) => (
-                    <li key={c.id} data-constat="fait" className="border border-gold/40 bg-deep p-4">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-gold">◆ {constatLabel(c)}</p>
-                      <p className="mt-2 text-sm leading-relaxed">{c.text}</p>
-                      <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-mist">
-                        {c.sources.length > 1 ? 'Sources' : 'Source'}
-                      </p>
-                      <ul>
-                        {c.sources.map((s) => (
-                          <SourceLink key={s.url} source={s} />
-                        ))}
-                      </ul>
-                      <ArchiveLinks ids={c.archiveIds} fiction={false} />
-                    </li>
-                  ))}
-                </ul>
+            {/* Constats de toutes les régions : rendus côté serveur ; une seule région visible à la fois. */}
+            {REGION_NAV.map((v) => (
+              <div key={v.id} id={`panneau-${v.id}`} className={cn(v.id !== regionId && 'hidden')}>
+                {regionPanels[v.id]}
               </div>
-              <div>
-                <h3 className="font-mono text-xs uppercase tracking-wider text-hope">◇ 2046 · scénarios fictifs</h3>
-                <ul className="mt-3 space-y-3">
-                  {region.future.map((c) => (
-                    <li key={c.id} data-constat="scenario" className="border border-dashed border-hope/70 p-4">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-hope">◇ {constatLabel(c)} · 2046</p>
-                      <p className="mt-2 text-sm leading-relaxed">{c.text}</p>
-                      <p className="mt-2 text-xs text-mist">Imaginé : ni prévision ni source factuelle.</p>
-                      <ArchiveLinks ids={c.archiveIds} fiction />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            ))}
           </section>
         </div>
 
@@ -429,24 +387,7 @@ export function EarthExplorer() {
             </p>
           </div>
 
-          {selected && (
-            <div className="border border-white/10 bg-deep p-5" aria-live="polite">
-              <p className="font-mono text-[11px] tracking-widest" style={{ color: getRoom(selected.room)!.accent }}>
-                {getRoom(selected.room)!.name} · {selected.place}, {selected.country}
-              </p>
-              <p className="mt-1 font-mono text-[11px] tabular-nums text-mist">{formatCoords(selected.lat, selected.lon)}</p>
-              <p className={cn('mt-3 font-display text-4xl font-bold', selected.status === 'fiction' ? 'text-hope' : 'text-gold')}>{selected.year}</p>
-              <p className="mt-1 font-display text-xl font-bold">{selected.title}</p>
-              <StatusBadge status={selected.status} className="mt-3" />
-              <p className="mt-3 text-sm leading-relaxed text-mist">{selected.summary}</p>
-              <Link
-                href={`/exposition/${selected.id}`}
-                className="mt-4 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
-              >
-                Ouvrir l&apos;exposition <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
+          {selected && <SelectedArchive archive={selected} />}
         </aside>
       </section>
 
@@ -456,43 +397,12 @@ export function EarthExplorer() {
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-mist">
           Équivalent du globe, navigable au clavier : mêmes archives, mêmes filtres, classées par continent, avec un lien vers
-          chaque exposition. ◆ fait historique · ◇ scénario fictif.
+          chaque exposition. ◆ fait historique · ◇ scénario fictif.<span className="md:hidden"> Un continent à la fois : touchez un continent pour déplier ou replier sa liste.</span>
         </p>
-        <div className="mt-6 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {groups.map((g) => (
-            <div key={g.continent}>
-              <h3 className="font-mono text-xs uppercase tracking-widest text-cyan">
-                {g.continent} · {g.archives.length}
-              </h3>
-              {g.archives.length === 0 ? (
-                <p className="mt-3 text-sm text-mist">Aucune archive dans cette région avec ces filtres.</p>
-              ) : (
-                <ul className="mt-3 space-y-2">
-                  {g.archives.map((a) => (
-                    <li key={a.id}>
-                      <Link
-                        href={`/exposition/${a.id}`}
-                        className={cn(
-                          'flex min-h-11 flex-col gap-1 border p-3 hover:bg-deep',
-                          a.status === 'historique' ? 'border-gold/40' : 'border-dashed border-hope/70',
-                        )}
-                      >
-                        <span className={cn('font-mono text-[11px] uppercase tracking-wider tabular-nums', a.status === 'historique' ? 'text-gold' : 'text-hope')}>
-                          {a.year} · {a.status === 'historique' ? '◆ Fait historique' : '◇ Scénario fictif'}
-                        </span>
-                        <span className="font-display text-base font-bold leading-snug">{a.title}</span>
-                        <span className="text-xs text-mist">
-                          {getRoom(a.room)!.name} · {a.place}, {a.country}
-                        </span>
-                        <span className="font-mono text-[11px] tabular-nums text-mist">{formatCoords(a.lat, a.lon)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </div>
+        <p className="sr-only" role="status">
+          {announce}
+        </p>
+        <ArchiveGroups groups={groups} open={openContinent} onToggle={toggleContinent} />
       </section>
     </div>
   )

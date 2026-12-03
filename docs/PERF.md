@@ -192,3 +192,84 @@ Captures avant/après (`/musee` aux 5 paliers 0, 25, 50, 75, 100 % en bureau 144
 ### 7.7 Tests
 
 `pnpm typecheck` OK ; `pnpm lint` 0 erreur (1 avertissement préexistant dans `scripts/make-mrna-illustration.mjs`) ; `pnpm test` 238/238 ; `pnpm build` OK (39/39 pages) ; `pnpm exec playwright test` 150 réussis, 2 échecs : l'échec axe connu `color-contrast` sur `/exposition/grande-muraille-verte` (bureau et mobile, `components/exhibition/*`, hors périmètre, non corrigé ici).
+
+## 8. Terre 2046 : performance et mobile (agent World/Perf)
+
+Mesures du 2026-12-02/03, build de production local (`next build --webpack`), Chromium 159 (Playwright 1.65.2), Lighthouse 12 mobile. Machine **partagée avec d'autres agents** : charge système de 2 à 15 (12 cœurs) pendant les mesures, consignée ci-dessous. Les valeurs absolues ne sont donc pas celles d'une machine au repos (STATUS : /terre 80 / 3,80 s / 366 ms au repos) ; seules les comparaisons **entrelacées avant/après** (deux serveurs, mêmes minutes, mêmes conditions) sont fiables. « Avant » : commit `3a2fb28` ; « après » : branche `feat/earth-perf`.
+
+### 8.1 Diagnostic (preuves)
+
+| Constat | Preuve |
+|---|---|
+| Le globe, d3-geo, topojson et world-atlas sont dans le JS initial de la route | chunk partagé `780-*.js` : 138 438 o bruts / 51 979 o gzip (contient `countries-110m.json`) + chunk de page 29 579 o / 10 027 o : **168 017 o bruts / 62 006 o gzip** propres à /terre |
+| HTML prérendu énorme | `.next/server/app/terre.html` : **398 741 o (131 257 o gzip), 379 `<path>`** : 177 pays rendus **deux fois** (une couche par ère) + graticule, chaînes à 3 décimales |
+| Le curseur de lentille recalculait toute la géométrie | `path(f)` appelé pour 177 pays x 2 ères à chaque rendu : pas de `useMemo` sur les chemins, tout le composant (liste, constats) rendu à chaque pas. Mesuré (CPU x4, Pixel 7) : **170 ms de tâche principale par pas de curseur** (médiane de 4, plage 106-198), 342 ms par pivot |
+| Tâches longues au chargement (CPU x4) | 4 à 7 tâches > 50 ms, TBT équivalent 362-1 695 ms selon la charge, temps de script 683-1 862 ms (médiane 1 258 ms) |
+| Coût de la passe géométrique | micro-banc Node (30 rotations) : une passe d3 (graticule + 177 pays) = 8 à 14 ms ; `feature()` topojson = 1,3 ms. Test d'un filtrage des pays de l'hémisphère caché (centre + rayon angulaire) : -15 à -20 % seulement pour 22 ms de précalcul : **non retenu** |
+| Aucune alternative texte différée | le texte était déjà prérendu (composant client rendu côté serveur) mais seule la région par défaut était dans le HTML ; sans JS, les autres régions étaient inaccessibles |
+
+### 8.2 Changements (périmètre `components/earth/*`, `app/(musee)/terre/*`)
+
+| Changement | Fichier |
+|---|---|
+| Le globe (d3-geo, topojson-client, world-atlas) devient un module séparé chargé par `import()` : quand son emplacement approche de l'écran (`IntersectionObserver`, marge 300 px, puis `requestIdleCallback`, 1,5 s au plus), ou dès le survol/focus d'un bouton de région ou du curseur. Emplacement de taille réservée (`aspect-square`, `contain`) : CLS 0 testé | `earth-explorer.tsx`, `earth-globe.tsx` |
+| Géométrie calculée **une fois par rotation**, un seul `geoPath` à 1 décimale, partagée entre les deux ères par `<use>` (354 -> 196 `<path>` dans le DOM). Composant `GlobeLand` en `memo` : le curseur de lentille ne change que la largeur d'un `clipPath` et ne recalcule ni ne re-rend la géométrie (testé : nœud DOM identique et chaîne `d` identique après le curseur) | `earth-globe.tsx` |
+| Glisser du globe : un seul rendu par image d'animation (`requestAnimationFrame`) | `earth-globe.tsx` |
+| Logique pure sans les textes (`earth-logic.ts` : filtres, groupes, marqueurs, texte du curseur, `REGION_NAV`) chargée par le client ; les constats (`earth-data.ts`) ne sont plus importés par le client | `earth-logic.ts`, `earth-data.ts` |
+| Constats fait/fiction de **toutes** les régions rendus côté serveur (composants serveur, aucun JS client), une région visible à la fois ; sans JavaScript, tout est visible (feuille `<noscript>`) | `earth-panels.tsx`, `app/(musee)/terre/page.tsx` |
+| Liste des archives : sur mobile, un continent à la fois (bouton natif `aria-expanded`/`aria-controls`, annonce `role="status"`, 44 px), tout déplié sur bureau ; lien direct `#continent-<nom>` ; `#region-<id>` sélectionne la région (et met à jour l'adresse, `replaceState`) | `earth-explorer.tsx` |
+| Liste et fiche sélectionnée en `memo` | `earth-explorer.tsx` |
+
+Contenus conservés : sources, étiquettes fait/fiction, lentille `input range` avec `aria-valuetext`, mouvement réduit (pivot instantané), alternative liste complète, 320 px sans débordement, cibles >= 44 px. Aucun contenu éducatif supprimé : les continents repliés sur mobile restent dans le HTML et accessibles par leur bouton.
+
+### 8.3 Taille (octets réels des fichiers de `.next`)
+
+| Mesure | Avant | Après |
+|---|---|---|
+| HTML `/terre` | 398 741 o (131 257 gzip) | **117 207 o (17 817 gzip)** (-71 %, -86 % gzip) |
+| `<path>` dans le HTML | 379 | 33 |
+| JS propre à la route, chargé avec la page | 168 017 o (62 006 gzip) | **21 473 o (7 866 gzip)** (page 13 034 + chunk 8 439) |
+| JS de toutes les balises `<script>` du HTML | 828 720 o (270 407 gzip), 14 fichiers | 682 747 o (216 352 gzip), 13 fichiers (équivalent à `/capsule` : 690 319) |
+| JS du globe, **différé** | (dans le JS initial) | 143 730 o (53 945 gzip) : `625-*.js` 136 960 + `722-*.js` 6 770 |
+
+Le globe est donc toujours téléchargé (il fait partie de la page), mais hors du chemin critique. Lighthouse le voit : octets de scripts transférés 253 648 (avant) / 255 284 (après).
+
+### 8.4 Lighthouse mobile (3 exécutions entrelacées par manche, médiane ; plage entre crochets)
+
+Manche 1, charge 5,5 à 11,3 (machine saturée) :
+
+| Mode | Perf avant / après | LCP avant / après | TBT avant / après | FCP médian | CLS |
+|---|---|---|---|---|---|
+| simulé | 65 [65-73] / **80** [71-80] | 3 697 / 3 207 ms | 1 205 / 534 ms | 1 364 / 915 ms | 0 / 0 |
+| devtools | 76 [74-77] / **94** [84-96] | 1 922 / 1 888 ms | 1 007 / 249 ms | 1 922 / 1 767 ms | 0 / 0 |
+
+Manche 2 (build final), charge 2,1 à 5,9 :
+
+| Mode | Perf avant / après | LCP avant / après | TBT avant / après | FCP médian | CLS |
+|---|---|---|---|---|---|
+| simulé | 80 [79-80] / **85** [76-89] | 3 599 / 3 139 ms | 431 / 370 ms | 1 361 / 913 ms | 0 / 0 |
+| devtools | 84 [75-94] / **92** [92-97] | 1 915 / 1 863 ms | 566 / 284 ms | 1 890 / 1 829 ms | 0 / 0 |
+
+Lecture honnête : le gain est net et constant sur le FCP (-33 %), le LCP simulé (-0,4 à -0,5 s) et le TBT sous charge ; en mode simulé, le TBT et la note dépendent encore beaucoup de la charge (plage après : 76 à 89), car le plancher (hydratation React, polices, JS du framework, § 7.2) n'est pas dans le périmètre. **LCP simulé <= 2,5 s non atteint** (3,1 à 3,2 s : plancher d'environ 3,0 s de § 7.2) ; atteint en devtools (1,86 s). Aucune valeur « au repos » n'a pu être obtenue (machine partagée) : les chiffres ci-dessus ne remplacent pas une mesure sur machine libre.
+
+### 8.5 Interaction et tâches longues (Pixel 7, CPU x4, réseau Slow 4G, 4 exécutions entrelacées avant/après, médiane)
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Événement `load` | 2 937 ms | 2 020 ms |
+| Somme des tâches longues (3 s après `load`) | 1 255 ms | 550 ms |
+| Temps de script | 1 258 ms | 582 ms |
+| TBT équivalent (tâches > 50 ms) | 955 ms | 343 ms |
+| Tâche principale par pas de curseur de lentille | 170 ms | **14 ms** (-92 %) |
+| Tâche principale par pivot (bouton flèche) | 342 ms | 148 ms |
+| Nœuds DOM / `<path>` SVG une fois le globe chargé | 811 / 379 | 842 / 196 |
+
+Charge machine : 3 à 6 pendant cette série. Une seconde comparaison, version « globe dès l'intersection » contre version finale « après inactivité » : écart dans le bruit (TBT équivalent 568 contre 877 ms, plages qui se chevauchent) ; l'inactivité est conservée par principe (le texte et les commandes passent avant le globe), **sans gain mesuré**.
+
+### 8.6 Vérification visuelle
+
+Avant : `artifacts/visual-review/before/{desktop,mobile}/page-terre-2046.png`. Après : `artifacts/visual-review/after/terre/` (bureau 1440 et mobile 390, état initial, Europe ouverte, lien direct Océanie avec lentille à 80 %, recadrage du globe). Différence de pixels du globe (bureau 640x641, avant contre après, meilleur décalage 1 px) : écart moyen 0,47/255, maximum 14, aucun pixel > 24 : visuellement identique (arrondi des chemins à 1 décimale, calque partagé par `<use>`). Hauteur de page mobile : environ 6 200 px CSS avant, 3 260 px (état initial) à 3 640 px (Europe dépliée) après (liste repliée par continent).
+
+### 8.7 Limites
+
+Appareil réel, lecteur d'écran réel, zoom navigateur 200 % et Firefox/WebKit non testés. Les spécifications `a11y.spec.ts` et `g5-quality.spec.ts` visent aussi `/terre` : non relancées ici (consigne : seul `earth.spec.ts`) ; à passer par le lead à l'intégration. Sans JavaScript, la bascule de région est impossible mais toutes les régions sont affichées ; le globe n'est pas disponible sans JavaScript (sa description et la liste complète le sont).

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ARCHIVES, TOTAL_ARCHIVES, getArchive } from '@/lib/museum-data'
+import { REGION_NAV, getRegionNav } from '@/components/earth/earth-logic'
 import {
   CONTINENT_ORDER,
   REGIONS,
@@ -116,5 +117,29 @@ describe('archives : marqueurs, groupes et filtres dérivés de ARCHIVES', () =>
   it('la description du globe reprend le total filtré', () => {
     expect(globeDescription(ARCHIVES)).toContain(`${TOTAL_ARCHIVES} archives`)
     expect(globeDescription([])).toContain('0 archives')
+  })
+})
+
+describe('navigation par région (module client sans les textes des constats)', () => {
+  it('REGION_NAV reprend exactement les identifiants, libellés et rotations de REGIONS', () => {
+    expect(REGION_NAV.map((n) => [n.id, n.label, n.rot])).toEqual(REGIONS.map((r) => [r.id, r.label, r.rot]))
+  })
+
+  it('chaque région ouvre un continent de la liste alternative qui contient ses archives', () => {
+    for (const n of REGION_NAV) {
+      const inRegion = archivesInRegion(n.id)
+      for (const a of inRegion) expect(a.continent, n.id).toBe(n.continent)
+      expect(CONTINENT_ORDER).toContain(n.continent)
+    }
+    expect(getRegionNav('mauritanie').continent).toBe('Afrique')
+  })
+
+  it('la géométrie du globe est un module séparé : earth-logic n’importe ni d3-geo ni world-atlas ni les constats', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync('components/earth/earth-logic.ts', 'utf8')
+    expect(src).not.toMatch(/from '[^']*(d3-geo|world-atlas|topojson|earth-data)/)
+    const explorer = readFileSync('components/earth/earth-explorer.tsx', 'utf8')
+    expect(explorer).not.toMatch(/from '[^']*(d3-geo|world-atlas|topojson|earth-data)/)
+    expect(explorer).toMatch(/import\('\.\/earth-globe'\)/)
   })
 })

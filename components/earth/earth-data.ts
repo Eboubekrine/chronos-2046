@@ -6,7 +6,19 @@
  * Aucun chiffre ici n'est une prévision : les scénarios n'en contiennent pas.
  * Les marqueurs d'archives et les totaux sont dérivés de ARCHIVES (aucune coordonnée en dur).
  */
-import { ARCHIVES, type Archive, type Continent } from '@/lib/museum-data'
+import type { RegionId } from './earth-logic'
+
+export {
+  CONTINENT_ORDER,
+  DEFAULT_REGION,
+  archivesInRegion,
+  filterArchives,
+  globeDescription,
+  groupByContinent,
+  lensValueText,
+  markersFor,
+} from './earth-logic'
+export type { ArchiveFilter, ArchiveGroup, Marker, RegionId } from './earth-logic'
 
 export type Verification = 'page-lue' | 'extrait'
 
@@ -37,8 +49,6 @@ export type ScenarioConstat = {
 }
 
 export type Constat = FactConstat | ScenarioConstat
-
-export type RegionId = 'mauritanie' | 'afrique' | 'europe' | 'ameriques' | 'asie' | 'oceanie'
 
 export type EarthRegion = {
   id: RegionId
@@ -264,73 +274,8 @@ export const REGIONS: EarthRegion[] = [
   },
 ]
 
-export const DEFAULT_REGION: RegionId = 'mauritanie'
-
 export const getRegion = (id: RegionId): EarthRegion => REGIONS.find((r) => r.id === id) ?? REGIONS[0]
 
 /** Étiquette lisible d'un constat (texte, jamais la couleur seule). */
 export const constatLabel = (c: Constat): string => (c.kind === 'fait' ? 'Fait sourcé' : 'Scénario fictif')
 
-// ---------------------------------------------------------------------------
-// Lentille temporelle
-// ---------------------------------------------------------------------------
-
-/**
- * Valeur 0–100 du curseur : part du globe révélée en 2046 (0 = 2026 seul, 100 = 2046 seul).
- * Texte lu par les lecteurs d'écran (aria-valuetext).
- */
-export function lensValueText(value: number): string {
-  const v = Math.max(0, Math.min(100, Math.round(value)))
-  if (v === 0) return '2026 seulement : le globe montre le monde réel d’aujourd’hui'
-  if (v === 100) return '2046 seulement : le globe montre un futur imaginé, scénario fictif'
-  return `${v} % du globe en 2046, scénario fictif, et ${100 - v} % en 2026, monde réel`
-}
-
-// ---------------------------------------------------------------------------
-// Archives : filtres, groupes (liste alternative) et marqueurs
-// ---------------------------------------------------------------------------
-
-export type ArchiveFilter = { room: string | 'all'; maxYear: number }
-
-export function filterArchives(archives: readonly Archive[], f: ArchiveFilter): Archive[] {
-  return archives.filter((a) => (f.room === 'all' || a.room === f.room) && a.year <= f.maxYear)
-}
-
-export const CONTINENT_ORDER: Continent[] = ['Afrique', 'Europe', 'Amériques', 'Asie', 'Océanie', 'Monde']
-
-export type ArchiveGroup = { continent: Continent; archives: Archive[] }
-
-/** Tous les continents, même vides, dans un ordre stable ; archives triées par année. */
-export function groupByContinent(archives: readonly Archive[]): ArchiveGroup[] {
-  return CONTINENT_ORDER.map((continent) => ({
-    continent,
-    archives: archives.filter((a) => a.continent === continent).sort((a, b) => a.year - b.year),
-  }))
-}
-
-export type Marker = { id: string; lat: number; lon: number; status: Archive['status'] }
-
-/** Marqueurs du globe : strictement dérivés des archives (coordonnées de museum-data). */
-export function markersFor(archives: readonly Archive[]): Marker[] {
-  return archives.map((a) => ({ id: a.id, lat: a.lat, lon: a.lon, status: a.status }))
-}
-
-/** Archives portées par une région de la lentille (la Mauritanie est un pays d'Afrique). */
-export function archivesInRegion(id: RegionId, archives: readonly Archive[] = ARCHIVES): Archive[] {
-  if (id === 'mauritanie') return archives.filter((a) => a.country === 'Mauritanie')
-  const continent: Record<Exclude<RegionId, 'mauritanie'>, Continent> = {
-    afrique: 'Afrique',
-    europe: 'Europe',
-    ameriques: 'Amériques',
-    asie: 'Asie',
-    oceanie: 'Océanie',
-  }
-  return archives.filter((a) => a.continent === continent[id])
-}
-
-/** Description textuelle du globe, équivalente aux marqueurs (alternative à l'image). */
-export function globeDescription(archives: readonly Archive[]): string {
-  const groups = groupByContinent(archives).filter((g) => g.archives.length > 0)
-  const parts = groups.map((g) => `${g.continent} : ${g.archives.length}`)
-  return `Globe terrestre décoratif. ${archives.length} archives affichées (${parts.join(' ; ') || 'aucune'}). La liste des archives sous le globe donne les mêmes informations.`
-}
