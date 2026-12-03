@@ -1,3 +1,16 @@
+function origin(value) {
+  if (!value) return ''
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.origin : ''
+  } catch { return '' }
+}
+
+const communityOrigin = origin(process.env.NEXT_PUBLIC_CHRONOS_API_BASE_URL)
+const firebaseEnabled = Boolean(process.env.NEXT_PUBLIC_FIREBASE_APP_ID)
+const connectSources = ["'self'", communityOrigin, ...(firebaseEnabled ? ['https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://firebaseappcheck.googleapis.com'] : [])].filter(Boolean)
+const scriptSources = ["'self'", "'unsafe-inline'", ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []), ...(firebaseEnabled ? ['https://www.gstatic.com', 'https://www.recaptcha.net'] : [])]
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -9,11 +22,12 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
+      `script-src ${scriptSources.join(' ')}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      `connect-src ${connectSources.join(' ')}`,
+      ...(firebaseEnabled ? ["frame-src https://www.recaptcha.net https://www.google.com"] : []),
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

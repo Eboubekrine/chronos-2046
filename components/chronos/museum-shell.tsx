@@ -23,6 +23,7 @@ export const NAV = [
   { n: '10', label: 'Passeport', href: '/passeport' },
   { n: '11', label: 'Épilogue', href: '/final' },
   { n: '12', label: 'Catalogue', href: '/catalogue' },
+  { n: '13', label: 'Bâtisseurs de demain', href: '/batisseurs' },
 ]
 
 export function MuseumShell({ children }: { children: React.ReactNode }) {
