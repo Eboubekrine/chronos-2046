@@ -72,7 +72,7 @@ export async function moderate(input: { kind: ContributionKind; contributionId: 
     const now = FieldValue.serverTimestamp()
     tx.update(ref, { status: input.decision, moderatedAt: now, publishedAt: input.decision === 'approved' ? now : null, updatedAt: now })
     tx.create(log, { action: input.decision, kind: input.kind, contributionId: input.contributionId, moderatorUid, note: input.note ?? null, createdAt: now })
-    if (input.decision === 'approved') tx.set(stats, { [`approved.${input.kind}`]: FieldValue.increment(1), updatedAt: now }, { merge: true })
+    if (input.decision === 'approved') tx.set(stats, { approved: { [input.kind]: FieldValue.increment(1) }, updatedAt: now }, { merge: true })
   })
   return { id: input.contributionId, status: input.decision }
 }
@@ -86,7 +86,7 @@ export async function deleteContribution(input: { kind: ContributionKind; contri
     if (!snapshot.exists) throw new ApiError(404, 'not_found', 'Contribution introuvable.')
     tx.delete(ref)
     tx.create(log, { action: 'deleted', kind: input.kind, contributionId: input.contributionId, moderatorUid, reason: input.reason, previousStatus: snapshot.data()?.status ?? null, createdAt: FieldValue.serverTimestamp() })
-    if (snapshot.data()?.status === 'approved') tx.set(db.collection(COLLECTIONS.statistics).doc(statsId), { [`approved.${input.kind}`]: FieldValue.increment(-1), updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+    if (snapshot.data()?.status === 'approved') tx.set(db.collection(COLLECTIONS.statistics).doc(statsId), { approved: { [input.kind]: FieldValue.increment(-1) }, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
   })
   return { id: input.contributionId, deleted: true }
 }
@@ -107,5 +107,12 @@ export async function listPending(limit = 24) {
       output.push({ ...data, id: doc.id, kind, createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : null })
     }
   }
-  return { items: output.slice(0, limit) }
+  const reports = await getFirestore().collection(COLLECTIONS.reports).where('status', '==', 'open').orderBy('createdAt', 'asc').limit(limit).get()
+  return {
+    items: output.slice(0, limit),
+    reports: reports.docs.map((doc) => {
+      const data = doc.data()
+      return { id: doc.id, kind: data.kind, contributionId: data.contributionId, reason: data.reason, details: data.details ?? null, createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : null }
+    }),
+  }
 }
