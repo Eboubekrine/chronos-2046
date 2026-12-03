@@ -43,7 +43,7 @@ export function RestorationMoment({
         <div className="min-h-[7.25rem] md:min-h-[5.25rem]">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {playing ? (
-              <p aria-hidden="true" className="font-mono text-xs uppercase tracking-[0.2em] text-mist md:tracking-[0.3em]">
+              <p aria-hidden="true" className="font-mono text-xs uppercase tracking-[0.12em] text-mist md:tracking-[0.16em]">
                 {room ? (
                   <>
                     <span style={{ color: room.accent }}>◆ {room.name}</span> rallumée · {step}/{DOOR_COUNT}
@@ -53,7 +53,7 @@ export function RestorationMoment({
                 )}
               </p>
             ) : (
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-hope md:tracking-[0.3em]">
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-hope md:tracking-[0.16em]">
                 Synchronisation accomplie · {DOOR_COUNT} salles en lumière
               </p>
             )}

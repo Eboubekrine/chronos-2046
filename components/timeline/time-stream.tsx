@@ -148,7 +148,7 @@ export function TimeStream() {
         </h2>
         <div className="flex flex-col gap-4 border-y border-white/10 py-4 lg:flex-row lg:flex-wrap lg:items-start lg:gap-8">
           <fieldset className="min-w-0">
-            <legend className="mb-2 font-mono text-[11px] uppercase tracking-widest text-mist">Salle</legend>
+            <legend className="mb-2 font-mono text-xs uppercase tracking-widest text-mist">Salle</legend>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {ROOMS.map((r) => {
                 const on = themes.includes(r.slug)
@@ -177,7 +177,7 @@ export function TimeStream() {
             </div>
           </fieldset>
           <fieldset className="min-w-0">
-            <legend className="mb-2 font-mono text-[11px] uppercase tracking-widest text-mist">Nature</legend>
+            <legend className="mb-2 font-mono text-xs uppercase tracking-widest text-mist">Nature</legend>
             <div className="flex flex-wrap gap-2">
               {STATUS_OPTIONS.map((s) => (
                 <button
@@ -223,11 +223,11 @@ export function TimeStream() {
             <span className={cn('block font-display text-2xl font-bold leading-none tabular-nums', phaseText(phase))}>
               {current}
             </span>
-            <span className="mt-1 block truncate font-mono text-[11px] uppercase tracking-wider text-mist">
+            <span className="mt-1 block truncate font-mono text-xs uppercase tracking-wider text-mist">
               {PHASE_LABEL[phase]}
             </span>
           </p>
-          <p className="hidden font-mono text-[11px] uppercase tracking-wider text-mist lg:block">
+          <p className="hidden font-mono text-xs uppercase tracking-wider text-mist lg:block">
             Défilez : le trait plein ◆ raconte les faits, le pointillé ◇ les scénarios fictifs
           </p>
           <div className="hidden items-center gap-1 md:flex" role="group" aria-label="Aller à une année repère">
@@ -247,7 +247,7 @@ export function TimeStream() {
               </button>
             ))}
           </div>
-          <label className="flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-mist md:hidden">
+          <label className="flex shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-wider text-mist md:hidden">
             <span className="sr-only min-[400px]:not-sr-only">Aller à</span>
             <select
               value={current}
@@ -275,7 +275,7 @@ export function TimeStream() {
           className="pointer-events-none sticky top-[calc(8rem+1px)] z-20 hidden h-[calc(100dvh-8rem-1px)] flex-col justify-center lg:flex"
           aria-hidden="true"
         >
-          <p className={cn('font-mono text-xs uppercase tracking-[0.3em]', phaseText(phase))}>{PHASE_LABEL[phase]}</p>
+          <p className={cn('font-mono text-xs uppercase tracking-[0.16em]', phaseText(phase))}>{PHASE_LABEL[phase]}</p>
           <p
             className={cn(
               'font-display text-[7.5rem] font-bold leading-none tabular-nums motion-safe:transition-colors motion-safe:duration-500',
@@ -297,7 +297,7 @@ export function TimeStream() {
               />
             ))}
           </div>
-          <p className="mt-3 flex justify-between font-mono text-[11px] text-mist">
+          <p className="mt-3 flex justify-between font-mono text-xs text-mist">
             <span>{FIRST_YEAR}</span>
             <span>{PRESENT_YEAR}</span>
             <span>{LAST_YEAR}</span>
@@ -384,7 +384,7 @@ const YearRow = memo(function YearRow({
           )}
         />
         {labelled && (
-          <span className="absolute left-16 top-1/2 -translate-y-1/2 font-mono text-[11px] tabular-nums text-mist md:left-1/2 md:ml-8">
+          <span className="absolute left-16 top-1/2 -translate-y-1/2 font-mono text-xs tabular-nums text-mist md:left-1/2 md:ml-8">
             {y}
           </span>
         )}
@@ -499,14 +499,14 @@ function EventCard({
       )}
     >
       <span className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] tracking-widest" style={{ color: room.accent }}>
+        <span className="font-mono text-xs tracking-widest" style={{ color: room.accent }}>
           {room.name} · {a.year}
         </span>
         <StatusBadge status={a.status} />
       </span>
       <span className="mt-3 block font-display text-xl font-bold leading-tight md:text-2xl">{a.title}</span>
       <span className="mt-2 line-clamp-3 block text-sm text-mist">{a.summary}</span>
-      <span className="mt-3 flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-mist">
+      <span className="mt-3 flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-widest text-mist">
         <span>{restored ? '✓ Restaurée' : 'Fragment non restauré'}</span>
         <span className="flex items-center gap-1 text-ink group-hover:text-cyan">
           Aperçu <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -552,7 +552,7 @@ function EventPreview({
         )}
       >
         <div className="flex items-start justify-between gap-4">
-          <p className="pt-3 font-mono text-[11px] tracking-widest" style={{ color: room.accent }}>
+          <p className="pt-3 font-mono text-xs tracking-widest" style={{ color: room.accent }}>
             {room.name} · {archive.place}
           </p>
           <button
@@ -572,7 +572,7 @@ function EventPreview({
         </h2>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <StatusBadge status={archive.status} />
-          <span className="font-mono text-[11px] uppercase tracking-widest text-mist">
+          <span className="font-mono text-xs uppercase tracking-widest text-mist">
             {isRestored(archive.id) ? '✓ Restaurée' : 'Fragment non restauré'}
           </span>
         </div>
@@ -585,7 +585,7 @@ function EventPreview({
 
         {archive.related.length > 0 && (
           <div className="mt-6">
-            <p id={relatedLabel} className="font-mono text-[11px] uppercase tracking-widest text-gold">
+            <p id={relatedLabel} className="font-mono text-xs uppercase tracking-widest text-gold">
               Connexions temporelles
             </p>
             <ul aria-labelledby={relatedLabel} className="mt-3 space-y-2">

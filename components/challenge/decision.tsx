@@ -22,7 +22,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
   return (
     <div className="space-y-8">
       <section aria-labelledby={dossierLabel} className="border bg-void p-5 md:p-7" style={{ borderColor: `${accent}80` }}>
-        <p id={dossierLabel} className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em]" style={{ color: accent }}>
+        <p id={dossierLabel} className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em]" style={{ color: accent }}>
           <Scale className="h-4 w-4" aria-hidden="true" />
           Dossier du Conseil · contexte
         </p>
@@ -36,7 +36,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
       </section>
 
       <div>
-        <p id={optionsLabel} className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: accent }}>
+        <p id={optionsLabel} className="font-mono text-xs uppercase tracking-[0.12em]" style={{ color: accent }}>
           1 · Ton choix : la position que tu soutiens
         </p>
         <div role="radiogroup" aria-labelledby={optionsLabel} className="mt-3 space-y-2">
@@ -66,7 +66,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
                     <ItemStatus ok={fb.ok} okText="Choix argumenté" koText="Argument à revoir" />
                     {fb.message && (
                       <p className="mt-1 text-sm leading-relaxed text-ink/85">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-mist">Conséquence examinée · </span>
+                        <span className="font-mono text-xs uppercase tracking-wider text-mist">Conséquence examinée · </span>
                         {fb.message}
                       </p>
                     )}
@@ -78,7 +78,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
         </div>
       </div>
       <div>
-        <p id={criteriaLabel} className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: accent }}>
+        <p id={criteriaLabel} className="font-mono text-xs uppercase tracking-[0.12em]" style={{ color: accent }}>
           2 · La valeur qui le justifie le mieux
         </p>
         <div role="radiogroup" aria-labelledby={criteriaLabel} className="mt-3 grid gap-2 md:grid-cols-3">
@@ -102,7 +102,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
         </div>
       </div>
       <p className="border-t border-white/10 pt-4 text-sm leading-relaxed text-mist" data-testid="decision-recap">
-        <span className="font-mono text-[11px] uppercase tracking-widest" style={{ color: accent }}>
+        <span className="font-mono text-xs uppercase tracking-widest" style={{ color: accent }}>
           Ton arbitrage ·{' '}
         </span>
         {option && criterion

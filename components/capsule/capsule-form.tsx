@@ -41,7 +41,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-2xl" noValidate aria-labelledby="capsule-ecrire">
-      <h2 id="capsule-ecrire" ref={headingRef} tabIndex={-1} className="font-mono text-xs uppercase tracking-[0.25em] text-gold outline-none">
+      <h2 id="capsule-ecrire" ref={headingRef} tabIndex={-1} className="font-mono text-xs uppercase tracking-[0.14em] text-gold outline-none">
         Écrire ma capsule
       </h2>
       <p className="mt-2 font-mono text-xs uppercase tracking-widest text-cyan">Temps 1 sur 5 · Écriture de la lettre</p>
@@ -167,7 +167,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
         <button
           type="submit"
-          className="min-h-12 flex-1 bg-cyan px-6 py-4 font-display text-sm font-bold uppercase tracking-[0.2em] text-void hover:bg-ink"
+          className="min-h-12 flex-1 bg-cyan px-6 py-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-void hover:bg-ink"
         >
           Sceller la capsule
         </button>

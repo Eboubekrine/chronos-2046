@@ -62,7 +62,7 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
 
   return (
     <div>
-      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.24em] text-mist">Mécanisme désassemblé · reconnecte les fonctions</p>
+      <p className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-mist">Mécanisme désassemblé · reconnecte les fonctions</p>
       <div className="grid gap-6 md:grid-cols-[15rem_1fr] md:gap-8">
         <figure className="mx-auto w-full max-w-[15rem] self-start border bg-void p-3" style={{ borderColor: `${accent}66` }} data-testid="innovation-schema">
           <svg viewBox={`0 0 240 ${height}`} className="block h-auto w-full" aria-hidden="true" focusable="false">
@@ -111,7 +111,7 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
               )
             })}
           </svg>
-          <figcaption className="mt-2 flex justify-between font-mono text-[11px] uppercase tracking-widest text-mist">
+          <figcaption className="mt-2 flex justify-between font-mono text-xs uppercase tracking-widest text-mist">
             <span>Éléments</span>
             <span data-testid="innovation-links">
               {linked}/{comps.length} liens

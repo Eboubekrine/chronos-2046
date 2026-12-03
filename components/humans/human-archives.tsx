@@ -9,7 +9,7 @@ function SourceList({ sources }: { sources?: Source[] }) {
   if (!sources?.length) return null
   return (
     <div className="mt-6">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Sources</p>
+      <p className="font-mono text-xs uppercase tracking-widest text-mist">Sources</p>
       <ul className="mt-1">
         {sources.map((src) => (
           <li key={src.url}>
@@ -22,7 +22,7 @@ function SourceList({ sources }: { sources?: Source[] }) {
               {src.label}
               <span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span>
             </a>
-            {src.consultedOn && <span className="ml-2 font-mono text-[11px] text-mist">consultée le {src.consultedOn}</span>}
+            {src.consultedOn && <span className="ml-2 font-mono text-xs text-mist">consultée le {src.consultedOn}</span>}
           </li>
         ))}
       </ul>
@@ -60,7 +60,7 @@ export function HumanArchives() {
               <div className="relative aspect-[4/5] overflow-hidden">
                 <Image src={s.image} alt={s.imageAlt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover sepia-[0.15]" />
               </div>
-              <figcaption className="mt-3 font-mono text-[11px] uppercase tracking-widest text-mist">
+              <figcaption className="mt-3 font-mono text-xs uppercase tracking-widest text-mist">
                 <span className="flex justify-between gap-4">
                   <span>
                     Archive humaine n° {String(i + 1).padStart(3, '0')} · {s.place}
@@ -86,7 +86,7 @@ export function HumanArchives() {
         ))}
 
         <section aria-labelledby="mur" className="border-t border-white/10 py-16 md:py-24">
-          <h2 id="mur" className="font-mono text-xs uppercase tracking-[0.3em] text-mist">
+          <h2 id="mur" className="font-mono text-xs uppercase tracking-[0.16em] text-mist">
             Le mur des contributions
           </h2>
           <div className="mt-10 grid gap-px bg-white/10 md:grid-cols-3">

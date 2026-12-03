@@ -48,7 +48,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-8">
           <Link href="/musee" className="flex min-h-11 items-center gap-3 text-gold">
             <ChronosMark className="h-8 w-8" />
-            <span className="font-display text-sm font-bold tracking-[0.2em] text-ink">
+            <span className="font-display text-sm font-bold tracking-[0.12em] text-ink">
               CHRONOS<span className="text-cyan"> 2046</span>
             </span>
           </Link>
@@ -57,7 +57,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
             href="/passeport"
             className="hidden min-h-11 items-center gap-3 md:flex"
           >
-            <span className="font-mono text-[11px] uppercase tracking-widest text-mist">Mémoire restaurée</span>
+            <span className="font-mono text-xs uppercase tracking-widest text-mist">Mémoire restaurée</span>
             <span className="flex gap-0.5" aria-hidden="true">
               {ARCHIVES.map((a, i) => (
                 <span
@@ -90,7 +90,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
 
       <Dialog open={open} onClose={close} labelledBy="menu-chronos-titre">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-8">
-          <p id="menu-chronos-titre" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
+          <p id="menu-chronos-titre" className="font-mono text-xs uppercase tracking-[0.14em] text-mist">
             Navigation du musée
           </p>
           <button
@@ -128,7 +128,7 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
             })}
           </ol>
           <div>
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-mist">Salles du musée</p>
+            <p className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-mist">Salles du musée</p>
             <ul className="grid grid-cols-2 gap-px bg-white/5">
               {ROOMS.map((r) => (
                 <li key={r.slug} className="bg-void">

@@ -27,7 +27,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <div className="mx-auto flex h-16 max-w-[1440px] items-center px-4 md:px-8">
           <Link href="/musee" className="flex min-h-11 items-center gap-3 text-gold">
             <ChronosMark className="h-8 w-8" />
-            <span className="font-display text-sm font-bold tracking-[0.2em] text-ink">
+            <span className="font-display text-sm font-bold tracking-[0.12em] text-ink">
               CHRONOS<span className="text-cyan"> 2046</span>
             </span>
           </Link>

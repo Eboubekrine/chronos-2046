@@ -13,7 +13,7 @@ export function DemoBanner({ className }: { className?: string }) {
       className={`flex flex-col gap-3 border border-dashed border-gold bg-deep px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${className ?? ''}`}
     >
       <p className="text-sm text-ink">
-        <span className="mr-2 border border-gold px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-widest text-gold">Démo</span>
+        <span className="mr-2 border border-gold px-1.5 py-0.5 font-mono text-xs uppercase tracking-widest text-gold">Démo</span>
         <strong className="font-semibold">Mode démonstration</strong> — votre progression n&apos;est pas modifiée.
       </p>
       <button

@@ -53,7 +53,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
         <div className="absolute inset-0 bg-gradient-to-t from-void via-void/40 to-void/30" />
         <div className="relative mx-auto flex min-h-[92dvh] max-w-[1440px] flex-col justify-end px-4 pb-16 md:px-8 md:pb-24">
           <div className="mb-auto flex flex-wrap items-start justify-between gap-3 pt-8">
-            <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-mist">
+            <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-widest text-mist">
               <Link href="/musee" className="hover:text-ink">Hall</Link> /{' '}
               <Link href={`/salles/${room.slug}`} className="hover:text-ink" style={{ color: room.accent }}>{room.name}</Link> / Archive{' '}
               {String(idx + 1).padStart(2, '0')}
@@ -62,7 +62,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={archive.status} className="bg-void/90" />
-            <span className="bg-void/90 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-mist">
+            <span className="bg-void/90 px-2 py-0.5 font-mono text-xs uppercase tracking-widest text-mist">
               ID CHR-{archive.year}-{String(idx + 1).padStart(3, '0')} · {archive.place}
             </span>
           </div>
@@ -85,11 +85,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
       <div className="mx-auto max-w-[1440px] px-4 md:px-8">
         <section className="grid gap-px bg-white/10 md:grid-cols-2">
           <div className="bg-void p-8 md:p-14">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-anomaly">01 · Le problème</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-anomaly">01 · Le problème</p>
             <p className="mt-6 font-display text-2xl leading-snug md:text-3xl">{archive.problem}</p>
           </div>
           <div className="bg-void p-8 md:p-14">
-            <p className="font-mono text-xs uppercase tracking-[0.3em]" style={{ color: tone }}>
+            <p className="font-mono text-xs uppercase tracking-[0.16em]" style={{ color: tone }}>
               02 · {fiction ? "L'innovation imaginée" : 'La découverte'}
             </p>
             <p className="mt-6 font-display text-2xl leading-snug md:text-3xl">{archive.discovery}</p>
@@ -97,7 +97,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
         </section>
 
         <section className="py-20 md:py-28">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-cyan">03 · Le mécanisme</p>
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-cyan">03 · Le mécanisme</p>
           <ol className="mt-10 grid gap-10 md:grid-cols-3">
             {archive.mechanism.map((m, i) => (
               <li key={m} className="relative border-t border-cyan/30 pt-6">
@@ -110,11 +110,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
 
         <section className="grid gap-12 border-y border-white/10 py-20 md:grid-cols-[1fr_1.4fr] md:py-28">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-gold">04 · Les contributeurs</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">04 · Les contributeurs</p>
             <p className="mt-6 text-xl leading-relaxed">{archive.contributors}</p>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope">05 · Impact sur l&apos;humanité</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">05 · Impact sur l&apos;humanité</p>
             <p className="mt-6 font-display text-3xl font-medium leading-snug text-balance md:text-5xl">{archive.impact}</p>
           </div>
         </section>
@@ -122,7 +122,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
         <section aria-labelledby="restore-title" className="relative my-20 overflow-hidden border border-white/10 px-2 py-14 text-center sm:px-4 md:px-6 md:py-20">
           <RestoreBurst active={animating} color={tone} done={done} />
           <div className="relative">
-            <h2 id="restore-title" className="font-mono text-xs uppercase tracking-[0.3em] text-mist">
+            <h2 id="restore-title" className="font-mono text-xs uppercase tracking-[0.16em] text-mist">
               {done ? 'Archive restaurée' : 'Restaurer la mémoire'}
             </h2>
             <p
@@ -153,7 +153,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
                 <button
                   type="button"
                   onClick={restore}
-                  className="mt-4 min-h-12 px-8 py-3 font-display text-sm font-bold uppercase tracking-[0.2em] text-void transition hover:brightness-110"
+                  className="mt-4 min-h-12 px-8 py-3 font-display text-sm font-bold uppercase tracking-[0.12em] text-void transition hover:brightness-110"
                   style={{ background: tone }}
                 >
                   Restaurer l&apos;archive
@@ -178,7 +178,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
 
         <section className="grid gap-12 pb-20 md:grid-cols-3">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-gold">06 · Archives liées</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold">06 · Archives liées</p>
             <ul className="mt-6 space-y-3">
               {archive.related.map((id) => {
                 const r = getArchive(id)
@@ -196,7 +196,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             </ul>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope">07 · Agir aujourd&apos;hui</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">07 · Agir aujourd&apos;hui</p>
             <ul className="mt-6 space-y-4">
               {[...archive.actions, ...room.actions.slice(0, 1)].map((a) => (
                 <li key={a} className="flex gap-3 text-lg leading-relaxed">
@@ -207,7 +207,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             </ul>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-mist">08 · Sources</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-mist">08 · Sources</p>
             {archive.sources?.length ? (
               <ul className="mt-6 space-y-3">
                 {archive.sources.map((s) => (

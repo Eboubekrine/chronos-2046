@@ -34,7 +34,7 @@ const toggleBtn =
 const toggleOn = 'border-cyan bg-cyan text-void'
 const toggleOff = 'border-white/25 text-ink hover:border-cyan hover:text-cyan'
 const rowGrid = 'grid gap-3 p-4 md:grid-cols-[11rem_1fr] md:items-center md:p-5'
-const rowLabel = 'font-mono text-xs uppercase tracking-[0.2em] text-mist'
+const rowLabel = 'font-mono text-xs uppercase tracking-[0.12em] text-mist'
 
 export function Catalogue() {
   const { isRestored } = useProgress()
@@ -246,14 +246,14 @@ function Entree({ archive: a, restauree }: { archive: Archive; restauree: boolea
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
             <span
-              className="inline-flex items-center px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-void"
+              className="inline-flex items-center px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-void"
               style={{ background: room.accent }}
             >
               <span className="sr-only">Salle </span>
               {room.name}
             </span>
             <StatusBadge status={a.status} />
-            <span className="font-mono text-[11px] uppercase tracking-wider text-mist">
+            <span className="font-mono text-xs uppercase tracking-wider text-mist">
               <span className="sr-only">Lieu : </span>
               {a.place}
             </span>

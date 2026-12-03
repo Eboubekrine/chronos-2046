@@ -42,13 +42,13 @@ export function RoomView({ room }: { room: Room }) {
 
         <div className="relative mx-auto flex min-h-[88dvh] max-w-[1440px] flex-col justify-end px-4 pb-14 md:px-8 md:pb-20">
           <div className="mb-auto flex flex-wrap items-start justify-between gap-3 pt-8">
-            <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-mist">
+            <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-widest text-mist">
               <Link href="/musee" className="hover:text-ink">Hall</Link> / Salle {String(idx + 1).padStart(2, '0')}
             </nav>
             <ImageNote note={room.imageNote} />
           </div>
           {/* Plaque opaque : la couleur de la salle reste lisible (≥ 4,5:1) quelle que soit l'image. */}
-          <p className="w-fit max-w-full bg-void px-3 py-1.5 font-mono text-xs uppercase tracking-[0.15em] md:tracking-[0.3em]" style={{ color: room.accent }}>
+          <p className="w-fit max-w-full bg-void px-3 py-1.5 font-mono text-xs uppercase tracking-[0.15em] md:tracking-[0.16em]" style={{ color: room.accent }}>
             {room.domain} · <span className="tabular-nums">{room.coords}</span>
           </p>
           <h1 className="mt-3 font-display text-[16vw] font-bold leading-[0.8] tracking-tighter md:text-[13rem]">
@@ -57,7 +57,7 @@ export function RoomView({ room }: { room: Room }) {
           <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
             <p className="max-w-xl font-display text-2xl leading-snug text-balance md:text-3xl">{room.tagline}</p>
             <div className="bg-void/80 p-3 md:justify-self-end">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Restauration de la salle</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-mist">Restauration de la salle</p>
               <div className="mt-2 flex items-center gap-3">
                 <div className="flex gap-1" aria-hidden="true">
                   {archives.map((a) => (
@@ -75,7 +75,7 @@ export function RoomView({ room }: { room: Room }) {
 
       <div className="mx-auto max-w-[1440px] px-4 md:px-8">
         <section className="grid gap-10 border-t border-white/10 py-16 md:grid-cols-[1fr_2fr] md:py-24">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-mist">Note du conservateur</p>
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-mist">Note du conservateur</p>
           <p className="font-display text-2xl leading-relaxed text-ink/90 md:text-4xl md:leading-snug">{room.intro}</p>
         </section>
 
@@ -94,7 +94,7 @@ export function RoomView({ room }: { room: Room }) {
                   <span>
                     <span className="flex flex-wrap items-center gap-3">
                       <StatusBadge status={a.status} />
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-mist">{a.place}</span>
+                      <span className="font-mono text-xs uppercase tracking-wider text-mist">{a.place}</span>
                     </span>
                     <span className="mt-3 block font-display text-2xl font-bold md:text-3xl">{a.title}</span>
                     <span className="mt-2 block max-w-2xl text-mist">{a.summary}</span>
@@ -109,7 +109,7 @@ export function RoomView({ room }: { room: Room }) {
         <section aria-labelledby="fut" className="relative my-12 overflow-hidden border px-6 py-12 md:px-12 md:py-16" style={{ borderColor: `${room.accent}40` }}>
           <Motif motif={room.motif} color={room.accent} className="absolute inset-0 h-full w-full opacity-30" />
           <div className="relative">
-            <h2 id="fut" className="font-mono text-xs uppercase tracking-[0.3em] text-hope">◇ Futur possible · Scénario fictif</h2>
+            <h2 id="fut" className="font-mono text-xs uppercase tracking-[0.16em] text-hope">◇ Futur possible · Scénario fictif</h2>
             {future.map((a) => (
               <Link key={a.id} href={`/exposition/${a.id}`} className="group mt-6 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
                 <div>
@@ -125,12 +125,12 @@ export function RoomView({ room }: { room: Room }) {
 
         <section className="grid gap-12 py-16 md:grid-cols-2 md:py-24">
           <figure>
-            <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-mist">
+            <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-mist">
               Histoire humaine
               {room.story.fictional && (
                 <span
                   data-testid="story-fictional"
-                  className="inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 text-[11px] tracking-wider text-hope"
+                  className="inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 text-xs tracking-wider text-hope"
                 >
                   <span aria-hidden="true">◇</span> Témoignage fictif
                 </span>
@@ -147,7 +147,7 @@ export function RoomView({ room }: { room: Room }) {
             </figcaption>
           </figure>
           <div className="border-l border-white/10 md:pl-12">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope">Agir dès aujourd&apos;hui</p>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">Agir dès aujourd&apos;hui</p>
             <ol className="mt-6 space-y-6">
               {room.actions.map((act, i) => (
                 <li key={act} className="flex gap-5">
@@ -161,11 +161,11 @@ export function RoomView({ room }: { room: Room }) {
 
         <nav aria-label="Salles voisines" className="grid grid-cols-2 border-t border-white/10">
           <Link href={`/salles/${prevRoom.slug}`} className="group py-10 pr-4">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-mist">← Salle précédente</span>
+            <span className="font-mono text-xs uppercase tracking-widest text-mist">← Salle précédente</span>
             <span className="mt-2 block font-display text-3xl font-bold group-hover:text-cyan md:text-5xl">{prevRoom.name}</span>
           </Link>
           <Link href={`/salles/${nextRoom.slug}`} className="group border-l border-white/10 py-10 pl-4 text-right">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-mist">Salle suivante →</span>
+            <span className="font-mono text-xs uppercase tracking-widest text-mist">Salle suivante →</span>
             <span className="mt-2 block font-display text-3xl font-bold group-hover:text-cyan md:text-5xl">{nextRoom.name}</span>
           </Link>
         </nav>

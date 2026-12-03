@@ -71,7 +71,7 @@ export function CommunityMuseum() {
         {state === 'unavailable' && <div role="status" className="mb-12 border-l-2 border-coral bg-coral/5 p-5"><p className="font-semibold">L’agora en ligne est momentanément silencieuse.</p><p className="mt-2 text-sm text-mist">Le musée, les défis et votre capsule privée continuent de fonctionner. Aucun contenu de remplacement n’est inventé.</p><button type="button" onClick={() => void refresh()} className="mt-3 min-h-11 text-cyan underline">Réessayer</button></div>}
 
         {data.stats && <dl aria-label="Statistiques communautaires vérifiées" className="mb-20 grid grid-cols-3 border-y border-white/10 py-6">
-          {([['Capsules', data.stats.capsules], ['Engagements', data.stats.commitments], ['Scénarios', data.stats.scenarios]] as const).map(([label, value]) => <div key={label} className="border-r border-white/10 px-3 last:border-r-0 sm:px-8"><dt className="font-mono text-[10px] uppercase tracking-widest text-mist">{label}</dt><dd className="mt-2 font-display text-3xl text-gold sm:text-5xl">{value}</dd></div>)}
+          {([['Capsules', data.stats.capsules], ['Engagements', data.stats.commitments], ['Scénarios', data.stats.scenarios]] as const).map(([label, value]) => <div key={label} className="border-r border-white/10 px-3 last:border-r-0 sm:px-8"><dt className="font-mono text-xs uppercase tracking-widest text-mist">{label}</dt><dd className="mt-2 font-display text-3xl text-gold sm:text-5xl">{value}</dd></div>)}
         </dl>}
 
         <section aria-labelledby="capsules-titre" className="mb-24 grid gap-10 md:grid-cols-[.7fr_1.3fr]">
@@ -86,7 +86,7 @@ export function CommunityMuseum() {
 
         <section aria-labelledby="scenarios-titre" className="mb-24 border-y border-white/10 py-14">
           <div className="flex items-center gap-3"><Sparkles className="text-gold" aria-hidden="true" /><h2 id="scenarios-titre" className="font-display text-4xl">Futurs partagés</h2></div>
-          <div className="mt-8 space-y-8">{data.scenarios.length ? data.scenarios.map((item) => <article key={item.id} className="grid gap-5 md:grid-cols-[1fr_1.2fr]"><h3 className="font-display text-2xl text-cyan">{item.title}</h3><div><p className="leading-relaxed text-mist">{item.summary}</p><p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-mist">Scénario imaginé · pas une prédiction</p><ReportControl kind="scenario" id={item.id} /></div></article>) : <Empty>Aucun scénario approuvé pour le moment.</Empty>}</div>
+          <div className="mt-8 space-y-8">{data.scenarios.length ? data.scenarios.map((item) => <article key={item.id} className="grid gap-5 md:grid-cols-[1fr_1.2fr]"><h3 className="font-display text-2xl text-cyan">{item.title}</h3><div><p className="leading-relaxed text-mist">{item.summary}</p><p className="mt-3 font-mono text-xs uppercase tracking-widest text-mist">Scénario imaginé · pas une prédiction</p><ReportControl kind="scenario" id={item.id} /></div></article>) : <Empty>Aucun scénario approuvé pour le moment.</Empty>}</div>
         </section>
 
         <section id="contribuer" aria-labelledby="contribuer-titre" className="scroll-mt-24">

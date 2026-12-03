@@ -68,7 +68,7 @@ export function SealingCeremony({ capsule, onDone }: { capsule: Capsule; onDone(
             <div key={s.id} className={cn('h-1 flex-1 transition-colors duration-500', i + 1 <= step ? 'bg-cyan' : 'bg-white/15')} />
           ))}
         </div>
-        <p className="mt-3 font-mono text-xs uppercase tracking-[0.25em] text-cyan">
+        <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-cyan">
           Temps {step} sur 5 · {CEREMONY_STEPS[step - 1].label}
         </p>
         <p className="mt-1 min-h-12 text-mist">{CEREMONY_STEPS[step - 1].text}</p>

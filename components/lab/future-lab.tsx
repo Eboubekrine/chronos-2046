@@ -106,7 +106,7 @@ export function FutureLab() {
       <section className="mt-12 flex flex-col gap-8 lg:grid lg:grid-cols-[400px_1fr] lg:grid-rows-[auto_1fr]" aria-labelledby="lab-resources">
         <div className="min-w-0 border border-white/10 bg-void/80 p-4 sm:p-6 max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="lab-resources" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
+            <h2 id="lab-resources" className="font-mono text-xs uppercase tracking-[0.14em] text-mist">
               Ressources
             </h2>
             <p className={cn('font-display text-3xl font-bold tabular-nums', remaining === 0 ? 'text-hope' : 'text-ink')}>
@@ -158,7 +158,7 @@ export function FutureLab() {
                 type="button"
                 onClick={() => changeAlloc({ ...p.alloc })}
                 className={cn(
-                  'min-h-11 border border-white/15 px-3 font-mono text-[11px] uppercase tracking-wider text-mist hover:border-cyan hover:text-cyan',
+                  'min-h-11 border border-white/15 px-3 font-mono text-xs uppercase tracking-wider text-mist hover:border-cyan hover:text-cyan',
                   focusRing,
                 )}
               >
@@ -169,7 +169,7 @@ export function FutureLab() {
               type="button"
               onClick={() => changeAlloc({ ...ZERO_ALLOC })}
               className={cn(
-                'inline-flex min-h-11 items-center gap-1.5 border border-transparent px-3 font-mono text-[11px] uppercase tracking-wider text-mist hover:text-ink',
+                'inline-flex min-h-11 items-center gap-1.5 border border-transparent px-3 font-mono text-xs uppercase tracking-wider text-mist hover:text-ink',
                 focusRing,
               )}
             >
@@ -208,11 +208,11 @@ export function FutureLab() {
           <figure className="relative border border-white/10 bg-deep/40">
             <WorldVisual sim={sim} />
             {!sim.complete && (
-              <p className="absolute left-2 top-2 border border-gold/50 bg-void/90 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-gold">
+              <p className="absolute left-2 top-2 border border-gold/50 bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-wider text-gold">
                 Aperçu intermédiaire · budget non réparti
               </p>
             )}
-            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 border-t border-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-mist sm:text-[11px]">
+            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 border-t border-white/10 px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-mist sm:text-xs">
               <span className="sm:hidden">Diorama fictif · illustration générée</span>
               <span className="max-sm:hidden">Diorama fictif · lecture pédagogique</span>
               <span className="max-sm:hidden">Illustration générée</span>
@@ -229,7 +229,7 @@ export function FutureLab() {
             <dl className="grid gap-x-6 gap-y-2 pb-2 text-sm leading-relaxed sm:grid-cols-2">
               {world.map((l) => (
                 <div key={l.id} className="min-w-0">
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-gold">{l.label}</dt>
+                  <dt className="font-mono text-xs uppercase tracking-wider text-gold">{l.label}</dt>
                   <dd className="text-mist">{l.text}</dd>
                 </div>
               ))}
@@ -244,7 +244,7 @@ export function FutureLab() {
             <p className="mt-3 text-base leading-relaxed text-ink">{summary.join(' ')}</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div className="min-w-0">
-                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-hope">
+                <h3 className="font-mono text-xs uppercase tracking-[0.12em] text-hope">
                   <span aria-hidden="true">▲ </span>Ce que vous gagnez
                 </h3>
                 <ul className="mt-2 list-none space-y-2 p-0 text-sm leading-relaxed">
@@ -252,7 +252,7 @@ export function FutureLab() {
                 </ul>
               </div>
               <div className="min-w-0">
-                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-anomaly">
+                <h3 className="font-mono text-xs uppercase tracking-[0.12em] text-anomaly">
                   <span aria-hidden="true">▼ </span>Ce que vous sacrifiez
                 </h3>
                 <ul className="mt-2 list-none space-y-2 p-0 text-sm leading-relaxed">
@@ -281,7 +281,7 @@ export function FutureLab() {
           ))}
         </ul>
         <div className="mt-6 border-l-2 border-gold pl-5">
-          <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-gold">Arbitrages signalés par le modèle</h3>
+          <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-gold">Arbitrages signalés par le modèle</h3>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed">
             {(used === 0 ? ['Répartissez vos ressources pour voir les conséquences apparaître.'] : sim.notes).map((n) => (
               <li key={n}>{n}</li>
@@ -311,7 +311,7 @@ export function FutureLab() {
             {saved.map((s) => (
               <div key={s.name} className="min-w-0 bg-void p-4 sm:p-6 md:p-8">
                 <h3 className="font-mono text-xs uppercase tracking-widest text-cyan">{s.name}</h3>
-                <p className="mt-2 break-words font-mono text-[11px] leading-relaxed text-mist">
+                <p className="mt-2 break-words font-mono text-xs leading-relaxed text-mist">
                   {LEVER_KEYS.map((k) => `${LEVER_LABELS[k]} ${s.result.alloc[k]}`).join(' · ')}
                 </p>
                 <dl className="mt-6 grid grid-cols-1 gap-y-3 sm:grid-cols-2 sm:gap-x-6">
@@ -334,7 +334,7 @@ export function FutureLab() {
           </div>
           {saved.length === 2 ? (
             <div className="mt-6 max-w-3xl">
-              <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-gold">
+              <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-gold">
                 Comparaison : {saved[0].name} puis {saved[1].name}
               </h3>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed">

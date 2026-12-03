@@ -216,7 +216,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
         </div>
       )}
       {/* Plaque de salle : aplat opaque de la couleur de la salle (texte sombre, contraste ≥ 5,5:1). */}
-      <div className="flex items-center justify-between gap-3 px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-void sm:px-5 md:px-9" style={{ background: accent }}>
+      <div className="flex items-center justify-between gap-3 px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-void sm:px-5 md:px-9" style={{ background: accent }}>
         <span>
           {room.name} · {primary ? 'Défi de mémoire' : 'Défi bonus facultatif'}
         </span>
@@ -226,10 +226,10 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
         <h3 id={titleId} className="font-display text-3xl font-bold leading-tight md:text-4xl">
           {labels.label}
         </h3>
-        <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-mist">{setting}</p>
+        <p className="mt-2 font-mono text-xs uppercase tracking-widest text-mist">{setting}</p>
         {challenge.type !== 'decision' && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{challenge.prompt}</p>}
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist">{labels.instruction}</p>
-        <p className="mt-4 flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-mist">
+        <p className="mt-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-mist">
           <MemorySparks lit={lit} total={total} color={accent} done={solved} />
           <span data-testid="challenge-progress">
             {solved ? 'Mémoire éclairée' : challenge.type === 'timeline' ? `${lit}/${total} bien placés` : `${lit}/${total} renseignés`}
@@ -245,7 +245,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
             <div className="flex gap-3 border-l-2 border-gold bg-void p-4 text-sm leading-relaxed text-ink" data-testid="challenge-hint">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
               <p>
-                <span className="font-mono text-[11px] uppercase tracking-widest text-gold">Indice · </span>
+                <span className="font-mono text-xs uppercase tracking-widest text-gold">Indice · </span>
                 {challenge.hint}
               </p>
             </div>
@@ -273,7 +273,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 {result.explanation}
               </p>
               {result.tradeoffs && solved && (
-                <p className="mt-5 font-mono text-[11px] uppercase tracking-widest text-mist">Ce que chaque position gagne, et ce qu’elle risque</p>
+                <p className="mt-5 font-mono text-xs uppercase tracking-widest text-mist">Ce que chaque position gagne, et ce qu’elle risque</p>
               )}
               {result.tradeoffs && solved && (
                 <ul className="mt-2 space-y-2" aria-label="Compromis de chaque option">
@@ -283,7 +283,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                       <li key={t.optionId} className="border-l-2 bg-deep p-3 text-sm leading-relaxed" style={{ borderColor: t.defensible ? '#50C99A' : '#E9C77B' }}>
                         <p className="font-medium">{option?.text}</p>
                         <p className="mt-1">
-                          <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: t.defensible ? '#50C99A' : '#E9C77B' }}>
+                          <span className="font-mono text-xs uppercase tracking-wider" style={{ color: t.defensible ? '#50C99A' : '#E9C77B' }}>
                             {t.defensible ? '✓ Se défend · ' : '△ Tient mal face à ce contexte · '}
                           </span>
                           {t.text}

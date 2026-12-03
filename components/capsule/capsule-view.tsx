@@ -92,7 +92,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
             CHR
           </text>
         </svg>
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope">
+        <p className="font-mono text-xs uppercase tracking-[0.16em] text-hope">
           <span aria-hidden="true">✓ </span>Temps 5 sur 5 · Capsule scellée
         </p>
         <h2
@@ -135,7 +135,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
         <dl className="mt-10 space-y-8">
           {SECTIONS(capsule).map(([k, v]) => (
             <div key={k} className="border-l border-gold/40 pl-5">
-              <dt className="font-mono text-[11px] uppercase tracking-widest text-gold">{k}</dt>
+              <dt className="font-mono text-xs uppercase tracking-widest text-gold">{k}</dt>
               <dd className="mt-2 whitespace-pre-wrap break-words text-lg leading-relaxed">{v}</dd>
             </div>
           ))}
@@ -147,7 +147,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
       </article>
 
       <section aria-labelledby="capsule-local" className="mt-8 border border-hope/40 bg-hope/5 p-6">
-        <h3 id="capsule-local" className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-hope">
+        <h3 id="capsule-local" className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-hope">
           <Lock className="h-4 w-4" aria-hidden="true" />
           Où est votre capsule ?
         </h3>
@@ -159,7 +159,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
       </section>
 
       <section aria-labelledby="capsule-export" className="mt-8 border border-white/10 p-6">
-        <h3 id="capsule-export" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
+        <h3 id="capsule-export" className="font-mono text-xs uppercase tracking-[0.14em] text-mist">
           Garder une copie
         </h3>
         <p className="mt-2 text-sm text-mist">Le texte est préparé dans votre navigateur : rien n&apos;est envoyé en ligne.</p>

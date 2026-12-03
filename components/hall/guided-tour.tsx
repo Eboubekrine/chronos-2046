@@ -61,7 +61,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
       >
         <div className="w-full max-w-lg border border-cyan/30 bg-deep p-6 md:p-8">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-cyan">
+            <p className="font-mono text-xs uppercase tracking-widest text-cyan">
               Étape {step + 1}/{TOUR.length}
             </p>
             <button

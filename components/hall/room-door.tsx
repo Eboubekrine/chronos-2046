@@ -106,7 +106,7 @@ export function RoomDoor({
             <span className="sr-only">
               {lit} archives restaurées sur {total},
             </span>{' '}
-            <span className="text-[11px] uppercase tracking-wider xl:hidden 2xl:inline" aria-hidden="true">
+            <span className="text-xs uppercase tracking-wider xl:hidden 2xl:inline" aria-hidden="true">
               {visited ? '· visitée' : '· inexplorée'}
             </span>
             <span className="sr-only">{visited ? 'salle visitée' : 'salle inexplorée'}</span>

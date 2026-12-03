@@ -42,13 +42,13 @@ export function IndicatorCard({ indicator: i, alloc }: { indicator: IndicatorRes
         <span className="absolute -top-1 bottom-[-4px] w-px bg-ink/50" style={{ left: '60%' }} />
         <span className="absolute -top-1.5 bottom-[-6px] w-0.5 bg-gold" style={{ left: `${b.base}%` }} />
       </div>
-      <p className="mt-1 font-mono text-[11px] tabular-nums text-mist">
+      <p className="mt-1 font-mono text-xs tabular-nums text-mist">
         Départ {b.base} · moyen dès 35 · solide dès 60
       </p>
 
       <dl className="mt-3 space-y-2 text-sm leading-relaxed">
         <div className="flex gap-2">
-          <dt className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-hope">
+          <dt className="shrink-0 font-mono text-xs uppercase tracking-wider text-hope">
             <span aria-hidden="true">▲ </span>Gagné
           </dt>
           <dd className="min-w-0 text-ink">
@@ -56,7 +56,7 @@ export function IndicatorCard({ indicator: i, alloc }: { indicator: IndicatorRes
           </dd>
         </div>
         <div className="flex gap-2">
-          <dt className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-anomaly">
+          <dt className="shrink-0 font-mono text-xs uppercase tracking-wider text-anomaly">
             <span aria-hidden="true">▼ </span>Perdu
           </dt>
           <dd className="min-w-0 text-ink">

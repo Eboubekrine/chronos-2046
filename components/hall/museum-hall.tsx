@@ -113,7 +113,7 @@ export function MuseumHall() {
                   </p>
                   <p
                     className={cn(
-                      'font-mono text-[11px] uppercase tracking-widest text-ink',
+                      'font-mono text-xs uppercase tracking-widest text-ink',
                       stable && sealed && 'font-semibold',
                     )}
                   >
@@ -152,7 +152,7 @@ export function MuseumHall() {
           className="grid border-t border-white/10 md:grid-cols-3 md:divide-x md:divide-white/10"
         >
           <div className="py-8 md:pr-8">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Restauration des archives</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-mist">Restauration des archives</p>
             <p className="mt-3 font-display text-5xl font-bold tabular-nums" data-testid="hall-count">
               {restoredCount}
               <span className="text-mist">/{total}</span>
@@ -181,7 +181,7 @@ export function MuseumHall() {
           </div>
 
           <div className="border-t border-white/10 py-8 md:border-t-0 md:px-8">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Prochaine découverte recommandée</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-mist">Prochaine découverte recommandée</p>
             {nextArchive ? (
               <Link href={`/exposition/${nextArchive.id}`} className="group mt-3 block">
                 <p className="font-mono text-sm text-gold">{nextArchive.year}</p>
@@ -200,7 +200,7 @@ export function MuseumHall() {
 
           <div className="flex flex-col justify-between gap-6 border-t border-white/10 py-8 md:border-t-0 md:pl-8">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-mist">Visite guidée</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-mist">Visite guidée</p>
               <p className="mt-3 text-sm leading-relaxed text-mist">
                 Cinq étapes pour comprendre le musée, ses symboles et votre mission.
               </p>
@@ -210,7 +210,7 @@ export function MuseumHall() {
         </section>
 
         <nav aria-label="Parcours d'exploration" className="mt-12">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-widest text-mist">Autres espaces du musée</p>
+          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-mist">Autres espaces du musée</p>
           <ul className="grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {OTHER_SPACES.map((l) => (
               <li key={l.href} className="bg-void">

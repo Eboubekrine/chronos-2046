@@ -57,7 +57,7 @@ export function ContenuIntrouvable() {
         </div>
 
         <nav aria-label="Salles du musée" className="mt-14 max-w-4xl">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-widest text-mist">Ou entrez dans une salle</p>
+          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-mist">Ou entrez dans une salle</p>
           <ul className="grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {ROOMS.map((r) => (
               <li key={r.slug} className="bg-void">
@@ -95,7 +95,7 @@ export default function NotFound() {
         <div className="mx-auto flex h-16 max-w-[1440px] items-center px-4 md:px-8">
           <Link href="/musee" className="flex min-h-11 items-center gap-3 text-gold">
             <ChronosMark className="h-8 w-8" />
-            <span className="font-display text-sm font-bold tracking-[0.2em] text-ink">
+            <span className="font-display text-sm font-bold tracking-[0.12em] text-ink">
               CHRONOS<span className="text-cyan"> 2046</span>
             </span>
           </Link>

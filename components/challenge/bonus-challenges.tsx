@@ -14,7 +14,7 @@ export function BonusChallenges({ challenges, room }: { challenges: readonly Cha
   if (challenges.length === 0) return null
   return (
     <div className="mx-auto mt-12 max-w-4xl text-left" data-testid="bonus-challenges">
-      <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-mist">Défis bonus · facultatifs</h3>
+      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-mist">Défis bonus · facultatifs</h3>
       <p className="mt-2 text-sm text-mist">Pour aller plus loin. Ils ne changent rien à ta progression.</p>
       <ul className="mt-4 space-y-3">
         {challenges.map((c) => {
@@ -31,7 +31,7 @@ export function BonusChallenges({ challenges, room }: { challenges: readonly Cha
                 className="flex min-h-12 w-full items-center justify-between gap-4 border border-white/20 bg-deep px-4 py-3 text-left hover:border-white/50"
               >
                 <span>
-                  <span className="font-mono text-[11px] uppercase tracking-widest" style={{ color: room.accent }}>
+                  <span className="font-mono text-xs uppercase tracking-widest" style={{ color: room.accent }}>
                     Bonus ·{' '}
                   </span>
                   {CHALLENGE_TYPE_LABELS[c.type].label}

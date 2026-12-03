@@ -65,7 +65,7 @@ function FullEpilogue({ reduced }: { reduced: boolean }) {
   const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(16px)' })
   return (
     <section aria-labelledby="epilogue-complet" className="mt-16 w-full border-t border-hope/30 pt-12">
-      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-hope">Accomplissement · portail restauré</p>
+      <p className="font-mono text-xs uppercase tracking-[0.14em] text-hope">Accomplissement · portail restauré</p>
       <h2 id="epilogue-complet" className="sr-only">
         Épilogue complet
       </h2>
@@ -149,7 +149,7 @@ export function FinalExperience() {
 
         <div className="w-60 md:w-80">
           <Portal intensity={ratio} state={complete ? 4 : undefined}>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink">
+            <span className="font-mono text-xs uppercase tracking-widest text-ink">
               {complete ? 'Portail restauré' : `${restoredCount}/${total}`}
             </span>
           </Portal>
@@ -186,7 +186,7 @@ export function FinalExperience() {
           <FullEpilogue reduced={reduced} />
         ) : (
           <section aria-labelledby="epilogue-verrou" className="mt-14 max-w-lg border border-dashed border-white/20 p-5 text-left sm:p-6">
-            <h2 id="epilogue-verrou" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
+            <h2 id="epilogue-verrou" className="font-mono text-xs uppercase tracking-[0.14em] text-mist">
               Épilogue complet
             </h2>
             <p className="mt-3 text-mist">
@@ -209,7 +209,7 @@ export function FinalExperience() {
           </section>
         )}
 
-        <p className="mt-10 font-mono text-[11px] text-mist">
+        <p className="mt-10 font-mono text-xs text-mist">
           {restoredCount} archive{restoredCount > 1 ? 's' : ''} · {demoActive ? 'démonstration' : `${missions.length}/${MISSION_IDS.length} missions`} · CHRONOS 2046 — Nuit de l&apos;Info 2026
         </p>
       </div>

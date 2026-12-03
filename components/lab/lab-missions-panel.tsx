@@ -57,7 +57,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 className="font-display text-xl font-bold">{m.title}</h3>
                 {isDone && (
-                  <span className="inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-hope">
+                  <span className="inline-flex items-center gap-1.5 border border-hope/50 px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-hope">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Réussie
                   </span>
                 )}

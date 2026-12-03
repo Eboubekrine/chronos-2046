@@ -47,7 +47,7 @@ export function FragmentsUI({ challenge, answer, onChange, feedback, locked, sol
   return (
     <div className="space-y-6">
       <div className="border bg-void" style={{ borderColor: `${accent}66` }}>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-white/20 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-mist md:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-white/20 px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-mist md:px-6">
           <span className="flex items-center gap-2">
             <FileText className="h-4 w-4" style={{ color: accent }} aria-hidden="true" />
             Archive incomplète{archive ? ` · ${archive.year}` : ''}
@@ -92,7 +92,7 @@ export function FragmentsUI({ challenge, answer, onChange, feedback, locked, sol
                 }}
               >
                 <span className="sr-only">{`Trou ${n} sur ${blanks.length} : `}</span>
-                <span aria-hidden="true" className="font-mono text-[11px]" style={{ color: accent }}>
+                <span aria-hidden="true" className="font-mono text-xs" style={{ color: accent }}>
                   {n}
                 </span>
                 <span>{value ? textOf(value) : <span aria-hidden="true">…………</span>}</span>
@@ -111,7 +111,7 @@ export function FragmentsUI({ challenge, answer, onChange, feedback, locked, sol
       </div>
 
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-widest text-mist" id={`${challenge.id}-tray`}>
+        <p className="font-mono text-xs uppercase tracking-widest text-mist" id={`${challenge.id}-tray`}>
           Fragments retrouvés · chacun ne sert qu’une fois
         </p>
         <div role="group" aria-labelledby={`${challenge.id}-tray`} className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -136,7 +136,7 @@ export function FragmentsUI({ challenge, answer, onChange, feedback, locked, sol
               >
                 <span>{textOf(id)}</span>
                 {slot ? (
-                  <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider" style={{ color: accent }}>
+                  <span className="shrink-0 font-mono text-xs uppercase tracking-wider" style={{ color: accent }}>
                     Trou {blanks.indexOf(slot) + 1}
                   </span>
                 ) : null}
