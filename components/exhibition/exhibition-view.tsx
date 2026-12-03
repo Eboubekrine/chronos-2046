@@ -12,6 +12,7 @@ import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
 import { getChallengesForArchive } from '@/lib/challenge-data'
 import { MemoryChallenge } from '@/components/challenge/memory-challenge'
 import { BonusChallenges } from '@/components/challenge/bonus-challenges'
+import { ScenarioExplorer } from '@/components/scenario3d/scenario-explorer'
 import { cn } from '@/lib/utils'
 
 export function ExhibitionView({ archive }: { archive: Archive }) {
@@ -117,6 +118,8 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             ))}
           </ol>
         </section>
+
+        {fiction && <ScenarioExplorer archiveId={archive.id} title={archive.title} />}
 
         <section className="grid gap-12 border-y border-white/10 py-20 md:grid-cols-[1fr_1.4fr] md:py-28">
           <div>
