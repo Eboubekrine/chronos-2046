@@ -18,7 +18,7 @@ test.describe('G5 : sécurité et reflow', () => {
       if (/content security policy|refused to (load|execute|apply|connect)/i.test(text)) messages.push(text)
     })
 
-    for (const route of ['/musee', '/exposition/grande-muraille-verte', '/labo', '/terre', '/capsule']) {
+    for (const route of ['/musee', '/exposition/grande-muraille-verte', '/labo', '/terre', '/capsule', '/batisseurs']) {
       const response = await openMuseumPage(page, route)
       expect(response?.ok(), route).toBe(true)
       const headers = response!.headers()
@@ -30,7 +30,7 @@ test.describe('G5 : sécurité et reflow', () => {
     expect(messages).toEqual([])
   })
 
-  for (const route of ['/musee', '/exposition/grande-muraille-verte', '/labo', '/terre', '/capsule']) {
+  for (const route of ['/musee', '/exposition/grande-muraille-verte', '/labo', '/terre', '/capsule', '/batisseurs']) {
     test(`agrandissement automatisé du texte à 200 % sans débordement horizontal : ${route}`, async ({ page }, info) => {
       test.skip(info.project.name !== 'desktop', 'contrôle dédié au profil bureau')
       await page.setViewportSize({ width: 720, height: 900 })

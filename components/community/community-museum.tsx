@@ -65,7 +65,7 @@ export function CommunityMuseum() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
         {demoActive() && <div role="note" className="mb-10 border border-gold/50 bg-gold/5 p-5 text-sm"><strong className="text-gold">Mode démonstration</strong> — consultation seulement, aucune écriture réseau.</div>}
         {state === 'loading' && <p role="status" className="mb-10 animate-pulse text-mist">Synchronisation de l’agora…</p>}
         {state === 'unavailable' && <div role="status" className="mb-12 border-l-2 border-coral bg-coral/5 p-5"><p className="font-semibold">L’agora en ligne est momentanément silencieuse.</p><p className="mt-2 text-sm text-mist">Le musée, les défis et votre capsule privée continuent de fonctionner. Aucun contenu de remplacement n’est inventé.</p><button type="button" onClick={() => void refresh()} className="mt-3 min-h-11 text-cyan underline">Réessayer</button></div>}
@@ -98,7 +98,7 @@ export function CommunityMuseum() {
           </div>
           <p role="status" className="mt-6 min-h-6 text-sm text-cyan">{notice}</p>
         </section>
-      </main>
+      </div>
     </div>
   )
 }
