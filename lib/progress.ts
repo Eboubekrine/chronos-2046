@@ -21,6 +21,7 @@ export type { Capsule, LivingState, MissionId, ProgressState } from './progress-
 
 const KEY = 'chronos-2046:progress:v1'
 const LEGACY_KEY = 'chronos-2046-progress' // schéma v0 : lu pour migration, jamais supprimé
+const RESTORATION_SEEN_KEY = 'chronos-2046:restoration-seen' // séquence de restauration (components/hall/use-restoration.ts) : effacée avec la progression
 const DEMO_KEY = 'chronos-2046:demo:v1' // sessionStorage uniquement, jamais fusionné avec la progression réelle
 
 const universe: Universe = {
@@ -111,6 +112,7 @@ export const progressActions = {
     real.reset()
     try {
       safeLocal()?.removeItem(LEGACY_KEY) // sinon l'ancien schéma serait re-migré au prochain chargement
+      safeLocal()?.removeItem(RESTORATION_SEEN_KEY) // une nouvelle progression mérite sa propre séquence à 100 %
     } catch {}
   },
 }
