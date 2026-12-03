@@ -2,7 +2,8 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // CHRONOS est backend-only. L’Admin SDK contourne ces règles : chaque
+    // Base Firestore DÉDIÉE `chronos` (jamais `(default)`, qui appartient aux autres applications).
+    // CHRONOS est backend-only : aucun client n'y accède. L’Admin SDK contourne ces règles : chaque
     // endpoint doit aussi appliquer validation et autorisation côté serveur.
     match /chronos_capsules/{document=**} { allow read, write: if false; }
     match /chronos_commitments/{document=**} { allow read, write: if false; }

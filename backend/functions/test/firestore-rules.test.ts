@@ -10,7 +10,7 @@ describe.skipIf(!hasEmulator)('Firestore backend-only rules', () => {
     if (process.env.GCLOUD_PROJECT && !process.env.GCLOUD_PROJECT.startsWith('demo-')) throw new Error('Production project forbidden')
     env = await initializeTestEnvironment({
       projectId: 'demo-chronos-2046',
-      firestore: { rules: readFileSync('../firestore/firestore.rules', 'utf8') },
+      firestore: { rules: readFileSync('../firestore/chronos.rules', 'utf8') },
     })
   })
   afterAll(async () => env?.cleanup())
