@@ -230,9 +230,6 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
         <div className="flex flex-wrap gap-2" data-intro-controls>
           {scene !== 'mission' && (
             <>
-              <Link href="/musee" onClick={markIntroSeen} className={ENTER_NOW_CLASS} data-testid="intro-enter-now">
-                Entrer directement
-              </Link>
               <button type="button" onClick={() => setSkipped(true)} className={SKIP_CLASS} aria-label="Passer l'introduction">
                 <span className="sm:hidden" aria-hidden="true">Passer</span>
                 <span className="hidden sm:inline" aria-hidden="true">Passer l&apos;introduction</span>
@@ -243,6 +240,9 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
               <button type="button" onClick={onText} className={CONTROL_CLASS}>
                 Version texte
               </button>
+              <Link href="/musee" onClick={markIntroSeen} className={ENTER_NOW_CLASS} data-testid="intro-enter-now">
+                Entrer directement
+              </Link>
             </>
           )}
         </div>

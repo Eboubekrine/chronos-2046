@@ -175,10 +175,10 @@ export function NouakchottExhibition() {
     <FutureChoiceProvider>
       <div className="mx-auto max-w-[1440px] px-4 md:px-8">
         {/* Ouverture */}
-        <section aria-labelledby="nk-titre" className="grid gap-12 pt-12 pb-16 md:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16 lg:pb-24">
+        <section aria-labelledby="nk-titre" className="grid grid-cols-[minmax(0,1fr)] gap-12 pt-12 pb-16 md:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16 lg:pb-24">
           <div>
             <Eyebrow>Exposition · Mauritanie · 2026 → 2046</Eyebrow>
-            <h1 id="nk-titre" className="mt-6 font-display text-6xl font-bold leading-[0.9] tracking-tight sm:text-7xl md:text-8xl lg:text-9xl">
+            <h1 id="nk-titre" className="mt-6 font-display text-5xl font-bold leading-[0.9] tracking-tight min-[360px]:text-6xl sm:text-7xl md:text-8xl lg:text-9xl">
               Nouakchott <span className="text-gold">2046</span>
             </h1>
             <p className="mt-8 max-w-2xl font-display text-2xl leading-snug text-ink md:text-3xl">
