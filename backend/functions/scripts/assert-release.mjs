@@ -15,7 +15,7 @@ if (JSON.stringify(names) !== JSON.stringify(expected)) { console.error('Exports
 for (const name of names) {
   const endpoint = exported[name].__endpoint
   const problems = []
-  if (endpoint?.serviceAccountEmail !== 'chronos-runtime') problems.push(`compte de service ${endpoint?.serviceAccountEmail}`)
+  if (endpoint?.serviceAccountEmail !== 'chronos-runtime@limam-prod.iam.gserviceaccount.com') problems.push(`compte de service ${endpoint?.serviceAccountEmail}`)
   if (JSON.stringify(endpoint?.region) !== '["europe-west1"]') problems.push(`région ${JSON.stringify(endpoint?.region)}`)
   if (endpoint?.minInstances !== 0 || endpoint?.maxInstances !== 3) problems.push('instances min/max')
   if (problems.length) { console.error(`${name} : ${problems.join(', ')}`); process.exit(1) }

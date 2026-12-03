@@ -80,7 +80,7 @@ describe('index Firestore (sept index composites + TTL)', () => {
 
 describe('Functions : compte de service dédié et plafonds', () => {
   it('chronos-runtime, jamais le compte par défaut', () => {
-    expect(FUNCTION_OPTIONS.serviceAccount).toBe('chronos-runtime')
+    expect(FUNCTION_OPTIONS.serviceAccount).toBe('chronos-runtime@limam-prod.iam.gserviceaccount.com')
   })
   it('région et plafonds de coût approuvés', () => {
     expect(FUNCTION_OPTIONS).toMatchObject({ region: 'europe-west1', minInstances: 0, maxInstances: 3, memory: '256MiB', timeoutSeconds: 30, concurrency: 40 })
