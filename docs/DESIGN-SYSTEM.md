@@ -42,6 +42,8 @@ Supprimé : étiquettes mono de 10–11 px à 0,25–0,4 em (aspect « HUD de sc
 
 Variantes autorisées : destructive = `btn btn-secondary text-mist hover:text-anomaly` ; démonstration = contour or. Le bouton « Valider » du Memory Challenge garde la couleur de sa salle (identité) sur la forme `.btn`.
 
+Les libellés d’action sont explicites et n’ajoutent pas de flèche décorative. Les flèches restent réservées aux relations temporelles et aux commandes qui expriment réellement une direction (globe, précédent/suivant).
+
 Composants React existants : `StatusBadge`, `ImageNote`, `Eyebrow`, `Portal`, `Motif` (`components/chronos/primitives.tsx`), `Dialog` (`components/chronos/dialog.tsx`).
 
 ## 4. Navigation

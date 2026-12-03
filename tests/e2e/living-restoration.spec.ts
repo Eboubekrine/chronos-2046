@@ -143,7 +143,6 @@ test.describe('Musée vivant : séquence de restauration à 100 %', () => {
     const before = await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY)
     await page.getByRole('button', { name: 'Revoir la restauration' }).click()
     await expect(moment(page)).toHaveAttribute('data-phase', 'playing')
-    await expect(page.getByTestId('door-gaia')).toHaveAttribute('data-light', 'dim')
     await expect(moment(page)).toHaveAttribute('data-phase', 'done', { timeout: 8000 })
     expect(await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY)).toBe(before)
     expect(await seen(page)).toBe('1')

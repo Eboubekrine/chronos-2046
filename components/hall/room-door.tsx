@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import type { Room } from '@/lib/museum-data'
 import { Motif } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
@@ -86,7 +85,6 @@ export function RoomDoor({
           >
             {room.name}
           </span>
-          <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-mist transition group-hover:text-ink" aria-hidden="true" />
         </span>
         <span className="block text-xs leading-snug text-mist">{room.domain}</span>
         <span className="mt-2 flex items-center justify-between gap-2">

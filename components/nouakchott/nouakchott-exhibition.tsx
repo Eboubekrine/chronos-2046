@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { Eyebrow, StatusBadge } from '@/components/chronos/primitives'
 import {
   FUTURE_LABEL,
@@ -144,7 +143,6 @@ function ThemeSection({ theme }: { theme: NkTheme }) {
               {theme.levers.map((l) => (
                 <li key={l} className="flex gap-3 text-base leading-relaxed md:text-lg">
                   <span aria-hidden="true" className="mt-1 font-mono text-sm text-hope">
-                    →
                   </span>
                   <span>{l}</span>
                 </li>
@@ -286,7 +284,6 @@ export function NouakchottExhibition() {
                       <span className="block font-display text-xl font-semibold text-ink group-hover:text-gold md:text-2xl">{n.label}</span>
                       <span className="font-semibold mt-1 block text-xs uppercase tracking-[0.1em] text-mist">{n.note}</span>
                     </span>
-                    <ArrowRight className="h-5 w-5 shrink-0 text-gold transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
                   </Link>
                 </li>
               ))}

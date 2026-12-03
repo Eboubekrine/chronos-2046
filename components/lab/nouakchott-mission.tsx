@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowRight, CheckCircle2, Minus, Plus, RotateCcw } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Minus, Plus, RotateCcw } from 'lucide-react'
 import { Eyebrow } from '@/components/chronos/primitives'
 import {
   ASSUMPTIONS, EMPTY_PLAN, INVESTMENT_HINTS, INVESTMENT_KEYS, INVESTMENT_LABELS, NOUAKCHOTT_ENGINE_VERSION, PLAN_BUDGET, PLAN_PRESETS,
@@ -104,7 +104,7 @@ export function NouakchottMission() {
               href="/nouakchott-2046"
               className={cn('inline-flex min-h-11 items-center gap-2 py-2 text-cyan underline underline-offset-4 hover:text-ink', focusRing)}
             >
-              Découvrir l&apos;exposition Nouakchott 2046 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Découvrir l&apos;exposition Nouakchott 2046
             </Link>
             {done && (
               <p className="flex items-center gap-2 text-hope">

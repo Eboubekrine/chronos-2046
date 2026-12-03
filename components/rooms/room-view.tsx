@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { blurProps } from '@/lib/image-placeholders'
 import Link from 'next/link'
-import { ArrowRight, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { ROOMS, archivesByRoom, type Room } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
 import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
@@ -168,7 +168,7 @@ export function RoomView({ room }: { room: Room }) {
             <span className="mt-2 block font-display text-3xl font-bold group-hover:text-cyan md:text-5xl">{prevRoom.name}</span>
           </Link>
           <Link href={`/salles/${nextRoom.slug}`} className="group border-l border-white/10 py-10 pl-4 text-right">
-            <span className="font-semibold text-xs uppercase tracking-widest text-mist">Salle suivante →</span>
+            <span className="font-semibold text-xs uppercase tracking-widest text-mist">Salle suivante</span>
             <span className="mt-2 block font-display text-3xl font-bold group-hover:text-cyan md:text-5xl">{nextRoom.name}</span>
           </Link>
         </nav>
@@ -184,7 +184,7 @@ function RestoreState({ restored, color }: { restored: boolean; color: string })
     </span>
   ) : (
     <span className="font-semibold inline-flex items-center gap-2 text-xs uppercase tracking-widest text-mist group-hover:text-ink">
-      Restaurer l&apos;archive <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      Restaurer l&apos;archive
     </span>
   )
 }

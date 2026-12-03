@@ -225,7 +225,7 @@ test.describe('Hall : accessibilité', () => {
     const dialog = page.getByRole('dialog', { name: 'Le portail central' })
     await expect(dialog).toBeVisible()
     await expect(dialog).toHaveAttribute('aria-modal', 'true')
-    await expect(dialog.getByRole('button', { name: 'Suivant →' })).toBeFocused()
+    await expect(dialog.getByRole('button', { name: 'Suivant' })).toBeFocused()
     const inside = () => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab')
@@ -237,7 +237,7 @@ test.describe('Hall : accessibilité', () => {
 
     // Navigation d'étape en étape jusqu'à la sortie vers la première salle.
     await trigger.click()
-    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Suivant →' }).click()
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Suivant' }).click()
     await expect(page.getByText('Étape 5/5')).toBeVisible()
     const start = page.getByRole('link', { name: /Commencer par/ })
     await expect(start).toBeFocused()

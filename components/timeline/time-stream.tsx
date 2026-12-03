@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowRight, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, getArchive, getRoom, type Archive, type RoomSlug } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
@@ -509,7 +509,7 @@ function EventCard({
       <span className="font-semibold mt-3 flex items-center justify-between gap-2 text-xs uppercase tracking-widest text-mist">
         <span>{restored ? '✓ Restaurée' : 'Fragment non restauré'}</span>
         <span className="flex items-center gap-1 text-ink group-hover:text-cyan">
-          Aperçu <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          Aperçu
         </span>
       </span>
     </button>
@@ -621,7 +621,7 @@ function EventPreview({
           href={expositionHref(archive)}
           className="btn btn-primary mt-6"
         >
-          Ouvrir l&apos;exposition <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          Ouvrir l&apos;exposition
         </Link>
       </div>
     </div>

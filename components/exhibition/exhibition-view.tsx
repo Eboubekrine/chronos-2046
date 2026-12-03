@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { blurProps } from '@/lib/image-placeholders'
 import Link from 'next/link'
 import { useState } from 'react'
-import { ArrowUpRight, ExternalLink } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { ARCHIVES, getArchive, getRoom, type Archive } from '@/lib/museum-data'
 import { progressActions, useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
@@ -190,7 +190,6 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
                     <Link href={`/exposition/${r.id}`} className="group flex items-baseline gap-3 border-b border-white/10 pb-3">
                       <span className={cn('font-mono text-sm', r.status === 'fiction' ? 'text-hope' : 'text-gold')}>{r.year}</span>
                       <span className="flex-1 group-hover:text-cyan">{r.title}</span>
-                      <ArrowUpRight className="h-4 w-4 text-mist" aria-hidden="true" />
                     </Link>
                   </li>
                 )
@@ -202,7 +201,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             <ul className="mt-6 space-y-4">
               {[...archive.actions, ...room.actions.slice(0, 1)].map((a) => (
                 <li key={a} className="flex gap-3 text-lg leading-relaxed">
-                  <span className="text-hope" aria-hidden="true">→</span>
+                  <span className="text-hope" aria-hidden="true">•</span>
                   {a}
                 </li>
               ))}

@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { getArchive, type Archive } from '@/lib/museum-data'
 import { constatLabel, type EarthRegion, type EarthSource } from './earth-data'
 
@@ -38,7 +37,6 @@ function ArchiveLinks({ ids, fiction }: { ids?: string[]; fiction: boolean }) {
             className="font-semibold inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
           >
             {fiction ? 'Exposition fictive' : 'Exposition'} : {a.title}
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </li>
       ))}
@@ -59,7 +57,6 @@ export function RegionConstats({ region }: { region: EarthRegion }) {
           className="font-semibold mt-6 inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-wider text-cyan underline underline-offset-2 hover:text-ink"
         >
           Exposition : Nouakchott 2046, deux futurs possibles
-          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>
       )}
     </>

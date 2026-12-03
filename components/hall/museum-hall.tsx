@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
+import { Compass } from 'lucide-react'
 import { ARCHIVES, ROOMS, archivesByRoom } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
@@ -99,11 +99,10 @@ export function MuseumHall() {
                 {nextArchive ? (
                   <Link href={`/exposition/${nextArchive.id}`} className="btn btn-primary">
                     {restoredCount === 0 ? 'Commencer la visite' : 'Continuer la visite'}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 ) : (
                   <Link href="/final" className="btn btn-primary">
-                    Lire l&apos;épilogue complet <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    Lire l&apos;épilogue complet
                   </Link>
                 )}
                 <TourLauncher />
@@ -214,13 +213,12 @@ export function MuseumHall() {
                 <p className="font-mono text-sm text-gold">{nextArchive.year}</p>
                 <p className="mt-1 font-display text-2xl font-bold leading-tight group-hover:text-cyan">
                   {nextArchive.title}
-                  <ArrowUpRight className="ml-1 inline h-5 w-5" aria-hidden="true" />
                 </p>
                 <StatusBadge status={nextArchive.status} className="mt-3" />
               </Link>
             ) : (
               <Link href="/final" className="mt-3 block font-display text-2xl font-bold text-hope hover:text-ink">
-                L&apos;épilogue complet vous attend →
+                L&apos;épilogue complet vous attend
               </Link>
             )}
           </div>
@@ -252,7 +250,6 @@ export function MuseumHall() {
                 <Link href={l.href} className="group flex h-full min-h-11 flex-col gap-2 p-6 hover:bg-deep">
                   <span className="flex items-center justify-between gap-3 font-display text-xl font-bold group-hover:text-gold">
                     {l.t}
-                    <ArrowUpRight className="h-4 w-4 text-mist group-hover:text-gold" aria-hidden="true" />
                   </span>
                   <span className="text-sm text-mist">{l.d}</span>
                 </Link>

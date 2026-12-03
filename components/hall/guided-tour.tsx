@@ -98,7 +98,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
                 onClick={() => setStep(step + 1)}
                 className="btn btn-primary"
               >
-                Suivant →
+                Suivant
               </button>
             ) : (
               <Link

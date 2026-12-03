@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { ARCHIVES, ROOMS, TOTAL_ARCHIVES, formatCoords, getRoom, getArchive, type Archive, type Continent, type RoomSlug } from '@/lib/museum-data'
 import { Eyebrow, StatusBadge } from '@/components/chronos/primitives'
 import { MissionTracker } from '@/components/chronos/trackers'
@@ -141,7 +141,7 @@ const SelectedArchive = memo(function SelectedArchive({ archive }: { archive: Ar
         href={`/exposition/${archive.id}`}
         className="font-semibold mt-4 inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-widest text-cyan underline underline-offset-4 hover:text-ink"
       >
-        Ouvrir l&apos;exposition <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        Ouvrir l&apos;exposition
       </Link>
     </div>
   )

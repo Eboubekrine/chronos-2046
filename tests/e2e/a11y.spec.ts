@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/musee', '/salles/gaia', '/salles/vita', '/exposition/grande-muraille-verte', '/flux', '/labo', '/terre', '/archives-humaines', '/capsule', '/passeport', '/final', '/batisseurs']
+const ROUTES = ['/musee', '/salles/gaia', '/salles/vita', '/exposition/grande-muraille-verte', '/flux', '/labo', '/terre', '/archives-humaines', '/capsule', '/passeport', '/final', '/batisseurs', '/administration/chronos', '/nouakchott-2046', '/catalogue']
 
 test.describe('axe : aucune violation critique ou sérieuse (WCAG 2.2 AA, règles axe)', () => {
   for (const route of ROUTES) {

@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { ROOMS } from '@/lib/museum-data'
 import { cn } from '@/lib/utils'
 import { DOOR_COUNT, type Restoration } from './use-restoration'
@@ -116,7 +115,6 @@ export function RestorationMoment({
             )}
           >
             Ouvrir l&apos;épilogue
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
         </div>
       </div>

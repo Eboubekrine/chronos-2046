@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { communityApi, communityConfigured, demoActive } from '@/lib/community/api'
 import type { CapsulePublic, CommitmentPublic, CommunityStats, ScenarioPublic } from '@/lib/community/contracts'
 import { ReportControl } from './report-control'
@@ -69,7 +68,7 @@ export function CommunityMuseum() {
           <h1 className="mt-5 max-w-4xl font-display text-5xl font-semibold leading-[.95] sm:text-7xl md:text-8xl">Les bâtisseurs<br /><span className="text-gold">de demain</span></h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-mist">Un espace collectif où les intentions de 2026 attendent la lumière de la modération avant de rejoindre la mémoire publique.</p>
           <div className="mt-9 flex flex-wrap gap-4">
-            <a href="#contribuer" className="btn btn-primary">Déposer une trace <ArrowUpRight className="size-4" aria-hidden="true" /></a>
+            <a href="#contribuer" className="btn btn-primary">Déposer une trace</a>
             <Link href="/capsule" className="inline-flex min-h-12 items-center border border-white/20 px-6 text-sm text-ink">Ma capsule privée reste sur cet appareil</Link>
           </div>
         </div>

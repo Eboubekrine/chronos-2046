@@ -1,8 +1,8 @@
 # Audit UI/UX et corrections — CHRONOS 2046
 
-_2026-12-03. Périmètre : toutes les routes de l'application (musée, salles, expositions, flux, Future Lab, Nouakchott 2046, Terre 2046, archives humaines, capsule, passeport, épilogue, catalogue, bâtisseurs, administration, erreurs). Point de départ : commit `4b3003c`. Commits de correction : `47e9461` → `db0e33a` (voir § 4)._
+_2026-12-03. Périmètre : toutes les routes de l'application (musée, salles, expositions, flux, Future Lab, Nouakchott 2046, Terre 2046, archives humaines, capsule, passeport, épilogue, catalogue, bâtisseurs, administration, erreurs). Point de départ : commit `4b3003c`. Corrections : commits `47e9461` à `db0e33a`, puis passe finale Phase 1 (voir § 4)._
 
-Méthode : captures pleine page à 1440, 768, 390 et 320 px (`scripts/capture-review.mjs`), avant (`artifacts/visual-review/redesign-before/`, 69 captures) et après (`artifacts/visual-review/redesign-after/`, 68 captures), inspection visuelle, relevé des classes dans le code (comptages ci-dessous obtenus par `grep`), mesure du débordement horizontal et des erreurs console sur chaque route et chaque largeur.
+Méthode : captures pleine page à 1440, 768, 390 et 320 px (`scripts/capture-review.mjs`), avant (`artifacts/visual-review/redesign-before/`, 68 captures) et après (`artifacts/visual-review/redesign-after/`, 68 captures), inspection visuelle, relevé des classes dans le code (comptages ci-dessous obtenus par `grep`), mesure du débordement horizontal et des erreurs console sur chaque route et chaque largeur.
 
 ## 1. Constat de départ
 
@@ -25,6 +25,7 @@ L'interface était déjà cohérente (fond sombre, palette approuvée, mise en p
 | A13 | Images : sources PNG de 1,6 à 2,1 Mo ; 48 variantes pré-générées jamais utilisées ; images optimisées servies avec `max-age=0` ; pas de placeholder | Haute (performance) | docs/PERF.md § 9 |
 | A14 | Métadonnée `generator: v0.app` dans chaque page : signale publiquement un site généré | Faible | `app/layout.tsx` |
 | A15 | Page Nouakchott 2046 (nouvelle) : 17 px de débordement à 320 px | Haute (détecté par test) | `tests/e2e/nouakchott.spec.ts` |
+| A16 | Flèches décoratives répétées dans les boutons et liens, alors que leurs libellés sont déjà explicites | Faible | hall, salles, frise, Terre, communauté, visite guidée |
 
 Non retenu : changer les teintes approuvées (identité du musée, docs/04, 32 couleurs codées en dur et tests de contraste). La sobriété est obtenue par l'usage (§ 2).
 
@@ -47,6 +48,7 @@ Non retenu : changer les teintes approuvées (identité du musée, docs/04, 32 c
 | A13 | Masters WebP 25–245 Ko (public/images : 20 Mo → 1,5 Mo), placeholders flous, `Cache-Control` 30 jours sur `/images/*`, variantes inutilisées supprimées | `c0316f0` |
 | A14 | Métadonnée supprimée | `c0316f0` |
 | A15 | Colonne `minmax(0,1fr)` et titre de 48 px sous 360 px | `e2ca421` |
+| A16 | Flèches d’ornement retirées des actions et liens ; les flèches fonctionnelles restent réservées à la chronologie, au globe et aux commandes précédent/suivant | passe finale Phase 1 |
 
 ## 3. Parcours vérifiés après correction
 
