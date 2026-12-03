@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { Lightbulb, Sparkles, Eye, Info } from 'lucide-react'
+import { Cog, Eye, FileText, Info, Lightbulb, Route, ScanLine, Scale, Sparkles, type LucideIcon } from 'lucide-react'
 import {
   CHALLENGE_TYPE_LABELS,
   correctAnswer,
@@ -10,6 +10,7 @@ import {
   isAnswerComplete,
   presentationOrder,
   type Challenge,
+  type ChallengeType,
   type ChallengeAnswer,
   type DecisionAnswer,
   type EvaluationResult,
@@ -29,6 +30,7 @@ import { FragmentsUI } from './fragments'
 import { InnovationUI } from './innovation'
 import { TimelineUI } from './timeline'
 import { MemorySparks, answeredCount, feedbackKey } from './parts'
+import { playRestorationFlight } from './restoration'
 
 /** Après ce nombre d'essais manqués, le chemin « voir la réponse » est mis en avant. */
 export const MISSES_BEFORE_REVEAL_PROMPT = 3
@@ -42,6 +44,15 @@ type Props = {
   mode: 'primary' | 'bonus'
   /** Appelé une seule fois, à la réussite (ou quand la solution est affichée), jamais avant. */
   onSolved?: (outcome: ChallengeOutcome) => void
+}
+
+/** Mise en scène propre à chaque famille (présentation seulement : le moteur et les consignes restent ceux de `lib/challenges`). */
+const FAMILY: Record<ChallengeType, { Icon: LucideIcon; setting: string }> = {
+  'fact-or-fiction': { Icon: ScanLine, setting: 'Console de scan : chaque fragment temporel passe sous le scanner, un à la fois.' },
+  fragments: { Icon: FileText, setting: 'Salle des archives : un document a perdu des morceaux. Retrouve-les pour le compléter.' },
+  timeline: { Icon: Route, setting: 'Atelier du fil : des souvenirs sont déconnectés. Rallume le fil qui les relie.' },
+  innovation: { Icon: Cog, setting: 'Atelier du mécanisme : les pièces sont démontées. Reconnecte chaque élément à sa fonction.' },
+  decision: { Icon: Scale, setting: 'Salle du Conseil : une décision à prendre, avec ses gains et ses risques.' },
 }
 
 function initialAnswer(challenge: Challenge): ChallengeAnswer {
@@ -68,6 +79,8 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
   const [outcome, setOutcome] = useState<null | 'solved' | 'revealed'>(null)
   const [announcement, setAnnouncement] = useState('')
   const panel = useRef<HTMLDivElement>(null)
+  const section = useRef<HTMLElement>(null)
+  const played = useRef(false)
   const [focusTick, setFocusTick] = useState(0)
   const reduced = useReducedMotion()
 
@@ -80,6 +93,15 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
   useEffect(() => {
     if (focusTick > 0) panel.current?.focus()
   }, [focusTick])
+
+  // Animation de restauration : un seul déclenchement, jamais en mouvement réduit (le sceau statique suffit), jamais bloquante.
+  useEffect(() => {
+    if (!primary || outcome === null || played.current) return
+    played.current = true
+    section.current?.setAttribute('data-restoration', reduced ? 'static' : 'played')
+    if (reduced) return
+    return playRestorationFlight(panel.current, accent)
+  }, [outcome, primary, reduced, accent])
 
   const announce = useCallback((message: string) => {
     setAnnouncement((prev) => (prev === message ? `${message}​` : message))
@@ -96,6 +118,10 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
     if (locked) return
     const res = evaluate(challenge, answer)
     if (res.correct) {
+      // Retours conservés à la réussite : liens du schéma allumés, explications par élément lisibles.
+      const keys: Record<string, string> = {}
+      for (const id of Object.keys(res.items ?? {})) keys[id] = feedbackKey(challenge, answer, id)
+      setChecked(keys)
       finish('solved', res)
       return
     }
@@ -158,8 +184,10 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
           : 'Il manque encore un élément'
   const emphasizeReveal = misses >= MISSES_BEFORE_REVEAL_PROMPT && !locked
 
+  const { Icon, setting } = FAMILY[challenge.type]
   return (
     <section
+      ref={section}
       aria-labelledby={titleId}
       data-testid="memory-challenge"
       data-challenge-id={challenge.id}
@@ -168,39 +196,38 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
       data-outcome={outcome ?? 'open'}
       className="relative isolate overflow-hidden border bg-deep text-left transition-shadow duration-1000"
       style={{
-        borderColor: `${accent}66`,
-        boxShadow: solved ? `0 0 70px -18px ${accent}, inset 0 0 60px -30px ${accent}` : 'none',
+        borderColor: solved ? accent : `${accent}66`,
+        boxShadow: solved ? `0 0 60px -20px ${accent}` : 'none',
       }}
     >
       <Motif motif={room.motif} color={accent} className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.14]" />
-      {solved && (
-        <div aria-hidden="true" data-testid="archive-restoration-signal" className="pointer-events-none absolute inset-0 -z-[5] overflow-hidden">
-          {[0, 1, 2].map((ring) => (
-            <span
-              key={ring}
-              className={cn(
-                'absolute left-1/2 top-20 aspect-square -translate-x-1/2 rounded-full border opacity-30',
-                !reduced && 'animate-enter',
-              )}
-              style={{
-                width: `${9 + ring * 8}rem`,
-                borderColor: accent,
-                animationDelay: `${ring * 140}ms`,
-                boxShadow: ring === 0 ? `0 0 55px ${accent}55` : undefined,
-              }}
-            />
-          ))}
-          <span className="absolute inset-x-0 top-20 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
+      {/* La salle gagne en lumière : aplat de sa couleur qui se pose, puis un passage de lumière unique sur la plaque. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-[5] transition-opacity duration-[1800ms]"
+        style={{ background: accent, opacity: solved ? 0.07 : 0 }}
+      />
+      {solved && primary && !reduced && (
+        <div aria-hidden="true" data-testid="archive-restoration-signal" className="pointer-events-none absolute inset-0 -z-[4] overflow-hidden">
+          <span
+            className="absolute inset-y-0 left-0 w-1/3 [animation:chronos-sweep_1.6s_cubic-bezier(.4,0,.2,1)_0.1s_1_both]"
+            style={{ background: `linear-gradient(90deg, transparent, ${accent}33, transparent)` }}
+          />
         </div>
       )}
-      <div className="p-4 sm:p-5 md:p-9">
-        <p className="font-mono text-xs uppercase tracking-[0.25em]" style={{ color: accent }}>
+      {/* Plaque de salle : aplat opaque de la couleur de la salle (texte sombre, contraste ≥ 5,5:1). */}
+      <div className="flex items-center justify-between gap-3 px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-void sm:px-5 md:px-9" style={{ background: accent }}>
+        <span>
           {room.name} · {primary ? 'Défi de mémoire' : 'Défi bonus facultatif'}
-        </p>
-        <h3 id={titleId} className="mt-3 font-display text-3xl font-bold leading-tight md:text-4xl">
+        </span>
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </div>
+      <div className="p-4 sm:p-5 md:p-9">
+        <h3 id={titleId} className="font-display text-3xl font-bold leading-tight md:text-4xl">
           {labels.label}
         </h3>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{challenge.prompt}</p>
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-mist">{setting}</p>
+        {challenge.type !== 'decision' && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{challenge.prompt}</p>}
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist">{labels.instruction}</p>
         <p className="mt-4 flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-mist">
           <MemorySparks lit={lit} total={total} color={accent} done={solved} />
@@ -246,7 +273,10 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 {result.explanation}
               </p>
               {result.tradeoffs && solved && (
-                <ul className="mt-4 space-y-2" aria-label="Compromis de chaque option">
+                <p className="mt-5 font-mono text-[11px] uppercase tracking-widest text-mist">Ce que chaque position gagne, et ce qu’elle risque</p>
+              )}
+              {result.tradeoffs && solved && (
+                <ul className="mt-2 space-y-2" aria-label="Compromis de chaque option">
                   {result.tradeoffs.map((t) => {
                     const option = challenge.type === 'decision' ? challenge.options.find((o) => o.id === t.optionId) : undefined
                     return (
@@ -254,7 +284,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                         <p className="font-medium">{option?.text}</p>
                         <p className="mt-1">
                           <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: t.defensible ? '#50C99A' : '#E9C77B' }}>
-                            {t.defensible ? '✓ Choix défendable · ' : '△ Compromis trop fragile ici · '}
+                            {t.defensible ? '✓ Se défend · ' : '△ Tient mal face à ce contexte · '}
                           </span>
                           {t.text}
                         </p>
@@ -264,8 +294,11 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 </ul>
               )}
               {solved && primary && (
-                <p className="mt-4 text-sm text-mist" data-testid="challenge-restored-note">
-                  L’archive est rendue à la mémoire de l’humanité.
+                <p className="mt-4 flex items-start gap-2 border-t border-white/10 pt-4 text-sm text-ink/90" data-testid="challenge-restored-note">
+                  <span aria-hidden="true" className="mt-1 h-3 w-3 shrink-0 rotate-45" style={{ background: '#E9C77B', boxShadow: '0 0 10px #E9C77B' }} />
+                  <span data-testid="archive-restoration-seal">
+                    Archive rallumée : le fragment rejoint le compteur de mémoire et la salle {room.name} retrouve sa lumière. L’archive est rendue à la mémoire de l’humanité.
+                  </span>
                 </p>
               )}
             </div>
