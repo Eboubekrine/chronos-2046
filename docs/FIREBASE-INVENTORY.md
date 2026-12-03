@@ -21,3 +21,14 @@ Périmètre : métadonnées de configuration de `limam-prod` (projet n° `341624
 - La configuration source des déploiements existants n’est pas récupérable par Firebase CLI ; l’inventaire se limite aux ressources effectivement déployées et aux APIs de configuration en lecture seule.
 
 Les règles et index de `backend/firestore/` sont exclusivement destinés à l’émulateur et à la revue. Ils ne figurent pas dans `firebase.json`, afin qu’un déploiement `functions:chronos` ne puisse pas écraser les règles partagées.
+
+## Addendum 2026-12-03 (relecture en lecture seule)
+
+- La Web App **`chronos-2046`** existe désormais (`1:341624285020:web:43aec6e8d2d7888544c399`) ; l'application `limam-prod` reste présente. App Check : configs présentes mais **sans clé de site** pour `chronos-2046` (non enregistrée).
+- Authentification : e-mail/mot de passe, **anonyme et Google activés** ; téléphone et MFA désactivés ; domaines autorisés inchangés (aucun domaine Vercel). Clé API navigateur sans restriction de référent.
+- Toujours 49 fonctions (codebase `default`, sans label de codebase), 49 index, aucun nom/index `chronos*`, App Check `UNENFORCED` pour Firestore, Authentication et Storage.
+- Règles Firestore (version du 2026-11-08) et Storage relues : aucun accès basé sur « connecté » seul ; refus par défaut.
+- Secret Manager et Billing Budgets : **API désactivées**. Compte de service d'exécution des fonctions existantes : compte Compute par défaut, rôle `Editor`.
+- **Décisions d'architecture approuvées (2026-12-03)** : base Firestore dédiée `chronos`, compte de service `chronos-runtime`, App Check reCAPTCHA Enterprise, secret `CHRONOS_CURSOR_SECRET`. Aucune de ces ressources n'existe encore en production (relevé en lecture seule : une seule base `(default)`, un seul compte de service Firebase Admin, aucun rôle personnalisé).
+- Les anciennes sections « collections `chronos_*` » ci-dessus décrivent l'inventaire initial ; les huit collections vivent désormais **dans la base `chronos`**, pas dans `(default)`, et les règles/index de la base par défaut ne sont jamais modifiés.
+- Analyse complète, checklist et recommandations : [RELEASE-READINESS.md](RELEASE-READINESS.md).

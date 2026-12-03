@@ -1,6 +1,6 @@
 # CHRONOS 2046 — État du projet
 
-_Mis à jour le 2026-12-02._
+_Mis à jour le 2026-12-03._
 
 ## Statuts du projet (v1.2, 2026-12-02)
 
@@ -333,3 +333,15 @@ Conditions : build de production local, Lighthouse 12, Chromium 159, mobile, **m
 - **Non vérifié / bloqué par autorisation** : aucune Web App `chronos-2046` n’existe ; aucune configuration Vercel/secret/origine/modérateur de production ; aucun smoke test réel ; aucune règle/index/IAM/Auth/App Check modifié ; aucun déploiement. Checklist et rollback : `docs/COMMUNITY-OPERATIONS.md`.
 - **Commande préparée mais non exécutée** : `firebase deploy --only functions:chronos --project limam-prod`.
 - **Conformité** : B1 reste ouvert et séparé. Aucun push, déploiement public, dépense ou soumission au concours.
+
+### Sécurité finale et préparation de la production — architecture approuvée (2026-12-03) — implémenté et testé localement ; **déploiement NO-GO tant que la checklist n'est pas exécutée sur autorisation**
+
+- **Livrable** : [RELEASE-READINESS.md](RELEASE-READINESS.md) v2 (décision, validation des défauts, base dédiée, IAM minimal, authentification, constats F-01 à F-21, **checklist numérotée de 21 étapes**, smoke tests S-1 à S-17, retour arrière, budget). [COMMUNITY-OPERATIONS.md](COMMUNITY-OPERATIONS.md) mis à jour.
+- **Architecture approuvée implémentée** : base Firestore dédiée **`chronos`** sans repli sur la base par défaut (`db()` seul accès ; tests d'architecture ; mutation détectée) ; compte de service **`chronos-runtime`** fixé dans le code et vérifié dans le manifeste ; règles de refus total, **7 index + TTL** dans `backend/firestore/chronos.*` ; configuration de déploiement Firestore séparée qui ne vise que la base `chronos` ; `firebase.json` ne contient que le codebase `chronos`.
+- **Défauts de l'audit précédent validés par tests** (6/6) et **deux nouveaux trouvés et corrigés** : `firebase.json` excluait `lib/` (le code compilé n'aurait pas été envoyé — confirmé par simulation du paquetage de la CLI) ; lecture de l'IP client non fiable. Contrôles par mutation : uid dans la clé de limitation, première entrée d'`X-Forwarded-For`, base par défaut — tous détectés.
+- **Tests réels** : racine typecheck 0, lint 0, Vitest 314/314 ; backend `check` vert ; émulateurs **47/47** (API complète sur la base nommée, projet `demo-chronos-2046`) ; Playwright Chromium desktop + mobile **409 réussis, 19 ignorés conditionnellement, 0 échec** ; clone propre `--frozen-lockfile` + build de production OK ; `pnpm audit --prod` sans vulnérabilité (racine et backend) ; historique Git (97 commits) sans secret.
+- **Authentification** : CHRONOS n'utilise **ni Anonymous ni Google** (e-mail/mot de passe pour les modérateurs seulement). Les frontends SHF hébergés (35 fichiers JS lus) n'y recourent pas non plus (jeton personnalisé). Le frontend de l'application « tournoi » n'est pas hébergé sur ce projet : **sa méthode de connexion est inconnue**, donc la désactivation reste une décision de son propriétaire. Rien modifié.
+- **Commits locaux** (non poussés) : `9644ef7` CSP, `a116343` garde Vercel, `a121f9c` packaging, `64ad9e1` base dédiée + App Check + IP, un commit de test, un commit de documentation.
+- **Non vérifié (production)** : tout test de production ; acceptation des index ; **lecture de l'IP client derrière Cloud Run (S-13, bloquant avant ouverture)** ; permission `firebaseauth.users.get` suffisante (S-12) ; build Vercel avec `pnpm@12.3.4` ; comportement du premier commit contenant `vercel.json`. Firefox/WebKit, lecteur d'écran et zoom natif non faits.
+- **Aucune action de production** : aucun déploiement, push, ressource créée, API activée, IAM ou paramètre Authentication modifié ; inspection en lecture seule uniquement. **B1 reste ouvert et distinct** : aucune soumission au concours.
+- **Prochaine étape** : le responsable autorise et exécute la checklist § 9 de RELEASE-READINESS (budget, base, règles/index, compte de service, secret, App Check, Vercel, déploiement, smoke tests).

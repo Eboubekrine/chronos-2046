@@ -1,58 +1,55 @@
 # Exploitation de la communauté CHRONOS
 
+> **Référence de production : [RELEASE-READINESS.md](RELEASE-READINESS.md)** (décision GO/NO-GO, checklist numérotée, smoke tests, retour arrière, budget). Ce document couvre le développement local et l'exploitation courante.
+
+## Architecture (approuvée 2026-12-03)
+
+- Projet partagé `limam-prod` ; **base Firestore dédiée `chronos`** (jamais la base par défaut) ; compte de service d'exécution **`chronos-runtime`** ; codebase Functions `chronos` (11 fonctions `chronos*`, `europe-west1`) ; App Check reCAPTCHA Enterprise ; secret `CHRONOS_CURSOR_SECRET` ; frontend Vercel.
+- Les collections sont les huit `chronos_*` de `src/constants.ts`. Tout accès aux données passe par `db()` (`backend/functions/src/database.ts`) ; un test interdit tout autre appel à `getFirestore`.
+- Accès client refusé partout (`backend/firestore/chronos.rules`) ; seules les Functions (Admin SDK) lisent et écrivent.
+
 ## Développement local
 
-Les tests doivent toujours utiliser un projet dont l’identifiant commence par `demo-` :
+Tests toujours sur un projet `demo-*` :
 
 ```bash
-pnpm --dir backend/functions typecheck
-pnpm --dir backend/functions lint
-pnpm --dir backend/functions test
-pnpm --dir backend/functions test:emulator
+pnpm --dir backend/functions check          # typecheck, ESLint, tests unitaires, build, assert-release
+pnpm --dir backend/functions test:emulator  # + émulateurs Firestore/Auth : API complète sur la base `chronos`, règles
 ```
 
-Le script `assert-demo-project.mjs` refuse explicitement `limam-prod`. Les règles locales refusent toute lecture/écriture client sur les huit collections CHRONOS, même pour un utilisateur portant un claim générique `admin`.
+`scripts/assert-demo-project.mjs` refuse `limam-prod`. Le test d'intégration `api.emulator.test.ts` vérifie, sur la base nommée de l'émulateur : écriture dans `chronos` et **rien** dans la base par défaut, idempotence, limitation de débit (5/h/IP, non contournable par des comptes anonymes ni par un `X-Forwarded-For` falsifié), mode démo, modération (non-modérateur et faux claim `admin` refusés), pagination signée. Les règles refusent tout accès client aux huit collections.
 
-## Approbations encore requises
+## Configuration
 
-- Enregistrer la Web App `chronos-2046` et fournir ses valeurs publiques Vercel ; aucune clé de service n’est utilisée dans le frontend.
-- Autoriser le domaine Vercel final dans Auth/App Check/CORS.
-- Créer et stocker `CHRONOS_CURSOR_SECRET` via le gestionnaire de secrets Firebase.
-- Définir `CHRONOS_ALLOWED_ORIGINS` avec les origines exactes, jamais `*`.
-- Désigner explicitement les modérateurs dans `chronos_moderators/{uid}` ; aucun utilisateur existant ne reçoit ce droit automatiquement.
-- Revoir les index proposés et l’intégration aux règles partagées avant tout déploiement séparé de règles/index.
-- Confirmer IAM, quotas, budget/alertes et service account d’exécution.
+| Nom | Nature | Où | Rôle |
+|---|---|---|---|
+| `CHRONOS_CURSOR_SECRET` | **secret** | Secret Manager | HMAC des curseurs de pagination |
+| `CHRONOS_ALLOWED_ORIGINS` | config | `backend/functions/.env.limam-prod` (non versionné) | origines CORS exactes, jamais `*` ; absent = tout refusé |
+| `CHRONOS_APP_CHECK_APP_IDS` | config (publique) | idem | applications dont les jetons App Check sont acceptés ; absent = toute écriture refusée |
+| `CHRONOS_CLIENT_IP_FROM_END` | config (optionnelle) | idem | position de l'IP client depuis la fin de `X-Forwarded-For` (1 à 5, défaut 1), à régler après le smoke test S-13 |
+| `NEXT_PUBLIC_*` | publiques | Vercel | RELEASE-READINESS § 9, étape 18 |
 
-## Checklist avant déploiement
+## Modérateurs
 
-1. Refaire l’inventaire des fonctions et confirmer l’absence des onze noms `chronos*`.
-2. TypeScript, ESLint, tests unitaires, règles émulateur, build frontend et parcours Playwright verts.
-3. Audit de dépendances production sans vulnérabilité haute/critique.
-4. Vérifier App Check avec l’application CHRONOS réelle en observation, puis décider séparément d’un enforcement ; ne pas changer l’enforcement global des applications existantes.
-5. Vérifier CORS et CSP sur l’URL Vercel finale.
-6. Tester un visiteur sans compte, un utilisateur Firebase ordinaire et un modérateur CHRONOS explicite.
-7. Confirmer `minInstances=0`, `maxInstances=3`, 256 MiB, 30 s, concurrence 40 ; observer invocations et lectures/écritures avant toute hausse.
-8. Faire approuver le changement, sauvegarder l’inventaire et identifier la révision précédente.
+Aucun utilisateur n'a le droit par défaut. Un modérateur = compte Authentication e-mail/mot de passe **et** document `chronos_moderators/{uid}` avec `active: true` **dans la base `chronos`**. Le claim `admin` des autres applications ne donne aucun droit ici. Révocation : `active=false`.
 
-Commande préparée, **à ne pas exécuter sans autorisation** :
+## Déploiement (sur autorisation uniquement)
 
 ```bash
-firebase deploy --only functions:chronos --project limam-prod
+firebase deploy --only firestore --config firebase.firestore-chronos.json --project limam-prod   # règles, index, TTL de la base chronos (la base doit exister)
+firebase deploy --only functions:chronos --project limam-prod                                     # Functions
 ```
 
-Ne jamais lancer `firebase deploy` sans `--only functions:chronos`. Les règles et index ne sont pas inclus dans cette commande.
+Ne jamais lancer `firebase deploy` sans `--only`, ni avec `--force`. `firebase.json` ne contient que le codebase `chronos` ; la configuration Firestore est dans un fichier séparé qui ne vise que la base `chronos`. La Firebase CLI **crée** une base absente lors d'un déploiement Firestore : créer la base d'abord (RELEASE-READINESS § 9, étape 5).
 
-## Smoke tests de production proposés
+## Exploitation
 
-- Health check : nom/région corrects, aucune donnée interne.
-- GET publics : uniquement `approved`, limite ≤ 24, curseur altéré refusé.
-- Création : consentement absent refusé ; App Check absent refusé ; même clé d’idempotence = même contribution `pending`.
-- Auth ordinaire : aucun accès modération/suppression.
-- Modérateur CHRONOS : approbation, statistique agrégée et log d’audit atomiques.
-- Signalement puis suppression : contenu retiré, log conservé, statistique décrémentée.
-- Mode démo : aucune requête d’écriture.
-- Panne backend : le musée, la progression et la capsule privée restent utilisables.
+- Surveiller : invocations des 11 fonctions, lectures et écritures de la base `chronos`, métriques App Check de `chronos-2046`, alertes de budget (5, 10 et 20 $).
+- Ne pas relever `maxInstances` (3), la concurrence (40) ni les limites de débit sans mesures.
+- Contenu indésirable : suppression par l'endpoint modérateur (journal conservé).
+- Si le backend est indisponible : le musée, la progression et la capsule privée restent utilisables (aucune dépendance).
+- Coupure d'urgence et retour arrière : RELEASE-READINESS § 11.
 
-## Retour arrière
+## Smoke tests de production
 
-Ne supprimer et ne redéployer aucune fonction tierce. Conserver le commit/tag et la liste des révisions avant publication. En cas de défaut : bloquer les origines CHRONOS, revenir au dernier commit backend validé puis redéployer **uniquement** `functions:chronos`. Si les fonctions doivent être désactivées ou supprimées, une autorisation destructive distincte et la liste exacte des onze cibles sont requises. Les contributions restent en Firestore jusqu’à une décision explicite de conservation/suppression.
+RELEASE-READINESS § 10 (S-1 à S-17). **S-13 (IP client et limitation derrière Cloud Run) est bloquant avant l'ouverture au public.**
