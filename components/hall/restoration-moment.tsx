@@ -5,7 +5,7 @@ import { DOOR_COUNT, type Restoration } from './use-restoration'
 
 /**
  * Bandeau de conclusion du Musée vivant, présent à 100 % entre l'en-tête du hall et les portes.
- * - Pendant la séquence (≈ 5 s) : légende de la salle qui s'allume, pastilles des six salles, et un seul bouton
+ * - Pendant la séquence (≈ 3 s) : légende de la salle qui s'allume, pastilles des six salles, et un seul bouton
  *   « Passer la séquence » (Échap fonctionne aussi). Rien ne bloque : la page reste utilisable.
  * - Ensuite, et à chaque visite suivante : « Portail restauré » et l'invitation « Ouvrir l'épilogue ».
  *   Le même bouton devient « Revoir la restauration » : le focus clavier ne se perd donc jamais.
@@ -71,13 +71,8 @@ export function RestorationMoment({
             <h2 id="restoration-titre" className="font-display text-3xl font-bold leading-tight md:text-4xl">
               {playing ? 'Les salles se rallument.' : 'Portail restauré.'}
             </h2>
-            <p
-              className={cn(
-                'max-w-xl text-sm leading-relaxed text-mist transition-opacity duration-700',
-                playing ? 'opacity-0' : 'opacity-100',
-              )}
-            >
-              Les {total} mémoires sont reconnectées : le flux vers 2046 est stable.
+            <p className={cn('max-w-xl text-sm leading-relaxed text-mist', playing && 'sr-only')}>
+              Les {total} mémoires sont reconnectées.
             </p>
           </div>
         </div>
@@ -102,18 +97,8 @@ export function RestorationMoment({
               </button>
             )
           )}
-          {/* L'invitation vers l'épilogue est mise en scène : elle se découvre à la fin de la séquence. */}
-          <Link
-            href="/final"
-            tabIndex={playing ? -1 : undefined}
-            aria-hidden={playing || undefined}
-            className={cn(
-              'group inline-flex min-h-12 items-center gap-3 bg-hope px-7 py-3.5 text-xs font-semibold uppercase tracking-widest text-void',
-              'shadow-[0_0_0_1px_rgb(80_201_154),0_0_44px_-6px_rgb(80_201_154_/_0.65)]',
-              'transition-[opacity,transform,visibility] duration-1000 hover:bg-ink',
-              playing ? 'invisible translate-y-3 opacity-0' : 'visible translate-y-0 opacity-100',
-            )}
-          >
+          {/* L'invitation vers l'épilogue est atteignable dès le début : aucune attente. */}
+          <Link href="/final" className="btn btn-primary">
             Ouvrir l&apos;épilogue
           </Link>
         </div>

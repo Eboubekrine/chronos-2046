@@ -4,14 +4,11 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Dialog } from '@/components/chronos/dialog'
 import { Eyebrow } from '@/components/chronos/primitives'
 import { progressActions, useProgress } from '@/lib/progress'
-import { useReducedMotion } from '@/lib/motion'
-import type { Capsule } from '@/lib/progress'
-import { SealingCeremony } from './capsule-ceremony'
 import { CapsuleForm } from './capsule-form'
 import { CapsuleView } from './capsule-view'
 import { EMPTY_DRAFT, MAX_ANSWER, buildCapsule, missingAnswers, sealAnnouncement, type AnswerKey, type Draft } from './capsule-text'
 
-type Mode = 'idle' | 'composing' | 'ceremony'
+type Mode = 'idle' | 'composing'
 
 const fieldLabels: Record<AnswerKey, string> = { problem: 'première', innovation: 'deuxième', action: 'troisième' }
 
@@ -35,13 +32,11 @@ const useStorageAvailable = () => useSyncExternalStore(noopSubscribe, probeStora
 
 export function TimeCapsule() {
   const { capsule } = useProgress()
-  const reduced = useReducedMotion()
   const storageOk = useStorageAvailable()
 
   const [mode, setMode] = useState<Mode>('idle')
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [errors, setErrors] = useState<AnswerKey[]>([])
-  const [sealed, setSealed] = useState<Capsule | null>(null)
   const [fresh, setFresh] = useState(false) // la capsule vient d'être scellée : le focus va au résultat
   const [confirmErase, setConfirmErase] = useState(false)
   const [announcement, setAnnouncement] = useState({ text: '', n: 0 })
@@ -71,11 +66,6 @@ export function TimeCapsule() {
     setDraft((d) => ({ ...d, [key]: value }))
   }
 
-  const finish = () => {
-    setFresh(true)
-    setMode('idle')
-  }
-
   const seal = () => {
     const missing = missingAnswers(draft)
     setErrors(missing)
@@ -86,14 +76,13 @@ export function TimeCapsule() {
       )
       return
     }
-    // Enregistrement immédiat : la capsule et la mission « capsule » ne dépendent pas de l'animation.
+    // Enregistrement immédiat, puis affichage direct de la capsule : aucun écran intermédiaire.
     const c = buildCapsule(draft)
     progressActions.sealCapsule(c)
-    setSealed(c)
     setDraft(EMPTY_DRAFT)
-    announce(sealAnnouncement(c.code, !reduced, storageOk))
-    if (reduced) finish()
-    else setMode('ceremony')
+    announce(sealAnnouncement(c.code, false, storageOk))
+    setFresh(true)
+    setMode('idle')
   }
 
   const startNew = () => {
@@ -114,7 +103,6 @@ export function TimeCapsule() {
   const erase = () => {
     progressActions.clearCapsule() // archives, salles et autres missions sont conservées
     setConfirmErase(false)
-    setSealed(null)
     setFresh(false)
     setErrors([])
     setMode('idle')
@@ -137,8 +125,7 @@ export function TimeCapsule() {
           Écrivez à <span className="text-cyan">2046</span>
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-mist">
-          Trois questions, une lettre scellée sur cet appareil. Elle n&apos;est envoyée nulle part : le voyage vers 2046 est symbolique, et c&apos;est à
-          vous de la garder.
+          Trois questions, une lettre scellée sur cet appareil. Elle n&apos;est envoyée nulle part : le voyage vers 2046 est symbolique.
         </p>
       </section>
 
@@ -150,9 +137,7 @@ export function TimeCapsule() {
       )}
 
       <div className="relative mt-14">
-        {mode === 'ceremony' && sealed ? (
-          <SealingCeremony capsule={sealed} onDone={finish} />
-        ) : shown ? (
+        {shown ? (
           <CapsuleView
             capsule={shown}
             focusOnMount={fresh}
@@ -181,8 +166,7 @@ export function TimeCapsule() {
               Effacer votre capsule ?
             </h2>
             <p className="mt-4 text-mist">
-              Votre capsule sera supprimée de cet appareil. Vos archives restaurées, vos salles visitées et vos autres missions sont conservées.
-              Cette action est définitive : exportez d&apos;abord votre capsule si vous voulez la garder.
+              Elle sera supprimée de cet appareil (le reste de votre progression est conservé). Exportez-la d&apos;abord si vous voulez la garder.
             </p>
             <div className="mt-8 flex flex-wrap justify-end gap-3">
               <button

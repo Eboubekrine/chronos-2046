@@ -40,8 +40,7 @@ export function LabMissionsPanel({ alloc, onAnnounce }: { alloc: Alloc; onAnnoun
         Missions du laboratoire
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist">
-        Quatre défis facultatifs, évalués par le moteur sur votre répartition actuelle. Plusieurs solutions existent pour chacun.
-        Ils ne modifient pas la progression du musée : seule l&apos;enregistrement d&apos;un futur valide accomplit la mission du Laboratoire.
+        Quatre défis facultatifs sur votre répartition actuelle. Ils ne modifient pas la progression du musée.
       </p>
       <p className="font-semibold mt-2 text-xs uppercase tracking-wider text-mist">
         {done.length} sur {LAB_MISSIONS.length} réussies

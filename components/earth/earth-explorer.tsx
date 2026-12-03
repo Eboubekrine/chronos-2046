@@ -262,9 +262,8 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
           Terre <span className="text-cyan">2046</span>
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">
-          Faites tourner le globe, filtrez les archives et faites glisser la Lentille temporelle pour comparer des faits
-          datés d’aujourd’hui avec des futurs imaginés en 2046. Les premiers sont sourcés ; les seconds sont des scénarios
-          fictifs, jamais des prévisions.
+          Faits sourcés d’aujourd’hui et futurs imaginés en 2046 (scénarios fictifs, jamais des prévisions) : faites tourner le globe
+          et glissez la Lentille temporelle pour les comparer.
         </p>
         <a
           href="#liste-archives"

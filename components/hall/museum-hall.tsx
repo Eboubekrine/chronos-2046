@@ -91,9 +91,8 @@ export function MuseumHall() {
                 Le Hall des <span className="text-gold">mémoires</span>
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/85">
-                Ce musée rassemble les réussites de l&apos;humanité entre 2006 et 2046 : des faits historiques vérifiés
-                et des futurs possibles, toujours signalés comme fiction. Les archives se sont effacées. Entrez dans une
-                salle, relevez le défi de chaque archive et rallumez le musée.
+                Les réussites de l&apos;humanité entre 2006 et 2046 : faits vérifiés et futurs imaginés, toujours
+                signalés. Relevez le défi de chaque archive pour rallumer le musée.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 {nextArchive ? (
@@ -175,7 +174,7 @@ export function MuseumHall() {
       <div className="mx-auto max-w-[1440px] px-4 pb-24 md:px-8">
         <section
           aria-label="Progression et visite"
-          className="grid border-t border-white/10 md:grid-cols-3 md:divide-x md:divide-white/10"
+          className="grid border-t border-white/10 md:grid-cols-2 md:divide-x md:divide-white/10"
         >
           <div className="py-8 md:pr-8">
             <p className="font-semibold text-xs uppercase tracking-widest text-mist">Restauration des archives</p>
@@ -198,16 +197,10 @@ export function MuseumHall() {
                 style={{ width: `${percent}%`, background: cfg.tone }}
               />
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-mist">
-              <span className="font-semibold text-ink">
-                {cfg.label} · {cfg.range}.
-              </span>{' '}
-              {cfg.ambient}
-            </p>
           </div>
 
-          <div className="border-t border-white/10 py-8 md:border-t-0 md:px-8">
-            <p className="font-semibold text-xs uppercase tracking-widest text-mist">Prochaine découverte recommandée</p>
+          <div className="border-t border-white/10 py-8 md:border-t-0 md:pl-8">
+            <p className="font-semibold text-xs uppercase tracking-widest text-mist">Prochaine archive</p>
             {nextArchive ? (
               <Link href={`/exposition/${nextArchive.id}`} className="group mt-3 block">
                 <p className="font-mono text-sm text-gold">{nextArchive.year}</p>
@@ -223,27 +216,10 @@ export function MuseumHall() {
             )}
           </div>
 
-          <div className="border-t border-white/10 py-8 md:border-t-0 md:pl-8">
-            <p className="label">Comment visiter</p>
-            <ol className="mt-3 space-y-3 text-sm leading-relaxed text-ink/85">
-              <li className="flex gap-3">
-                <span className="font-mono text-gold">1</span>
-                <span>Choisissez une salle et ouvrez une archive : faits sourcés ou futurs imaginés, toujours étiquetés.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="font-mono text-gold">2</span>
-                <span>Relevez son défi de mémoire pour la restaurer. Essais illimités, sans chronomètre.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="font-mono text-gold">3</span>
-                <span>Construisez votre 2046 dans le Future Lab, puis scellez une capsule pour demain.</span>
-              </li>
-            </ol>
-          </div>
         </section>
 
         <nav aria-label="Parcours d'exploration" className="mt-12">
-          <p className="font-semibold mb-4 text-xs uppercase tracking-widest text-mist">Autres espaces du musée</p>
+          <p className="font-semibold mb-4 text-xs uppercase tracking-widest text-mist">Explorer aussi</p>
           <ul className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {OTHER_SPACES.map((l) => (
               <li key={l.href} className="bg-void">

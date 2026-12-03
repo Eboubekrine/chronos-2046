@@ -46,13 +46,13 @@ type Props = {
   onSolved?: (outcome: ChallengeOutcome) => void
 }
 
-/** Mise en scène propre à chaque famille (présentation seulement : le moteur et les consignes restent ceux de `lib/challenges`). */
-const FAMILY: Record<ChallengeType, { Icon: LucideIcon; setting: string }> = {
-  'fact-or-fiction': { Icon: ScanLine, setting: 'Console de scan : chaque fragment temporel passe sous le scanner, un à la fois.' },
-  fragments: { Icon: FileText, setting: 'Salle des archives : un document a perdu des morceaux. Retrouve-les pour le compléter.' },
-  timeline: { Icon: Route, setting: 'Atelier du fil : des souvenirs sont déconnectés. Rallume le fil qui les relie.' },
-  innovation: { Icon: Cog, setting: 'Atelier du mécanisme : les pièces sont démontées. Reconnecte chaque élément à sa fonction.' },
-  decision: { Icon: Scale, setting: 'Salle du Conseil : une décision à prendre, avec ses gains et ses risques.' },
+/** Icône propre à chaque famille (présentation seulement : le moteur et les consignes restent ceux de `lib/challenges`). */
+const FAMILY: Record<ChallengeType, { Icon: LucideIcon }> = {
+  'fact-or-fiction': { Icon: ScanLine },
+  fragments: { Icon: FileText },
+  timeline: { Icon: Route },
+  innovation: { Icon: Cog },
+  decision: { Icon: Scale },
 }
 
 function initialAnswer(challenge: Challenge): ChallengeAnswer {
@@ -184,7 +184,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
           : 'Il manque encore un élément'
   const emphasizeReveal = misses >= MISSES_BEFORE_REVEAL_PROMPT && !locked
 
-  const { Icon, setting } = FAMILY[challenge.type]
+  const { Icon } = FAMILY[challenge.type]
   return (
     <section
       ref={section}
@@ -225,7 +225,6 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
         <h3 id={titleId} className="font-display text-3xl font-bold leading-tight md:text-4xl">
           {labels.label}
         </h3>
-        <p className="font-semibold mt-2 text-xs uppercase tracking-widest text-mist">{setting}</p>
         {challenge.type !== 'decision' && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{challenge.prompt}</p>}
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist">{labels.instruction}</p>
         <p className="font-semibold mt-4 flex items-center gap-3 text-xs uppercase tracking-widest text-mist">
@@ -296,7 +295,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 <p className="mt-4 flex items-start gap-2 border-t border-white/10 pt-4 text-sm text-ink/90" data-testid="challenge-restored-note">
                   <span aria-hidden="true" className="mt-1 h-3 w-3 shrink-0 rotate-45" style={{ background: '#E9C77B' }} />
                   <span data-testid="archive-restoration-seal">
-                    Archive rallumée : le fragment rejoint le compteur de mémoire et la salle {room.name} retrouve sa lumière. L’archive est rendue à la mémoire de l’humanité.
+                    Archive restaurée : la salle {room.name} retrouve sa lumière.
                   </span>
                 </p>
               )}
@@ -313,8 +312,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 aria-disabled={!complete}
                 aria-describedby={complete ? undefined : infoId}
                 data-testid="challenge-validate"
-                className="btn min-h-12 px-6 text-void hover:brightness-110 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
-                style={{ background: accent }}
+                className="btn btn-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
               >
                 Valider
               </button>
@@ -326,9 +324,9 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 }}
                 aria-disabled={hint}
                 data-testid="challenge-hint-button"
-                className="min-h-12 border border-white/30 px-5 text-sm hover:border-white/70 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:border-white/30"
+                className="btn btn-secondary aria-disabled:cursor-default aria-disabled:opacity-60"
               >
-                {hint ? 'Indice affiché' : 'Besoin d’un indice ?'}
+                {hint ? 'Indice affiché' : 'Indice'}
               </button>
               <button
                 type="button"
@@ -346,10 +344,10 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
             </div>
             <p id={infoId} className="mt-4 max-w-3xl text-sm leading-relaxed text-mist" data-testid="challenge-info">
               {emphasizeReveal
-                ? `Plusieurs essais déjà : c’est normal, certains fragments sont durs à remettre. Tu peux voir la réponse${primary ? ' et restaurer l’archive' : ''}, avec son explication, quand tu veux. `
-                : 'Essais illimités, sans pénalité, sans limite de temps. '}
+                ? `Plusieurs essais déjà : c’est normal. Tu peux voir la réponse${primary ? ' et restaurer l’archive' : ''}, avec son explication. `
+                : 'Essais illimités, sans pénalité ni chronomètre. '}
               {!complete && 'Valider s’active quand ta réponse est complète. '}
-              {!emphasizeReveal && primary && 'Si tu préfères, tu peux à tout moment voir la réponse et restaurer l’archive : personne n’est bloqué.'}
+              {!emphasizeReveal && primary && 'Tu peux aussi voir la réponse et restaurer l’archive.'}
             </p>
           </div>
         )}

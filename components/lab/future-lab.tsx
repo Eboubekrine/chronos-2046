@@ -69,9 +69,9 @@ export function FutureLab() {
   }
 
   const hint = validation.ok
-    ? 'Budget complet : vous pouvez enregistrer ce futur.'
+    ? 'Budget complet : enregistrez ce futur.'
     : remaining > 0
-      ? `Répartissez encore ${remaining} ${remaining > 1 ? 'unités' : 'unité'} pour pouvoir enregistrer (budget exactement égal à ${BUDGET}).`
+      ? `Répartissez encore ${remaining} ${remaining > 1 ? 'unités' : 'unité'} (total exact : ${BUDGET}).`
       : validation.errors[0]
   const status = message || (remaining === 0 ? `Budget de ${BUDGET} unités entièrement réparti.` : '')
 
@@ -84,21 +84,15 @@ export function FutureLab() {
             Future <span className="text-hope">Lab</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-mist">
-            Vous disposez de {BUDGET} unités de ressources à répartir entre six leviers pour façonner 2046. Chaque choix a des
-            conséquences. Aucun futur n&apos;est parfait.
+            Répartissez {BUDGET} unités entre six leviers pour façonner 2046. Chaque choix a un coût.
           </p>
         </div>
         <div role="note" className="border border-gold/40 bg-gold/5 p-4 text-sm leading-relaxed text-gold">
           <p className="flex gap-3">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Simulation fictive et pédagogique. Les formules sont volontairement simplifiées pour illustrer des arbitrages :
-              ce n&apos;est pas une prédiction scientifique.
+              Simulation fictive et pédagogique : un modèle simplifié pour illustrer des arbitrages, pas une prédiction.
             </span>
-          </p>
-          <p className="mt-2 pl-7 text-gold/90">
-            Rien ici ne dit ce qui arrivera : le modèle montre seulement ce que chaque choix gagne et sacrifie selon des hypothèses
-            simplifiées (voir « Hypothèses et limites » plus bas).
           </p>
         </div>
       </section>
@@ -146,11 +140,6 @@ export function FutureLab() {
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-mist">
-            Chaque curseur va de 0 à {BUDGET}. Le budget total est partagé : quand il est épuisé, retirez des unités d&apos;un levier
-            pour en ajouter à un autre.
-          </p>
-
           <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Répartitions prédéfinies">
             {PRESETS.map((p) => (
               <button
@@ -259,9 +248,6 @@ export function FutureLab() {
                 </ul>
               </div>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-mist">
-              Lecture d&apos;un modèle fictif : chaque indicateur se lit séparément, il n&apos;existe aucun score global ni prédiction.
-            </p>
           </div>
         </div>
       </section>
@@ -271,8 +257,7 @@ export function FutureLab() {
           Six indicateurs, six compromis
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist">
-          Aucun score global : un futur se lit indicateur par indicateur, car améliorer l&apos;un coûte souvent à un autre. Modèle
-          pédagogique fictif, version {ENGINE_VERSION}.
+          Aucun score global : améliorer un indicateur coûte souvent à un autre. Modèle fictif, version {ENGINE_VERSION}.
         </p>
         <ul className="mt-8 grid list-none gap-x-8 gap-y-7 p-0 md:grid-cols-2 xl:grid-cols-3">
           {sim.indicators.map((i) => (
@@ -341,7 +326,6 @@ export function FutureLab() {
                   <li key={r.key}>{r.text}</li>
                 ))}
               </ul>
-              <p className="mt-3 text-sm text-mist">Chaque ligne se lit séparément : un gain sur un indicateur peut en coûter sur un autre.</p>
             </div>
           ) : (
             <p className="mt-4 text-sm text-mist">Modifiez vos choix et enregistrez un second futur pour les comparer.</p>

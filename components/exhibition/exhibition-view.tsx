@@ -75,6 +75,13 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             {archive.title}
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/80">{archive.summary}</p>
+          {!done && (
+            <div className="mt-8">
+              <a href="#restore-title" className="btn btn-primary">
+                Relever le défi
+              </a>
+            </div>
+          )}
           {fiction && (
             <p className="mt-6 max-w-2xl border-l-2 border-hope pl-4 text-sm text-hope">
               Ce récit est un scénario prospectif imaginé par le musée. Il ne décrit pas un événement réel et ne constitue
@@ -133,16 +140,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             >
               {done
                 ? `Mémoire reconnectée. ${restoredCount}/${total} fragments restaurés.`
-                : 'Ce fragment est endommagé. Relève le défi pour le rendre à la mémoire de l’humanité.'}
+                : 'Ce fragment est endommagé. Relève le défi pour le restaurer.'}
             </p>
             <p className="font-semibold mt-3 text-xs uppercase tracking-widest text-mist" data-testid="exhibit-room-count">
               Salle {room.name} · {roomCount.lit}/{roomCount.total} archives restaurées
             </p>
-            {!done && (
-              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-mist">
-                Toute l’exposition reste lisible librement : le défi n’est jamais un verrou sur le savoir, seulement la clé de la restauration.
-              </p>
-            )}
 
             {primary && (!done || solvedHere) && (
               <div className="mx-auto mt-10 max-w-4xl">
@@ -151,13 +153,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             )}
             {!primary && !done && (
               <div className="mt-8">
-                <p className="mx-auto max-w-xl text-sm text-mist">Aucun défi n’est disponible pour cette archive : tu peux la restaurer directement.</p>
-                <button
-                  type="button"
-                  onClick={restore}
-                  className="mt-4 min-h-12 px-8 py-3 font-display text-sm font-bold uppercase tracking-[0.12em] text-void transition hover:brightness-110"
-                  style={{ background: tone }}
-                >
+                <button type="button" onClick={restore} className="btn btn-primary">
                   Restaurer l&apos;archive
                 </button>
               </div>

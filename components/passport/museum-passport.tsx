@@ -2,18 +2,16 @@
 
 import Link from 'next/link'
 import { useRef, useState, useSyncExternalStore } from 'react'
-import { ARCHIVES, ROOMS, getArchive, getRoom } from '@/lib/museum-data'
+import { ARCHIVES, ROOMS, getRoom } from '@/lib/museum-data'
 import { demoActions, progressActions, useDemoMode, useProgress, type MissionId } from '@/lib/progress'
 import { ChronosMark, Eyebrow } from '@/components/chronos/primitives'
 import { Dialog } from '@/components/chronos/dialog'
 import { DemoBanner } from '@/components/passport/demo-banner'
-import { MISSION_IDS } from '@/lib/progress-core'
 import { cn } from '@/lib/utils'
 
-// Clés réellement utilisées par lib/progress.ts (affichées pour que le visiteur sache où sont ses données).
+// Clé réellement utilisée par lib/progress.ts (affichée pour que le visiteur sache où sont ses données).
 const PROGRESS_KEY = 'chronos-2046:progress:v1'
 const LEGACY_PROGRESS_KEY = 'chronos-2046-progress'
-const DEMO_KEY = 'chronos-2046:demo:v1'
 
 const MISSIONS: { id: MissionId; title: string; text: string; href: string }[] = [
   { id: 'intro', title: 'Premier saut', text: 'Traverser le portail vers 2046', href: '/' },
@@ -53,14 +51,8 @@ export function MuseumPassport() {
   // Mode démonstration : actif tant que l'état de session contient des archives restaurées.
   // L'état affiché est alors celui de la démonstration ; la progression réelle n'est jamais modifiée.
   const demoActive = demo.restoredCount > 0
-  const { restored, restoredCount, total, remaining, visitedRooms, missions, capsule, percent, isRestored } = demoActive ? demo : real
-  const recent = [...restored].reverse().slice(0, 4)
-  const exploration = Math.round(
-    ((total > 0 ? restoredCount / total : 0) * 0.6 +
-      (visitedRooms.length / ROOMS.length) * 0.2 +
-      (missions.length / MISSION_IDS.length) * 0.2) *
-      100,
-  )
+  const { restoredCount, total, remaining, visitedRooms, missions, capsule, percent, isRestored } = demoActive ? demo : real
+  const nextArchive = ARCHIVES.find((a) => !isRestored(a.id))
 
   const doReset = () => {
     progressActions.reset()
@@ -79,13 +71,22 @@ export function MuseumPassport() {
           <h1 className="mt-4 font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-8xl">
             Passeport <span className="text-gold">temporel</span>
           </h1>
-          <p className="mt-6 max-w-xl text-mist">
-            Aucun compte requis : votre progression est conservée sur cet appareil, dans ce navigateur.
-          </p>
+          <p className="mt-6 max-w-xl text-mist">Aucun compte : votre progression reste sur cet appareil.</p>
+          <div className="mt-6">
+            {nextArchive ? (
+              <Link href={`/exposition/${nextArchive.id}`} className="btn btn-primary">
+                {restoredCount === 0 ? 'Commencer la visite' : 'Continuer la visite'}
+              </Link>
+            ) : (
+              <Link href="/final" className="btn btn-primary">
+                Ouvrir l&apos;épilogue
+              </Link>
+            )}
+          </div>
         </div>
         <div className="text-left md:text-right">
-          <p className="font-semibold text-xs uppercase tracking-widest text-mist">Exploration globale</p>
-          <p className="font-display text-7xl font-bold tabular-nums text-cyan">{exploration}%</p>
+          <p className="font-semibold text-xs uppercase tracking-widest text-mist">Restauration</p>
+          <p className="font-display text-7xl font-bold tabular-nums text-cyan">{percent}%</p>
         </div>
       </section>
 
@@ -119,11 +120,6 @@ export function MuseumPassport() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-10 break-all font-mono text-xs tracking-[0.12em] text-mist/70" aria-hidden="true">
-              {'P<CHR<<2026<<2046<<'}
-              {String(restoredCount).padStart(2, '0')}
-              {'<<MEMOIRE<<HUMANITE<<<<<<'}
-            </p>
           </div>
         </div>
 
@@ -190,61 +186,26 @@ export function MuseumPassport() {
         </ul>
       </section>
 
-      <section className="mt-16 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Missions</h2>
-          <ul className="mt-6 grid gap-px bg-white/10 sm:grid-cols-2">
-            {MISSIONS.map((m) => {
-              const done = missions.includes(m.id)
-              return (
-                <li key={m.id} className="bg-void sm:last:odd:col-span-2">
-                  <Link href={m.href} className="flex h-full min-h-11 items-start gap-4 p-5 hover:bg-deep">
-                    <span className={cn('mt-1 h-3 w-3 shrink-0 rotate-45', done ? 'bg-hope' : 'border border-mist/50')} aria-hidden="true" />
-                    <span>
-                      <span className={cn('block font-display text-lg font-bold', done ? 'text-hope' : '')}>{m.title}</span>
-                      <span className="text-sm text-mist">
-                        {m.text} · {done ? 'accomplie' : 'à accomplir'}
-                      </span>
+      <section className="mt-16">
+        <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Missions</h2>
+        <ul className="mt-6 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+          {MISSIONS.map((m) => {
+            const done = missions.includes(m.id)
+            return (
+              <li key={m.id} className="bg-void">
+                <Link href={m.href} className="flex h-full min-h-11 items-start gap-4 p-5 hover:bg-deep">
+                  <span className={cn('mt-1 h-3 w-3 shrink-0 rotate-45', done ? 'bg-hope' : 'border border-mist/50')} aria-hidden="true" />
+                  <span>
+                    <span className={cn('block font-display text-lg font-bold', done ? 'text-hope' : '')}>{m.title}</span>
+                    <span className="text-sm text-mist">
+                      {m.text} · {done ? 'accomplie' : 'à accomplir'}
                     </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-        <div>
-          <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Mémoires récemment restaurées</h2>
-          {recent.length === 0 ? (
-            <p className="mt-6 text-mist">
-              Aucune archive restaurée pour l&apos;instant.{' '}
-              <Link href="/musee" className="inline-block py-2 text-cyan underline underline-offset-4">Retourner au hall</Link>
-            </p>
-          ) : (
-            <ol className="mt-6 space-y-4">
-              {recent.map((r) => {
-                const a = getArchive(r.id)!
-                return (
-                  <li key={r.id} className="border-b border-white/10 pb-4">
-                    <Link href={`/exposition/${a.id}`} className="group flex min-h-11 items-baseline gap-4">
-                      <span className={cn('font-mono text-sm', a.status === 'fiction' ? 'text-hope' : 'text-gold')}>{a.year}</span>
-                      <span className="flex-1 group-hover:text-cyan">{a.title}</span>
-                      <time className="font-mono text-xs text-mist" dateTime={r.at}>
-                        {new Date(r.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                      </time>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ol>
-          )}
-          {percent === 100 && (
-            <div className="mt-10">
-              <Link href="/final" className="btn btn-primary">
-                Ouvrir l&apos;épilogue
-              </Link>
-            </div>
-          )}
-        </div>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
       </section>
 
       <section aria-labelledby="stockage" className="mt-16 grid gap-8 border-t border-white/10 pt-12 lg:grid-cols-2">
@@ -252,10 +213,7 @@ export function MuseumPassport() {
           <h2 id="stockage" className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">
             Vos données sur cet appareil
           </h2>
-          <p className="mt-4 max-w-xl text-mist">
-            Ce passeport n&apos;envoie aucune donnée à un serveur : rien ne quitte votre navigateur et aucun compte n&apos;existe. Voici tout ce qui est
-            enregistré dans le stockage local de ce navigateur (clé <code className="break-all font-mono text-ink">{PROGRESS_KEY}</code>).
-          </p>
+          <p className="mt-4 max-w-xl text-mist">Rien ne quitte votre navigateur : aucun serveur, aucun compte (clé <code className="break-all font-mono text-ink">{PROGRESS_KEY}</code>).</p>
           <dl className="mt-6 divide-y divide-white/10 border-y border-white/10 text-sm">
             <div className="flex justify-between gap-4 py-3">
               <dt>Archives restaurées (identifiant et heure)</dt>
@@ -294,9 +252,7 @@ export function MuseumPassport() {
         <div id="demo" className="border border-dashed border-gold/50 p-5 sm:p-8">
           <h2 className="font-semibold text-xs uppercase tracking-[0.14em] text-gold">Mode démonstration</h2>
           <p className="mt-4 text-mist">
-            Pour présenter un musée restauré sans parcourir toutes les archives. La démonstration est{' '}
-            <strong className="text-ink">séparée de votre progression</strong> : elle n&apos;utilise que le stockage de la session (
-            <code className="break-all font-mono text-ink">{DEMO_KEY}</code>) et disparaît à la fermeture de l&apos;onglet.
+            Présente un musée restauré sans toucher à ta progression : l&apos;état est limité à cet onglet.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {demoActive ? (
@@ -335,8 +291,7 @@ export function MuseumPassport() {
               Réinitialiser votre progression ?
             </h2>
             <p className="mt-4 text-mist">
-              Vos {real.restoredCount} archives restaurées, vos salles visitées, vos missions et votre capsule enregistrées sur cet appareil seront
-              effacées. Cette action est définitive. La démonstration n&apos;est pas concernée.
+              Archives, salles, missions et capsule enregistrées sur cet appareil seront effacées. Action définitive ; la démonstration n&apos;est pas concernée.
             </p>
             <div className="mt-8 flex flex-wrap justify-end gap-3">
               <button

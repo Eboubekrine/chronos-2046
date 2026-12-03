@@ -39,7 +39,7 @@ function LitRooms({ reduced }: { reduced: boolean }) {
             color: r.accent,
             opacity: on ? 1 : 0.25,
             transform: on ? 'none' : 'translateY(6px)',
-            transitionDelay: reduced ? undefined : `${i * 280}ms`,
+            transitionDelay: reduced ? undefined : `${i * 90}ms`,
           }}
         >
           <span aria-hidden="true">◆ </span>
@@ -52,17 +52,6 @@ function LitRooms({ reduced }: { reduced: boolean }) {
 
 /** Épilogue complet : accomplissement supplémentaire à 100 %. Monté uniquement quand le portail est restauré. */
 function FullEpilogue({ reduced }: { reduced: boolean }) {
-  const [revealed, setRevealed] = useState(0)
-  // État dérivé : avec mouvement réduit, tout est visible immédiatement, sans effet ni minuterie.
-  const step = reduced ? LINES.length : revealed
-
-  useEffect(() => {
-    if (reduced) return
-    const iv = setInterval(() => setRevealed((s) => Math.min(LINES.length, s + 1)), 1700)
-    return () => clearInterval(iv)
-  }, [reduced])
-
-  const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(16px)' })
   return (
     <section aria-labelledby="epilogue-complet" className="mt-16 w-full border-t border-hope/30 pt-12">
       <p className="font-semibold text-xs uppercase tracking-[0.14em] text-hope">Accomplissement · portail restauré</p>
@@ -74,10 +63,10 @@ function FullEpilogue({ reduced }: { reduced: boolean }) {
         {LINES.map((l, i) => (
           <p
             key={l}
-            className={`font-display text-3xl font-bold leading-tight text-balance md:text-6xl ${reduced ? '' : 'transition-all duration-1000'} ${
+            className={`font-display text-3xl font-bold leading-tight text-balance md:text-6xl ${reduced ? '' : 'animate-enter'} ${
               i === LINES.length - 1 ? 'text-hope' : 'text-ink'
             }`}
-            style={fade(step > i)}
+            style={reduced ? undefined : { animationDelay: `${i * 120}ms` }}
           >
             {l}
           </p>
@@ -110,8 +99,6 @@ export function FinalExperience() {
       }
     } catch {}
   }
-
-  const btn = 'font-semibold inline-flex min-h-11 items-center justify-center px-6 py-3.5 text-xs uppercase tracking-widest'
 
   return (
     <div
@@ -162,18 +149,17 @@ export function FinalExperience() {
           <span className="text-hope">Il se construit.</span>
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80">
-          Ce musée a mêlé des faits historiques sourcés et des scénarios imaginés, toujours distingués. Aucun n&apos;est une prédiction :
-          ce sont des pistes pour agir dès aujourd&apos;hui.
+          Faits sourcés et scénarios imaginés : aucun n&apos;est une prédiction, ce sont des pistes pour agir dès aujourd&apos;hui.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <Link href="/labo" className={`${btn} bg-hope text-void hover:bg-ink`}>
+          <Link href="/labo" className="btn btn-primary">
             Construire mon futur
           </Link>
-          <Link href="/musee" className={`${btn} border border-white/30 hover:border-cyan hover:text-cyan`}>
+          <Link href="/musee" className="btn btn-secondary">
             {complete ? "Continuer l'exploration" : 'Retourner au hall'}
           </Link>
           {restoredCount > 0 && !demoActive && (
-            <button type="button" onClick={share} className={`${btn} gap-2 border border-white/30 hover:border-hope hover:text-hope`}>
+            <button type="button" onClick={share} className="btn btn-secondary gap-2">
               <Share2 className="h-4 w-4" aria-hidden="true" /> Partager mon voyage
             </button>
           )}
@@ -190,8 +176,7 @@ export function FinalExperience() {
               Épilogue complet
             </h2>
             <p className="mt-3 text-mist">
-              {restoredCount} mémoire{restoredCount > 1 ? 's' : ''} restaurée{restoredCount > 1 ? 's' : ''} sur {total}. Restaurer les {remaining}{' '}
-              {remaining > 1 ? 'dernières' : 'dernière'} débloque l&apos;épilogue complet, un accomplissement supplémentaire : la conclusion
+              {restoredCount}/{total} mémoires restaurées. {remaining === 1 ? 'La dernière débloque' : `Les ${remaining} dernières débloquent`} l&apos;épilogue complet, en bonus : la conclusion
               ci-dessus vous est déjà acquise.
             </p>
             <Link href="/musee" className="mt-4 inline-flex min-h-11 items-center text-cyan underline underline-offset-4">

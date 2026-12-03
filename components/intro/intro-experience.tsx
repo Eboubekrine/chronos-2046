@@ -22,7 +22,7 @@ import {
   markIntroDone,
   readEntry,
 } from './intro-panels'
-import { TITLES, TRANSMISSION } from './narrative'
+import { TITLES } from './narrative'
 import {
   AUTO_TOTAL_MS,
   GATE_MS,
@@ -105,7 +105,7 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
   const scene: Scene = skipped ? 'mission' : sceneAt(t, activated)
   const running = !paused && scene !== 'mission'
   const lines = linesAt(t)
-  const canActivate = scene === 'transmission' && lines >= TRANSMISSION.length
+  const canActivate = scene === 'transmission'
 
   // Horloge unique de la séquence. Gelée en pause, hors onglet visible et tant que le portail attend le visiteur.
   useEffect(() => {
@@ -180,7 +180,7 @@ function Sequence({ onReplay, onText }: { onReplay: () => void; onText: () => vo
     e.preventDefault()
     if (leaving) return
     setLeaving(true)
-    window.setTimeout(() => router.push('/musee'), 420)
+    router.push('/musee')
   }
 
   const year = yearAt(t, scene)

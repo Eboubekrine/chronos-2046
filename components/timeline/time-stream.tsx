@@ -122,9 +122,7 @@ export function TimeStream() {
           La rivière du <span className="text-cyan">temps</span>
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">
-          {span} années, de {FIRST_YEAR} à {LAST_YEAR}, et {TOTAL_ARCHIVES} archives. Jusqu&apos;en {PRESENT_YEAR}, la rivière
-          est dorée et son trait plein : ce sont des faits vérifiés. Après {PRESENT_YEAR}, elle devient verte et pointillée :
-          ce sont des futurs imaginés, pas des prédictions.
+          {span} années, de {FIRST_YEAR} à {LAST_YEAR}, {TOTAL_ARCHIVES} archives : faits vérifiés jusqu&apos;en {PRESENT_YEAR}, futurs imaginés ensuite.
         </p>
         <ul className="font-semibold mt-6 flex flex-col gap-3 text-xs uppercase tracking-wider sm:flex-row sm:gap-8">
           <li className="flex items-center gap-3 text-gold">

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * Séquence de restauration du Musée vivant (CHR-07) : ≈ 5 s, jouée une seule fois, sautable, jamais bloquante.
+ * Séquence de restauration du Musée vivant (CHR-07) : ≈ 3 s, jouée une seule fois, sautable, jamais bloquante.
  *
  * Isolation : ce hook reçoit uniquement `complete`, dérivé de `useProgress` (progression réelle). Il n'a aucun
  * lien avec `useDemoMode` : la démonstration ne déclenche ni ne consomme jamais la séquence.
@@ -18,12 +18,12 @@ export const RESTORATION_SEEN_KEY = 'chronos-2046:restoration-seen'
 /** Nombre de salles qui s'allument à tour de rôle. */
 export const DOOR_COUNT = 6
 /** Premier allumage, puis écart entre deux salles (ms). */
-export const DOOR_START = 500
-export const DOOR_GAP = 480
-/** Scellement du portail : après la dernière salle (500 + 5 × 480 = 2900 ms). */
-export const SEAL_AT = 3300
+export const DOOR_START = 300
+export const DOOR_GAP = 320
+/** Scellement du portail : après la dernière salle (300 + 5 × 320 = 1900 ms). */
+export const SEAL_AT = 2200
 /** Fin de la séquence : l'invitation vers l'épilogue est alors complète. */
-export const DONE_AT = 5200
+export const DONE_AT = 3200
 
 export type Restoration = {
   /** Séquence en cours. */

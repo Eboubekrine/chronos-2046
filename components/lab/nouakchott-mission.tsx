@@ -86,10 +86,8 @@ export function NouakchottMission() {
               Mission : Construire <span className="text-gold">Nouakchott 2046</span>
             </h2>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink/90 md:text-lg">
-              Nouakchott, capitale de la Mauritanie, est une ville côtière bâtie entre l&apos;océan Atlantique et le désert : une partie de ses
-              quartiers est basse, exposée à la mer, et l&apos;eau douce y est précieuse. Vous disposez d&apos;un budget virtuel de {PLAN_BUDGET}{' '}
-              points à répartir entre six investissements. Chaque choix renforce certaines dimensions de la ville et en laisse d&apos;autres de
-              côté : aucun plan ne gagne partout.
+              Nouakchott, capitale de la Mauritanie, est une ville côtière entre océan et désert : quartiers bas exposés à la mer, eau douce
+              précieuse. Répartissez {PLAN_BUDGET} points entre six investissements : aucun plan ne gagne partout.
             </p>
           </div>
           <div className="min-w-0 space-y-4">
@@ -210,11 +208,7 @@ export function NouakchottMission() {
               onClick={validate}
               aria-disabled={!validation.ok}
               aria-describedby="nk-validity"
-              className={cn(
-                'mt-4 min-h-12 w-full bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.12em] text-void',
-                validation.ok ? 'hover:bg-ink' : 'cursor-not-allowed opacity-60',
-                focusRing,
-              )}
+              className={cn('btn btn-primary mt-4 w-full', focusRing)}
             >
               Valider mon plan
             </button>
@@ -234,7 +228,7 @@ export function NouakchottMission() {
 
             <div className="mt-10">
               <h3 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Plans d&apos;exemple</h3>
-              <p className="mt-2 text-sm leading-relaxed text-mist">Chargez un exemple, puis ajustez-le : chacun illustre un compromis.</p>
+              <p className="mt-2 text-sm leading-relaxed text-mist">Chargez un exemple, puis ajustez-le.</p>
               <ul className="mt-4 list-none divide-y divide-white/10 border-y border-white/10 p-0">
                 {PLAN_PRESETS.map((p) => (
                   <li key={p.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:gap-4">

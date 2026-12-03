@@ -43,8 +43,8 @@ test.describe('Musée vivant : séquence de restauration à 100 %', () => {
     await page.goto('/musee')
     await expect(moment(page)).toHaveAttribute('data-phase', 'playing')
     await expect(page.getByRole('button', { name: 'Passer la séquence' })).toBeVisible()
-    // L'invitation n'est pas encore atteignable pendant la séquence.
-    await expect(page.getByRole('link', { name: /Ouvrir l.épilogue/ })).toBeHidden()
+    // L'invitation est atteignable dès le début de la séquence.
+    await expect(page.getByRole('link', { name: /Ouvrir l.épilogue/ })).toBeVisible()
 
     // Relève l'instant où chaque porte quitte l'état « éteinte » : l'ordre est celui des salles.
     const order = await page.evaluate(
