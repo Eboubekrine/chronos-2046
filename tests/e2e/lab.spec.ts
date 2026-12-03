@@ -17,7 +17,8 @@ async function openLab(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Lab')
 }
 
-const slider = (page: Page, label: string) => page.getByRole('slider', { name: label })
+// Nom exact : « Éducation » ne doit pas viser « Éducation numérique » (mission Nouakchott sur la même page).
+const slider = (page: Page, label: string) => page.getByRole('slider', { name: label, exact: true })
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Enregistrer ce futur' })
 
 test.describe('Future Lab', () => {

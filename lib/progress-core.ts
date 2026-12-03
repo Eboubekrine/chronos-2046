@@ -2,7 +2,7 @@
 // Contrat : docs/EXECUTION-PLAN.md §5 et docs/07-DATA-MODEL.md.
 
 export const PROGRESS_SCHEMA_VERSION = 1
-export const MISSION_IDS = ['intro', 'timeline', 'lab', 'earth', 'capsule', 'humans'] as const
+export const MISSION_IDS = ['intro', 'timeline', 'lab', 'earth', 'capsule', 'humans', 'nouakchott'] as const
 export type MissionId = (typeof MISSION_IDS)[number]
 
 /** 0–24 / 25–49 / 50–74 / 75–99 / 100 % */
