@@ -9,7 +9,7 @@ import type { Capsule } from '@/lib/progress'
 import { SealingCeremony } from './capsule-ceremony'
 import { CapsuleForm } from './capsule-form'
 import { CapsuleView } from './capsule-view'
-import { EMPTY_DRAFT, MAX_ANSWER, buildCapsule, missingAnswers, type AnswerKey, type Draft } from './capsule-text'
+import { EMPTY_DRAFT, MAX_ANSWER, buildCapsule, missingAnswers, sealAnnouncement, type AnswerKey, type Draft } from './capsule-text'
 
 type Mode = 'idle' | 'composing' | 'ceremony'
 
@@ -91,10 +91,7 @@ export function TimeCapsule() {
     progressActions.sealCapsule(c)
     setSealed(c)
     setDraft(EMPTY_DRAFT)
-    announce(
-      `Capsule scellée. Code ${c.code}. Elle est enregistrée sur cet appareil et n'a été envoyée à personne.` +
-        (storageOk ? '' : ' Attention : le stockage local est indisponible, elle sera perdue à la fermeture de la page.'),
-    )
+    announce(sealAnnouncement(c.code, !reduced, storageOk))
     if (reduced) finish()
     else setMode('ceremony')
   }
@@ -140,7 +137,8 @@ export function TimeCapsule() {
           Écrivez à <span className="text-cyan">2046</span>
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-mist">
-          Répondez à trois questions : votre message sera scellé sur cet appareil, pour que vous puissiez le rouvrir en 2046.
+          Trois questions, une lettre scellée sur cet appareil. Elle n&apos;est envoyée nulle part : le voyage vers 2046 est symbolique, et c&apos;est à
+          vous de la garder.
         </p>
       </section>
 

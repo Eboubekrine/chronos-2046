@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, Download } from 'lucide-react'
+import { Check, Copy, Download, Lock } from 'lucide-react'
 import type { Capsule } from '@/lib/progress'
-import { SECTIONS, exportFileName, formatCapsuleText, formatDate, openingDate } from './capsule-text'
+import { RETENTION_NOTE, SECTIONS, SYMBOLIC_NOTE, exportFileName, formatCapsuleText, formatDate, openingDate, personalLine } from './capsule-text'
 
 type Feedback = { kind: 'ok' | 'error'; text: string } | null
 
@@ -23,6 +23,7 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
   const [manual, setManual] = useState(false)
   const manualRef = useRef<HTMLTextAreaElement>(null)
   const text = formatCapsuleText(capsule)
+  const personal = personalLine(capsule)
 
   useEffect(() => {
     if (focusOnMount) headingRef.current?.focus()
@@ -82,24 +83,55 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
   return (
     <div className="mx-auto max-w-3xl animate-enter">
       <article aria-labelledby="capsule-titre" className="relative overflow-hidden border border-gold/40 bg-deep p-6 sm:p-8 md:p-12">
-        <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full border border-gold/20" aria-hidden="true" />
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope">
-            <span aria-hidden="true">✓ </span>Capsule scellée
-          </p>
-          <p className="break-all font-mono text-xs text-mist">{capsule.code}</p>
-        </div>
+        {/* sceau et anneaux : décor, rappel de la cérémonie */}
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 120 120" className="absolute -right-6 -top-6 h-20 w-20 sm:-right-4 sm:-top-4 sm:h-36 sm:w-36">
+          <circle cx="60" cy="60" r="56" fill="none" strokeWidth="1" strokeDasharray="2 6" className="stroke-cyan/50" />
+          <circle cx="60" cy="60" r="42" fill="none" strokeWidth="1" className="stroke-gold/40" />
+          <circle cx="60" cy="60" r="26" className="fill-gold" />
+          <text x="60" y="64" textAnchor="middle" fontSize="12" fontWeight="700" className="fill-void font-mono">
+            CHR
+          </text>
+        </svg>
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-hope">
+          <span aria-hidden="true">✓ </span>Temps 5 sur 5 · Capsule scellée
+        </p>
         <h2
           id="capsule-titre"
           ref={headingRef}
           tabIndex={-1}
-          className="mt-6 font-display text-4xl font-bold leading-tight outline-none md:text-5xl"
+          className="mt-6 font-display text-4xl font-bold leading-tight outline-none sm:pr-32 md:text-5xl"
         >
           Votre message est scellé. <span className="text-gold">Rendez-vous en 2046.</span>
         </h2>
-        <p className="mt-4 text-mist">
-          Elle reste sur cet appareil et n&apos;a été envoyée à personne : l&apos;ouverture en 2046 est symbolique, c&apos;est à vous de la rouvrir.
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed">
+          {personal.who ? (
+            <>
+              <span className="font-semibold">{personal.who}</span>, vous
+            </>
+          ) : (
+            'Vous'
+          )}{' '}
+          avez choisi d&apos;agir dès aujourd&apos;hui :{' '}
+          <span data-testid="personal-quote" className="text-gold">
+            « {personal.quote} »
+          </span>
         </p>
+
+        <dl className="mt-8 grid gap-6 border-y border-white/10 py-6 font-mono text-xs sm:grid-cols-3">
+          <div>
+            <dt className="uppercase tracking-widest text-mist">Code</dt>
+            <dd className="mt-1 break-all text-base text-gold">{capsule.code}</dd>
+          </div>
+          <div>
+            <dt className="uppercase tracking-widest text-mist">Scellée le</dt>
+            <dd className="mt-1 text-base text-ink">{formatDate(capsule.sealedAt)}</dd>
+          </div>
+          <div>
+            <dt className="uppercase tracking-widest text-mist">Ouverture symbolique</dt>
+            <dd className="mt-1 text-base text-ink">{openingDate(capsule.sealedAt)}</dd>
+          </div>
+        </dl>
+
         <dl className="mt-10 space-y-8">
           {SECTIONS(capsule).map(([k, v]) => (
             <div key={k} className="border-l border-gold/40 pl-5">
@@ -108,13 +140,23 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
             </div>
           ))}
         </dl>
-        <div className="mt-10 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-6 font-mono text-xs text-mist">
-          <span className="break-words">Signé : {capsule.signature}</span>
-          <span>
-            Scellée le {formatDate(capsule.sealedAt)} · Ouverture symbolique le {openingDate(capsule.sealedAt)}
-          </span>
-        </div>
+        <p className="mt-10 break-words border-t border-white/10 pt-6 font-display text-xl text-ink">
+          <span className="font-mono text-xs text-mist">Signé : </span>
+          {capsule.signature}
+        </p>
       </article>
+
+      <section aria-labelledby="capsule-local" className="mt-8 border border-hope/40 bg-hope/5 p-6">
+        <h3 id="capsule-local" className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-hope">
+          <Lock className="h-4 w-4" aria-hidden="true" />
+          Où est votre capsule ?
+        </h3>
+        <p className="mt-3 text-ink">
+          Sur cet appareil, et nulle part ailleurs : elle n&apos;a été envoyée à personne et le musée n&apos;en garde aucune copie.
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-mist">{RETENTION_NOTE}</p>
+        <p className="mt-2 text-sm leading-relaxed text-mist">{SYMBOLIC_NOTE}</p>
+      </section>
 
       <section aria-labelledby="capsule-export" className="mt-8 border border-white/10 p-6">
         <h3 id="capsule-export" className="font-mono text-xs uppercase tracking-[0.25em] text-mist">
