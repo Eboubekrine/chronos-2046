@@ -13,6 +13,7 @@ import {
 } from '@/lib/future-engine'
 import { progressActions, useProgress } from '@/lib/progress'
 import { cn } from '@/lib/utils'
+import { Range } from '@/components/ui/form'
 
 const LEVER_COLORS: Record<LeverKey, string> = {
   sante: '#F4A28C',
@@ -108,7 +109,7 @@ export function FutureLab() {
               <span className="text-base text-mist"> / {BUDGET} restantes</span>
             </p>
           </div>
-          <div className="mt-4 flex h-2 w-full overflow-hidden bg-white/10" aria-hidden="true">
+          <div className="mt-4 flex h-3 w-full overflow-hidden bg-white/10" aria-hidden="true">
             {LEVER_KEYS.map((k) => (
               <div key={k} style={{ width: `${alloc[k]}%`, background: LEVER_COLORS[k] }} className="transition-[width] motion-reduce:transition-none" />
             ))}
@@ -125,17 +126,16 @@ export function FutureLab() {
                     {alloc[k]}
                   </span>
                 </div>
-                <input
+                <Range
                   id={`r-${k}`}
-                  type="range"
                   min={0}
                   max={BUDGET}
                   step={1}
                   value={alloc[k]}
                   onChange={(e) => update(k, Number(e.target.value))}
                   aria-valuetext={`${alloc[k]} ${alloc[k] > 1 ? 'unités' : 'unité'} sur ${BUDGET}`}
-                  className={cn('block h-11 w-full scroll-mt-64', focusRing)}
-                  style={{ accentColor: LEVER_COLORS[k] }}
+                  className="scroll-mt-64"
+                  color={LEVER_COLORS[k]}
                 />
               </div>
             ))}
@@ -201,9 +201,7 @@ export function FutureLab() {
               </p>
             )}
             <figcaption className="font-semibold flex flex-wrap items-center justify-between gap-x-4 border-t border-white/10 px-3 py-1.5 text-xs uppercase tracking-wider text-mist sm:text-xs">
-              <span className="sm:hidden">Diorama fictif · illustration générée</span>
-              <span className="max-sm:hidden">Diorama fictif · lecture pédagogique</span>
-              <span className="max-sm:hidden">Illustration générée</span>
+              <span>Diorama fictif · illustration générée</span>
             </figcaption>
           </figure>
         </div>
@@ -257,7 +255,7 @@ export function FutureLab() {
           Six indicateurs, six compromis
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist">
-          Aucun score global : améliorer un indicateur coûte souvent à un autre. Modèle fictif, version {ENGINE_VERSION}.
+          Aucun score global : améliorer l’un coûte souvent à l’autre.
         </p>
         <ul className="mt-8 grid list-none gap-x-8 gap-y-7 p-0 md:grid-cols-2 xl:grid-cols-3">
           {sim.indicators.map((i) => (
@@ -280,6 +278,7 @@ export function FutureLab() {
             {ASSUMPTIONS.map((a) => (
               <li key={a}>{a}</li>
             ))}
+            <li>Version du modèle : {ENGINE_VERSION}.</li>
           </ul>
         </details>
       </section>

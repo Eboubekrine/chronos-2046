@@ -24,20 +24,19 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
       <section aria-labelledby={dossierLabel} className="border bg-void p-5 md:p-7" style={{ borderColor: `${accent}80` }}>
         <p id={dossierLabel} className="font-semibold flex items-center gap-2 text-xs uppercase tracking-[0.12em]" style={{ color: accent }}>
           <Scale className="h-4 w-4" aria-hidden="true" />
-          Dossier du Conseil · contexte
+          Le contexte
         </p>
         <p className="mt-3 max-w-3xl text-lg leading-relaxed" data-testid="decision-context">
           {challenge.prompt}
         </p>
         <p className="mt-4 border-l-2 border-gold pl-4 text-sm leading-relaxed text-mist">
-          Le Conseil n’attend pas une réponse unique : il attend une décision argumentée. Plusieurs positions peuvent se défendre, chacune avec ses
-          gains et ses risques ; d’autres tiennent mal face à ce contexte. Après examen, les conséquences de chaque position te sont présentées.
+          Pas de réponse unique : plusieurs positions se défendent, chacune avec ses gains et ses risques.
         </p>
       </section>
 
       <div>
         <p id={optionsLabel} className="font-semibold text-xs uppercase tracking-[0.12em]" style={{ color: accent }}>
-          1 · Ton choix : la position que tu soutiens
+          1 · Ta position
         </p>
         <div role="radiogroup" aria-labelledby={optionsLabel} className="mt-3 space-y-2">
           {(order.options ?? []).map((id, i) => {
@@ -79,7 +78,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
       </div>
       <div>
         <p id={criteriaLabel} className="font-semibold text-xs uppercase tracking-[0.12em]" style={{ color: accent }}>
-          2 · La valeur qui le justifie le mieux
+          2 · La valeur qui la justifie
         </p>
         <div role="radiogroup" aria-labelledby={criteriaLabel} className="mt-3 grid gap-2 md:grid-cols-3">
           {(order.criteria ?? []).map((id) => {
@@ -107,7 +106,7 @@ export function DecisionUI({ challenge, answer, onChange, feedback, locked, acce
         </span>
         {option && criterion
           ? `Tu soutiens « ${option.text} » au nom de la valeur « ${criterion.text} ».`
-          : 'Choisis une position et la valeur qui l’explique : ton arbitrage s’écrira ici.'}
+          : 'Ton arbitrage s’écrira ici.'}
       </p>
     </div>
   )

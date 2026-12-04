@@ -21,7 +21,6 @@ import {
   lead,
 } from '@/lib/challenges'
 import type { Room } from '@/lib/museum-data'
-import { Motif } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
 import { useReducedMotion } from '@/lib/motion'
 import { DecisionUI } from './decision'
@@ -199,13 +198,7 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
         borderColor: solved ? accent : `${accent}66`,
       }}
     >
-      <Motif motif={room.motif} color={accent} className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.14]" />
-      {/* La salle gagne en lumière : aplat de sa couleur qui se pose, puis un passage de lumière unique sur la plaque. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-[5] transition-opacity duration-[1800ms]"
-        style={{ background: accent, opacity: solved ? 0.07 : 0 }}
-      />
+      {/* Réussite : un passage de lumière unique sur la plaque (aucun fond décoratif permanent). */}
       {solved && primary && !reduced && (
         <div aria-hidden="true" data-testid="archive-restoration-signal" className="pointer-events-none absolute inset-0 -z-[4] overflow-hidden">
           <span
@@ -222,14 +215,15 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       </div>
       <div className="p-4 sm:p-5 md:p-9">
-        <h3 id={titleId} className="font-display text-3xl font-bold leading-tight md:text-4xl">
+        <h3 id={titleId} className="font-display text-2xl font-bold leading-tight md:text-3xl">
           {labels.label}
         </h3>
-        {challenge.type !== 'decision' && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{challenge.prompt}</p>}
+        {challenge.type !== 'decision' && <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink">{challenge.prompt}</p>}
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist">{labels.instruction}</p>
-        <p className="font-semibold mt-4 flex items-center gap-3 text-xs uppercase tracking-widest text-mist">
+        {/* Progression visuelle : un éclat par élément ; le texte équivalent reste pour les lecteurs d'écran. */}
+        <p className="mt-4 flex items-center gap-3">
           <MemorySparks lit={lit} total={total} color={accent} done={solved} />
-          <span data-testid="challenge-progress">
+          <span data-testid="challenge-progress" className="sr-only">
             {solved ? 'Mémoire éclairée' : challenge.type === 'timeline' ? `${lit}/${total} bien placés` : `${lit}/${total} renseignés`}
           </span>
         </p>
@@ -305,14 +299,14 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
 
         {!locked && (
           <div className="mt-6">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <button
                 type="button"
                 onClick={validate}
                 aria-disabled={!complete}
                 aria-describedby={complete ? undefined : infoId}
                 data-testid="challenge-validate"
-                className="btn btn-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+                className="btn btn-primary mr-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
               >
                 Valider
               </button>
@@ -324,8 +318,9 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 }}
                 aria-disabled={hint}
                 data-testid="challenge-hint-button"
-                className="btn btn-secondary aria-disabled:cursor-default aria-disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm text-mist transition-colors hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-60"
               >
+                <Lightbulb className="h-4 w-4" aria-hidden="true" />
                 {hint ? 'Indice affiché' : 'Indice'}
               </button>
               <button
@@ -333,20 +328,20 @@ export function MemoryChallenge({ challenge, room, mode, onSolved }: Props) {
                 onClick={reveal}
                 data-testid="challenge-reveal"
                 className={cn(
-                  'inline-flex min-h-12 items-center gap-2 border px-5 text-sm transition-colors hover:bg-white/5',
-                  emphasizeReveal && 'font-bold',
+                  'inline-flex min-h-11 items-center gap-1.5 px-3 text-sm transition-colors hover:text-ink',
+                  emphasizeReveal ? 'border font-bold' : 'text-mist',
                 )}
-                style={{ borderColor: accent, color: accent, background: emphasizeReveal ? `${accent}1f` : undefined }}
+                style={emphasizeReveal ? { borderColor: accent, color: accent, background: `${accent}1f` } : undefined}
               >
                 <Eye className="h-4 w-4" aria-hidden="true" />
                 {primary ? 'Voir la réponse et restaurer' : 'Voir la réponse'}
               </button>
             </div>
-            <p id={infoId} className="mt-4 max-w-3xl text-sm leading-relaxed text-mist" data-testid="challenge-info">
+            <p id={infoId} className="mt-3 max-w-3xl text-xs leading-relaxed text-mist" data-testid="challenge-info">
               {emphasizeReveal
-                ? `Plusieurs essais déjà : c’est normal. Tu peux voir la réponse${primary ? ' et restaurer l’archive' : ''}, avec son explication. `
-                : 'Essais illimités, sans pénalité ni chronomètre. '}
-              {!complete && 'Valider s’active quand ta réponse est complète. '}
+                ? `Plusieurs essais déjà : c’est normal. Tu peux voir la réponse${primary ? ' et restaurer l’archive' : ''}. `
+                : 'Essais illimités, sans pénalité. '}
+              {!complete && 'Complète ta réponse pour valider. '}
               {!emphasizeReveal && primary && 'Tu peux aussi voir la réponse et restaurer l’archive.'}
             </p>
           </div>

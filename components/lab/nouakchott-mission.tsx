@@ -12,6 +12,7 @@ import {
 import { useReducedMotion } from '@/lib/motion'
 import { progressActions, useDemoMode, useProgress } from '@/lib/progress'
 import { cn } from '@/lib/utils'
+import { Range } from '@/components/ui/form'
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan'
 const pts = (n: number) => `${n} point${Math.abs(n) > 1 ? 's' : ''}`
@@ -86,8 +87,8 @@ export function NouakchottMission() {
               Mission : Construire <span className="text-gold">Nouakchott 2046</span>
             </h2>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink/90 md:text-lg">
-              Les villes de demain doivent concilier mer, eau, énergie et croissance. Étude de cas : Nouakchott, capitale de la Mauritanie, ville côtière entre océan et désert : quartiers bas exposés à la mer, eau douce
-              précieuse. Répartissez {PLAN_BUDGET} points entre six investissements : aucun plan ne gagne partout.
+              Étude de cas : Nouakchott, ville côtière entre océan et désert, aux quartiers bas exposés à la mer et à l’eau douce précieuse.
+              Répartissez {PLAN_BUDGET} points entre six investissements : aucun plan ne gagne partout.
             </p>
           </div>
           <div className="min-w-0 space-y-4">
@@ -114,17 +115,13 @@ export function NouakchottMission() {
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
           <fieldset className="min-w-0">
-            <legend className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Répartir {PLAN_BUDGET} points entre six investissements</legend>
+            <legend className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Vos six investissements</legend>
             {/* Mobile : le total reste visible pendant le réglage (l'annonce vocale passe par la région polie du bloc Budget). */}
-            <p
-              aria-hidden="true"
-              className="sticky top-16 z-10 mt-3 flex justify-between gap-3 border-b border-white/10 bg-void py-2 font-mono text-sm tabular-nums lg:hidden"
-            >
-              <span className={left === 0 ? 'text-hope' : left < 0 ? 'text-anomaly' : 'text-ink'}>
-                {total} / {PLAN_BUDGET} points
-              </span>
-              <span className="text-mist">{left === 0 ? 'budget complet' : left > 0 ? `reste ${left}` : `${-left} en trop`}</span>
-            </p>
+            <div aria-hidden="true" className="sticky top-16 z-10 -mx-4 bg-void px-4 py-2 lg:hidden">
+              <div className="h-2 w-full bg-white/10">
+                <div className={cn('h-full', left < 0 ? 'bg-anomaly' : left === 0 ? 'bg-hope' : 'bg-gold', !reduced && 'transition-[width] duration-300')} style={{ width: `${Math.min(100, total)}%` }} />
+              </div>
+            </div>
             <ul className="mt-4 list-none divide-y divide-white/10 border-y border-white/10 p-0">
               {INVESTMENT_KEYS.map((k) => {
                 const v = plan[k]
@@ -154,9 +151,8 @@ export function NouakchottMission() {
                       >
                         <Minus className="h-4 w-4" aria-hidden="true" />
                       </button>
-                      <input
+                      <Range
                         id={`nk-${k}`}
-                        type="range"
                         min={0}
                         max={PLAN_BUDGET}
                         step={1}
@@ -164,7 +160,8 @@ export function NouakchottMission() {
                         onChange={(e) => set(k, Number(e.target.value))}
                         aria-valuetext={`${pts(v)} sur ${PLAN_BUDGET}`}
                         aria-describedby={`nk-${k}-hint`}
-                        className={cn('block h-11 min-w-0 flex-1 accent-gold', focusRing)}
+                        className="min-w-0 flex-1"
+                        color="#E9C77B"
                       />
                       <button
                         type="button"
@@ -188,9 +185,9 @@ export function NouakchottMission() {
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="border-t-2 border-gold pt-4">
               <h3 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Budget</h3>
-              <p className="mt-2 font-display text-5xl font-bold tabular-nums" aria-hidden="true">
+              <p className="mt-2 font-display text-4xl font-bold tabular-nums" aria-hidden="true">
                 <span className={left === 0 ? 'text-hope' : left < 0 ? 'text-anomaly' : 'text-ink'}>{total}</span>
-                <span className="text-2xl text-mist"> / {PLAN_BUDGET} points répartis</span>
+                <span className="text-xl text-mist"> / {PLAN_BUDGET}</span>
               </p>
               <div className="mt-3 h-2 w-full bg-white/10" aria-hidden="true">
                 <div
@@ -228,7 +225,7 @@ export function NouakchottMission() {
 
             <div className="mt-10">
               <h3 className="font-semibold text-xs uppercase tracking-[0.14em] text-mist">Plans d&apos;exemple</h3>
-              <p className="mt-2 text-sm leading-relaxed text-mist">Chargez un exemple, puis ajustez-le.</p>
+              <p className="mt-2 text-sm leading-relaxed text-mist">Partez d’un exemple, puis ajustez.</p>
               <ul className="mt-4 list-none divide-y divide-white/10 border-y border-white/10 p-0">
                 {PLAN_PRESETS.map((p) => (
                   <li key={p.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:gap-4">
@@ -269,8 +266,7 @@ export function NouakchottMission() {
           </h3>
           {outcome === null ? (
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-mist">
-              Répartissez exactement {PLAN_BUDGET} points puis validez votre plan : les conséquences sur cinq dimensions s&apos;afficheront ici, chacune
-              avec son explication.
+              Placez vos {PLAN_BUDGET} points puis validez : les conséquences s&apos;affichent ici, dimension par dimension.
             </p>
           ) : (
             <>
@@ -282,9 +278,6 @@ export function NouakchottMission() {
                   Vous avez modifié la répartition depuis : ces conséquences sont celles du plan validé. Validez à nouveau pour les mettre à jour.
                 </p>
               )}
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-mist">
-                Cinq dimensions, aucun score global : chacune se lit séparément, avec son niveau en toutes lettres et son explication.
-              </p>
               <ol className="mt-8 list-none border-b border-white/10 p-0" aria-label="Conséquences par dimension">
                 {outcome.dimensions.map((d) => (
                   <li
@@ -305,7 +298,6 @@ export function NouakchottMission() {
                         <span className="absolute -top-1 bottom-[-4px] w-px bg-ink/50" style={{ left: '45%' }} />
                         <span className="absolute -top-1 bottom-[-4px] w-px bg-ink/50" style={{ left: '65%' }} />
                       </div>
-                      <p className="mt-1 font-mono text-xs text-mist">Correct dès 45 · solide dès 65</p>
                     </div>
                     <p className="min-w-0 max-w-3xl text-base leading-relaxed text-ink/90">
                       <strong className="font-semibold text-gold">Pourquoi ? </strong>

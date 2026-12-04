@@ -112,7 +112,7 @@ export function FragmentsUI({ challenge, answer, onChange, feedback, locked, sol
 
       <div>
         <p className="font-semibold text-xs uppercase tracking-widest text-mist" id={`${challenge.id}-tray`}>
-          Fragments retrouvés · chacun ne sert qu’une fois
+          Fragments · chacun ne sert qu’une fois
         </p>
         <div role="group" aria-labelledby={`${challenge.id}-tray`} className="mt-3 grid gap-2 sm:grid-cols-2">
           {order.map((id) => {

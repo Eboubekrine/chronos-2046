@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react'
 import { presentationOrder, type InnovationAnswer, type InnovationChallenge } from '@/lib/challenges'
 import { cn } from '@/lib/utils'
 import { ItemStatus, type TypeProps } from './parts'
+import { Select } from '@/components/ui/form'
 
 const SPACING = 38
 const X_FROM = 34
@@ -142,13 +143,12 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
                       <span className="sr-only"> : choisis son rôle</span>
                     </label>
                   </div>
-                  <select
+                  <Select
                     id={selectId}
                     value={chosen}
                     disabled={locked}
                     onChange={(e) => choose(cid, e.target.value)}
-                    className="min-h-12 w-full border bg-deep px-3 py-2 text-base text-ink"
-                    style={{ borderColor: chosen ? accent : 'rgba(148,163,184,0.5)' }}
+                    style={chosen ? { borderColor: accent } : undefined}
                   >
                     <option value="">Choisir un rôle…</option>
                     {roles.map((rid, j) => {
@@ -161,7 +161,7 @@ export function InnovationUI({ challenge, answer, onChange, feedback, locked, ac
                         </option>
                       )
                     })}
-                  </select>
+                  </Select>
                 </div>
                 {fb && <ItemStatus className="mt-3" ok={fb.ok} okText="Bien relié" koText="À revoir" />}
               </li>

@@ -42,9 +42,6 @@ export function IndicatorCard({ indicator: i, alloc }: { indicator: IndicatorRes
         <span className="absolute -top-1 bottom-[-4px] w-px bg-ink/50" style={{ left: '60%' }} />
         <span className="absolute -top-1.5 bottom-[-6px] w-0.5 bg-gold" style={{ left: `${b.base}%` }} />
       </div>
-      <p className="mt-1 font-mono text-xs tabular-nums text-mist">
-        Départ {b.base} · moyen dès 35 · solide dès 60
-      </p>
 
       <dl className="mt-3 space-y-2 text-sm leading-relaxed">
         <div className="flex gap-2">

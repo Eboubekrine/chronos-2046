@@ -29,23 +29,23 @@ export type ChallengeType = (typeof CHALLENGE_TYPES)[number]
 export const CHALLENGE_TYPE_LABELS: Readonly<Record<ChallengeType, { label: string; instruction: string }>> = {
   'fact-or-fiction': {
     label: 'Scanner de réalité',
-    instruction: 'Analyse chaque fragment temporel, puis classe-le comme fait sourcé ou fiction du musée.',
+    instruction: 'Fait sourcé ou fiction du musée ? Classe chaque fragment.',
   },
   fragments: {
     label: 'Fragments de mémoire',
-    instruction: 'Place un fragment dans chaque trou du récit.',
+    instruction: 'Complète chaque trou du récit.',
   },
   timeline: {
     label: 'Reconstruction temporelle',
-    instruction: 'Reconnecte les mémoires dans l’ordre, du plus ancien au plus lointain.',
+    instruction: 'Remets les mémoires dans l’ordre, du plus ancien au plus lointain.',
   },
   innovation: {
     label: 'Découverte d’innovation',
-    instruction: 'Révèle le mécanisme en reliant chaque élément à son rôle.',
+    instruction: 'Relie chaque élément à son rôle.',
   },
   decision: {
     label: 'Conseil du futur',
-    instruction: 'Examine le contexte, choisis une option et la valeur qui la justifie. Plusieurs choix peuvent se défendre.',
+    instruction: 'Choisis une position, puis la valeur qui la justifie.',
   },
 }
 

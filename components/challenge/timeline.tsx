@@ -56,10 +56,17 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
   return (
     <div>
       <p className="font-semibold text-xs uppercase tracking-widest" style={{ color: accent }}>
-        ↑ Mémoire source · le plus ancien
+        ↑ Le plus ancien
       </p>
-      <p className="font-semibold mt-1 text-xs uppercase tracking-widest text-mist" data-testid="tl-thread-status">
-        Fil de la frise · {connected}/{links.length} liens reconnectés
+      <p className="mt-2 flex items-center gap-1" data-testid="tl-thread-status">
+        <span aria-hidden="true" className="flex h-1.5 w-full max-w-48 gap-0.5">
+          {links.map((l, i) => (
+            <span key={i} className="h-full flex-1 transition-colors" style={{ background: l === 'lit' ? accent : 'rgba(148,163,184,0.25)' }} />
+          ))}
+        </span>
+        <span className="sr-only">
+          Fil de la frise · {connected}/{links.length} liens reconnectés
+        </span>
       </p>
       <ol ref={root} className="mt-4">
         {answer.map((id, i) => {
@@ -152,7 +159,7 @@ export function TimelineUI({ challenge, answer, onChange, feedback, locked, solv
         })}
       </ol>
       <p className="font-semibold mt-3 text-xs uppercase tracking-widest" style={{ color: accent }}>
-        ↓ Mémoire cible · le plus lointain
+        ↓ Le plus lointain
       </p>
     </div>
   )

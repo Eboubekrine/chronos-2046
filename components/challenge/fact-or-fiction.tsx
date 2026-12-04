@@ -86,8 +86,9 @@ export function FactOrFictionUI({ challenge, answer, onChange, feedback, locked,
           })}
         </ol>
       </nav>
-      <p className="font-semibold mt-2 text-xs uppercase tracking-widest text-mist">
-        {classified}/{total} fragments classés · ◆ fait sourcé · ◇ fiction du musée
+      <p className="mt-2 text-xs text-mist">
+        <span className="sr-only">{classified}/{total} fragments classés. </span>
+        <span aria-hidden="true" className="text-gold">◆</span> fait sourcé · <span aria-hidden="true" className="text-hope">◇</span> fiction du musée
       </p>
 
       <div className="relative mt-4 border bg-void p-5 transition-colors md:p-8" style={{ borderColor: frame }} data-testid="fof-fragment">
@@ -121,9 +122,6 @@ export function FactOrFictionUI({ challenge, answer, onChange, feedback, locked,
             </RadioChoice>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-mist">
-          Fait sourcé : un événement réel et documenté. Fiction du musée : un scénario imaginé par le musée, signalé comme tel.
-        </p>
         {fb && (
           <div className="mt-4 space-y-1 border-t border-white/10 pt-4" data-testid={`fof-feedback-${id}`}>
             <ItemStatus ok={fb.ok} okText="Bien classé" koText="À revoir" />

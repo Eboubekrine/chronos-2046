@@ -83,27 +83,24 @@ test.describe('Future Lab', () => {
     await expect(svg.locator('style')).toHaveCount(0)
   })
 
-  test('missions du laboratoire : échec constructif puis réussite conservée localement', async ({ page }) => {
+  test('missions du laboratoire : validation automatique, conservée localement', async ({ page }) => {
     await openLab(page)
     const eau = page.locator('[data-mission=eau]')
     await expect(page.getByRole('heading', { name: 'Missions du laboratoire' })).toBeVisible()
     await expect(page.locator('[data-mission]')).toHaveCount(4)
+    await expect(page.getByRole('button', { name: 'Vérifier ma répartition' })).toHaveCount(0)
     // budget incomplet : pas de réussite possible
     await slider(page, 'Eau & agriculture').fill('30')
-    await eau.getByRole('button', { name: 'Vérifier ma répartition' }).click()
-    await expect(page.locator('[data-feedback=eau]')).toContainText('Répartissez encore 70 unités')
-    // allocation complète non gagnante (préréglage) : retour constructif
+    await expect(page.locator('[data-feedback=eau]')).toContainText('Répartissez tout le budget')
+    // allocation complète non gagnante (préréglage) : une piste discrète, aucune réussite
     await page.getByRole('button', { name: 'Équilibre' }).click()
-    await eau.getByRole('button', { name: 'Vérifier ma répartition' }).click()
-    await expect(page.locator('[data-feedback=eau]')).toContainText('levier le plus efficace')
-    await expect(page.locator('[role=status]')).toContainText('pas encore atteinte')
-    await expect(page.locator('[role=status]')).not.toContainText('levier le plus efficace')
+    await expect(page.locator('[data-feedback=eau]')).toContainText('Piste')
+    await expect(eau).not.toContainText('Réussie')
     expect(await page.evaluate((k) => window.localStorage.getItem(k), LAB_MISSIONS_KEY)).toBeNull()
-    // une solution : Santé 5, Éducation 5, Énergie 5, Eau 20, Technologie 40, Environnement 25
+    // une solution : Santé 5, Éducation 5, Énergie 5, Eau 20, Technologie 40, Environnement 25 : validée sans clic
     const values: Record<string, string> = { 'Santé': '5', 'Éducation': '5', 'Énergie propre': '5', 'Eau & agriculture': '20', 'Technologie': '40', 'Environnement': '25' }
     for (const [label, v] of Object.entries(values)) await slider(page, label).fill(v)
     await expect(page.getByText('0 / 100 restantes')).toBeVisible()
-    await eau.getByRole('button', { name: 'Vérifier ma répartition' }).click()
     await expect(page.locator('[role=status]')).toContainText('réussie')
     await expect(eau).toContainText('Réussie')
     await expect(page.locator('[role=status]')).toHaveCount(1)
