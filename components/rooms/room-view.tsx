@@ -8,6 +8,7 @@ import { ROOMS, archivesByRoom, type Room } from '@/lib/museum-data'
 import { useProgress } from '@/lib/progress'
 import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
 import { RoomVisitTracker } from '@/components/chronos/trackers'
+import { ScenarioCard } from '@/components/scenario3d/scenario-card'
 
 /** Le libellé « témoignage fictif » est affiché en étiquette : on le retire de la ligne de rôle pour ne pas le répéter. */
 const stripFictionMention = (role: string) => role.replace(/\s*\(témoignage fictif\)\s*$/i, '')
@@ -110,21 +111,11 @@ export function RoomView({ room }: { room: Room }) {
           </ol>
         </section>
 
-        <section aria-labelledby="fut" className="relative my-12 overflow-hidden border px-6 py-12 md:px-12 md:py-16" style={{ borderColor: `${room.accent}40` }}>
-          <Motif motif={room.motif} color={room.accent} className="absolute inset-0 h-full w-full opacity-30" />
-          <div className="relative">
-            <h2 id="fut" className="font-semibold text-xs uppercase tracking-[0.16em] text-hope">◇ Futur possible · Scénario fictif</h2>
-            {future.map((a) => (
-              <Link key={a.id} href={`/exposition/${a.id}`} className="group mt-6 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-                <div>
-                  <p className="font-display text-7xl font-bold text-hope/80 md:text-9xl">{a.year}</p>
-                  <p className="mt-2 font-display text-3xl font-bold group-hover:text-hope md:text-5xl">{a.title}</p>
-                  <p className="mt-4 max-w-2xl leading-relaxed text-mist">{a.summary}</p>
-                </div>
-                <RestoreState restored={isRestored(a.id)} color="#50C99A" />
-              </Link>
-            ))}
-          </div>
+        <section aria-labelledby="fut" className="relative my-12 overflow-hidden border px-4 py-12 md:px-12 md:py-16" style={{ borderColor: `${room.accent}40`, background: `radial-gradient(circle at 85% 20%, ${room.accent}14, transparent 55%)` }}>
+          <h2 id="fut" className="font-semibold text-xs uppercase tracking-[0.16em] text-hope">◇ Futur possible · Scénario fictif</h2>
+          {future.map((a) => (
+            <ScenarioCard key={a.id} archive={a} restored={isRestored(a.id)} />
+          ))}
         </section>
 
         <section className="grid gap-12 py-16 md:grid-cols-2 md:py-24">

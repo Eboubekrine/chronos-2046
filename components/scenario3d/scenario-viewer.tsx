@@ -61,10 +61,11 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
 
 const btn = 'btn btn-secondary min-h-11 px-3 py-2 text-sm'
 
-export function ScenarioViewer({ scenario }: { scenario: Scenario3D }) {
+/** `compact` : version intégrée à une carte de salle (scène plus basse, rotation lente tant que le visiteur n'y touche pas). */
+export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenario3D; compact?: boolean }) {
   const reduced = useReducedMotion()
   const [active, setActive] = useState<string | null>(null)
-  const [autoRotate, setAutoRotate] = useState(false)
+  const [autoRotate, setAutoRotate] = useState(compact)
   const [visible, setVisible] = useState(true)
   const [tabHidden, setTabHidden] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -135,7 +136,10 @@ export function ScenarioViewer({ scenario }: { scenario: Scenario3D }) {
         ref={box}
         role="img"
         aria-label={`Scène 3D, scénario fictif. ${scenario.description}`}
-        className="relative h-[58dvh] max-h-[640px] min-h-[320px] overflow-hidden border border-hope/40 bg-void"
+        className={cn(
+          'relative overflow-hidden border border-hope/40 bg-void',
+          compact ? 'h-[320px] sm:h-[380px] lg:h-[440px]' : 'h-[58dvh] max-h-[640px] min-h-[320px]',
+        )}
       >
         <Boundary fallback={fallback}>
           <Canvas
@@ -176,17 +180,21 @@ export function ScenarioViewer({ scenario }: { scenario: Scenario3D }) {
               touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE }}
               onStart={() => {
                 moving.current = false
+                if (compact) setAutoRotate(false)
               }}
             />
             <Rig controls={controls} goal={goal} moving={moving} reduced={reduced} />
           </Canvas>
         </Boundary>
         <p className="font-semibold pointer-events-none absolute left-2 top-2 border border-hope/50 bg-void/90 px-2 py-1 text-xs uppercase tracking-wider text-hope">
-          <span aria-hidden="true">◇ </span>Scénario fictif · illustration, pas une prévision
+          <span aria-hidden="true">◇ </span>
+          {compact ? 'Scénario fictif · illustration' : 'Scénario fictif · illustration, pas une prévision'}
         </p>
-        <p className="pointer-events-none absolute bottom-2 left-2 max-w-[80%] bg-void/80 px-2 py-1 text-xs text-mist">
-          Glissez pour tourner, molette ou pincement pour zoomer, touchez un repère ◇.
-        </p>
+        {!compact && (
+          <p className="pointer-events-none absolute bottom-2 left-2 max-w-[80%] bg-void/80 px-2 py-1 text-xs text-mist">
+            Glissez pour tourner, molette ou pincement pour zoomer, touchez un repère ◇.
+          </p>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Commandes de la scène 3D">
@@ -212,7 +220,7 @@ export function ScenarioViewer({ scenario }: { scenario: Scenario3D }) {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className={cn('mt-6 grid gap-6', !compact && 'md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]')}>
         <ul className="space-y-2" aria-label="Repères pédagogiques">
           {scenario.hotspots.map((h, i) => (
             <li key={h.id}>

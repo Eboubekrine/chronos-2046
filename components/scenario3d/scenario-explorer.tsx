@@ -6,6 +6,7 @@ import { Box } from 'lucide-react'
 import { StatusBadge } from '@/components/chronos/primitives'
 import { getScenario3D } from '@/lib/scenarios-3d'
 import { ScenarioFallback } from './scenario-fallback'
+import { hasWebGL } from './webgl'
 
 /**
  * Lanceur « Explorer en 3D » d'un scénario fictif. three.js, React Three Fiber et la scène ne sont téléchargés qu'au clic
@@ -20,17 +21,6 @@ const ScenarioViewer = dynamic(loadViewer, {
     </p>
   ),
 })
-
-function hasWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    return Boolean(window.WebGLRenderingContext && gl)
-  } catch {
-    return false
-  }
-}
 
 export function ScenarioExplorer({ archiveId, title }: { archiveId: string; title: string }) {
   const scenario = getScenario3D(archiveId)
