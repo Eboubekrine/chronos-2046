@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { communityApi, communityConfigured, demoActive } from '@/lib/community/api'
 import type { CapsulePublic, CommitmentPublic, CommunityStats, ScenarioPublic } from '@/lib/community/contracts'
 import { ReportControl } from './report-control'
+import { Checkbox, Input, Select, Textarea } from '@/components/ui/form'
 
 type Data = { capsules: CapsulePublic[]; commitments: CommitmentPublic[]; scenarios: ScenarioPublic[]; stats: CommunityStats | null }
 const empty: Data = { capsules: [], commitments: [], scenarios: [], stats: null }
@@ -21,8 +22,7 @@ const SCENARIO_LEVERS = [
 
 function Empty({ children }: { children: React.ReactNode }) { return <p className="border-l border-dashed border-white/25 py-4 pl-5 text-sm text-mist">{children}</p> }
 function Field({ label, name, max = 280, area = false, required = true }: { label: string; name: string; max?: number; area?: boolean; required?: boolean }) {
-  const classes = 'min-h-12 w-full border border-white/20 bg-void/80 px-4 py-3 text-ink outline-none focus:border-cyan'
-  return <label className="grid gap-2 text-sm text-mist">{label}{area ? <textarea required={required} name={name} maxLength={max} rows={4} className={classes} /> : <input required={required} name={name} maxLength={max} className={classes} />}</label>
+  return <label className="grid gap-2 text-sm text-mist">{label}{area ? <Textarea required={required} name={name} maxLength={max} rows={4} /> : <Input required={required} name={name} maxLength={max} />}</label>
 }
 
 export function CommunityMuseum() {
@@ -102,8 +102,8 @@ export function CommunityMuseum() {
           <div className="max-w-3xl"><h2 id="contribuer-titre" className="font-display text-4xl font-bold">Confier une trace</h2><p className="mt-4 text-mist">Le partage est facultatif. Votre texte sera envoyé pour modération, séparément de votre capsule privée locale. Ne partagez aucune donnée personnelle.</p></div>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             <Contribution title="Capsule publique" onSubmit={submit('capsule')}><Field label="Titre" name="title" max={80} /><Field label="Message à 2046" name="message" max={600} area /><Field label="Signature facultative" name="signature" max={60} required={false} /></Contribution>
-            <Contribution title="Engagement" onSubmit={submit('commitment')}><Field label="Mon engagement" name="commitment" max={280} area /><label className="grid gap-2 text-sm text-mist">Horizon<select name="horizon" className="min-h-12 border border-white/20 bg-void px-4 text-ink"><option>2030</option><option>2040</option><option>2046</option></select></label><Field label="Signature facultative" name="signature" max={60} required={false} /></Contribution>
-            <Contribution title="Scénario Future Lab" onSubmit={submit('scenario')}><Field label="Titre" name="title" max={80} /><Field label="Résumé" name="summary" max={500} area /><div className="grid grid-cols-2 gap-2">{SCENARIO_LEVERS.map(([key, label]) => <label key={key} className="text-sm text-mist">{label}<input required name={key} type="number" min="0" max="100" defaultValue={key === 'energy' || key === 'water' ? 20 : 15} className="mt-1 min-h-11 w-full border border-white/20 bg-void px-2 text-ink" /></label>)}</div></Contribution>
+            <Contribution title="Engagement" onSubmit={submit('commitment')}><Field label="Mon engagement" name="commitment" max={280} area /><label className="grid gap-2 text-sm text-mist">Horizon<Select name="horizon"><option>2030</option><option>2040</option><option>2046</option></Select></label><Field label="Signature facultative" name="signature" max={60} required={false} /></Contribution>
+            <Contribution title="Scénario Future Lab" onSubmit={submit('scenario')}><Field label="Titre" name="title" max={80} /><Field label="Résumé" name="summary" max={500} area /><div className="grid grid-cols-2 gap-2">{SCENARIO_LEVERS.map(([key, label]) => <label key={key} className="text-sm text-mist">{label}<Input required name={key} type="number" min="0" max="100" defaultValue={key === 'energy' || key === 'water' ? 20 : 15} className="mt-1" /></label>)}</div></Contribution>
           </div>
           <p role="status" className="mt-6 min-h-6 text-sm text-cyan">{notice}</p>
         </section>
@@ -113,5 +113,5 @@ export function CommunityMuseum() {
 }
 
 function Contribution({ title, onSubmit, children }: { title: string; onSubmit: (event: FormEvent<HTMLFormElement>) => void; children: React.ReactNode }) {
-  return <form onSubmit={onSubmit} className="flex flex-col gap-4 border-t-2 border-cyan bg-deep p-5 sm:p-6"><h3 className="font-display text-2xl">{title}</h3>{children}<label className="flex gap-3 text-xs leading-relaxed text-mist"><input required type="checkbox" name="consent" value="yes" className="mt-1 size-4 accent-cyan" />J’accepte explicitement l’envoi et la modération de cette contribution pour une éventuelle publication.</label><button type="submit" className="btn btn-primary mt-auto w-full">Envoyer pour modération</button></form>
+  return <form onSubmit={onSubmit} className="flex flex-col gap-4 border-t-2 border-cyan bg-deep p-5 sm:p-6"><h3 className="font-display text-2xl">{title}</h3>{children}<label className="flex gap-3 text-xs leading-relaxed text-mist"><Checkbox required name="consent" value="yes" className="mt-0.5" />J’accepte explicitement l’envoi et la modération de cette contribution pour une éventuelle publication.</label><button type="submit" className="btn btn-primary mt-auto w-full">Envoyer pour modération</button></form>
 }

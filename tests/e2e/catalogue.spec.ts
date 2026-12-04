@@ -156,8 +156,8 @@ test.describe('Catalogue : filtres et recherche', () => {
 
   test('filtre de salles : cumulable, couleur jamais seule porteuse du sens', async ({ page }) => {
     await ouvrir(page)
-    const gaia = bouton(page, 'GAÏA')
-    const aqua = bouton(page, 'AQUA')
+    const gaia = bouton(page, 'Planète & Biodiversité')
+    const aqua = bouton(page, 'Eau & Agriculture')
     await gaia.click()
     await expect(gaia).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('status')).toHaveText(compteur(ARCHIVES.filter((a) => a.room === 'gaia').length))
@@ -195,7 +195,7 @@ test.describe('Catalogue : filtres et recherche', () => {
 
   test('recherche combinée à un filtre ; aucun résultat : message et compteur à zéro', async ({ page }) => {
     await ouvrir(page)
-    await bouton(page, 'AQUA').click()
+    await bouton(page, 'Eau & Agriculture').click()
     await page.getByRole('searchbox', { name: 'Rechercher' }).fill('zzzz introuvable')
     await expect(page.getByRole('status')).toHaveText(compteur(0))
     await expect(page.getByTestId('catalogue-vide')).toContainText('Aucune exposition ne correspond.')
@@ -280,7 +280,7 @@ test.describe('Catalogue : accessibilité et mise en page', () => {
     }
     expect(await analyser()).toEqual([])
     await bouton(page, 'Salle').click()
-    await bouton(page, 'HUMANIA').click()
+    await bouton(page, 'Société & Éducation').click()
     await bouton(page, /Scénarios fictifs/).click()
     expect(await analyser()).toEqual([])
   })
@@ -304,7 +304,7 @@ test.describe('Catalogue : accessibilité et mise en page', () => {
       }
       // Tous les filtres actifs : la mise en page tient toujours.
       await bouton(page, 'Salle').click()
-      await bouton(page, 'GAÏA').click()
+      await bouton(page, 'Planète & Biodiversité').click()
       await page.getByRole('searchbox', { name: 'Rechercher' }).fill('a')
       m = await mesure()
       expect(m.scroll).toBeLessThanOrEqual(m.client)
@@ -331,8 +331,8 @@ test.describe('Catalogue : captures de revue visuelle', () => {
     await page.screenshot({ path: `${dossier}/${vue}-haut.png` })
     await page.screenshot({ path: `${dossier}/${vue}-complet.png`, fullPage: true })
     await bouton(page, 'Salle').click()
-    await bouton(page, 'NEXUS').click()
-    await bouton(page, 'HUMANIA').click()
+    await bouton(page, 'Numérique & Cybersécurité').click()
+    await bouton(page, 'Société & Éducation').click()
     await page.screenshot({ path: `${dossier}/${vue}-filtre-salles.png`, fullPage: true })
     await bouton(page, 'Réinitialiser les filtres').click()
     await bouton(page, /Scénarios fictifs/).click()

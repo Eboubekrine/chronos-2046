@@ -173,8 +173,8 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
                     className="flex min-h-11 flex-col gap-1 p-4 hover:bg-deep"
                     style={{ borderLeft: `2px solid ${r.accent}` }}
                   >
-                    <span className="font-display text-lg font-bold tracking-wider">{r.name}</span>
-                    <span className="text-xs text-mist">{r.domain}</span>
+                    <span className="font-display text-base font-bold leading-tight text-balance">{r.name}</span>
+                    <span className="font-mono text-[11px] tracking-[0.16em] text-mist">{r.codename}</span>
                   </Link>
                 </li>
               ))}

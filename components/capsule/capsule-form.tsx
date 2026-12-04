@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import type { FormEvent, RefObject } from 'react'
 import { Lock } from 'lucide-react'
 import { ANONYMOUS, MAX_ANSWER, MAX_SIGNATURE, QUESTIONS, fillProgress, formatDate, type AnswerKey, type Draft } from './capsule-text'
-import { cn } from '@/lib/utils'
+import { Input, Textarea } from '@/components/ui/form'
 
 const fieldId = (key: string) => `capsule-${key}`
 
@@ -104,7 +104,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
                   </span>
                   <span className="font-display text-xl font-bold md:text-2xl">{q.label}</span>
                 </label>
-                <textarea
+                <Textarea
                   id={id}
                   name={q.key}
                   rows={4}
@@ -116,10 +116,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
                   value={value}
                   onChange={(e) => onChange(q.key, e.target.value)}
                   style={PAPER_LINES}
-                  className={cn(
-                    'mt-3 min-h-28 w-full resize-y border bg-void/50 px-4 py-3 text-lg leading-7 focus:border-cyan',
-                    invalid ? 'border-anomaly' : 'border-mist/60',
-                  )}
+                  className="mt-3 min-h-28 bg-void/50 px-4 py-3 text-lg leading-7"
                 />
                 <div className="mt-2 flex items-start justify-between gap-4 text-xs text-mist">
                   <p id={`${id}-aide`}>
@@ -142,7 +139,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
             <label htmlFor={fieldId('signature')} className="font-semibold text-xs uppercase tracking-widest text-mist">
               Signature (facultatif)
             </label>
-            <input
+            <Input
               id={fieldId('signature')}
               name="signature"
               maxLength={MAX_SIGNATURE}
@@ -150,7 +147,7 @@ export function CapsuleForm({ draft, errors, replacing, headingRef, onChange, on
               aria-describedby={`${fieldId('signature')}-aide`}
               value={draft.signature}
               onChange={(e) => onChange('signature', e.target.value)}
-              className="mt-2 min-h-11 w-full border border-mist/60 bg-void/50 px-4 py-3 focus:border-cyan"
+              className="mt-2 bg-void/50 px-4 py-3"
             />
             <p id={`${fieldId('signature')}-aide`} className="mt-2 text-xs text-mist">
               {MAX_SIGNATURE} caractères au maximum, par exemple un prénom et une ville. Sans signature : « {ANONYMOUS} ». La signature figure dans

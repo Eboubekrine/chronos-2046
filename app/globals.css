@@ -134,6 +134,192 @@
     border-color: var(--color-ink);
     background: rgb(244 245 247 / 0.06);
   }
+  .btn-danger {
+    background: var(--color-anomaly);
+    color: var(--color-void);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-ink);
+  }
+
+  /*
+   * Contrôles de formulaire (champs, listes, curseurs, cases) : un seul style, 44 px minimum, contour ≥ 3:1,
+   * anneau de focus cyan, état invalide en rouge. Composants React : components/ui/form.tsx.
+   */
+  .field {
+    display: block;
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid rgb(148 163 184 / 0.5);
+    border-radius: 0;
+    background-color: var(--color-void);
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .field::placeholder {
+    color: var(--color-mist);
+  }
+  .field:hover:not(:disabled):not(:read-only) {
+    border-color: rgb(148 163 184 / 0.85);
+  }
+  .field:focus-visible {
+    border-color: var(--color-cyan);
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-anomaly);
+  }
+  .field:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  select.field {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.5rem;
+    background-color: var(--color-deep);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  select.field option {
+    background-color: var(--color-deep);
+    color: var(--color-ink);
+  }
+  textarea.field {
+    min-height: 6rem;
+    resize: vertical;
+  }
+  input[type='search'].field::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  /* Curseur : piste fine, pastille de la couleur --range (cyan par défaut), contour du fond pour le contraste. */
+  .range {
+    --range: var(--color-cyan);
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgb(148 163 184 / 0.4);
+  }
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgb(148 163 184 / 0.4);
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: calc((6px - 1.375rem) / 2);
+    border: 3px solid var(--color-void);
+    border-radius: 9999px;
+    background: var(--range);
+    box-shadow: 0 0 0 1px var(--range);
+  }
+  .range::-moz-range-thumb {
+    width: 1.375rem;
+    height: 1.375rem;
+    box-sizing: border-box;
+    border: 3px solid var(--color-void);
+    border-radius: 9999px;
+    background: var(--range);
+    box-shadow: 0 0 0 1px var(--range);
+  }
+  .range:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  .range:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* Case à cocher et bouton radio natifs, restylés (clavier et lecteurs d'écran inchangés). */
+  .check,
+  .radio {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid rgb(148 163 184 / 0.8);
+    background-color: var(--color-void);
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .radio {
+    border-radius: 9999px;
+  }
+  .check:hover:not(:disabled),
+  .radio:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .check:checked {
+    border-color: var(--color-cyan);
+    background-color: var(--color-cyan);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23080D16' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    background-size: 90%;
+  }
+  .radio:checked {
+    border-color: var(--color-cyan);
+    background-image: radial-gradient(circle, var(--color-cyan) 0 38%, transparent 42%);
+  }
+  .check:focus-visible,
+  .radio:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  .check:disabled,
+  .radio:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* Puce de filtre (bouton à bascule, aria-pressed) : couleur d'état laissée à l'appelant. */
+  .chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid rgb(148 163 184 / 0.5);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--color-ink);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
   /* Étiquette de section : sans-serif, capitales, 12 px, interlettrage modéré. */
   .label {
     font-size: 0.75rem;

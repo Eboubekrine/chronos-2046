@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/chronos/primitives'
 import { useProgress } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 import { compteurLabel, filtrer, grouper, trier, type CleTri, type FiltreStatut } from './catalogue-logic'
+import { Input } from '@/components/ui/form'
 
 const TRIS: { value: CleTri; label: string }[] = [
   { value: 'annee', label: 'Année' },
@@ -29,10 +30,9 @@ function useHydrated() {
   return useSyncExternalStore(noopSubscribe, () => true, () => false)
 }
 
-const toggleBtn =
-  'font-semibold inline-flex min-h-11 items-center gap-2 border px-3 py-2 text-xs uppercase tracking-wider transition-colors motion-reduce:transition-none'
+const toggleBtn = 'chip justify-start text-xs uppercase tracking-wider motion-reduce:transition-none'
 const toggleOn = 'border-cyan bg-cyan text-void'
-const toggleOff = 'border-white/25 text-ink hover:border-cyan hover:text-cyan'
+const toggleOff = 'hover:border-cyan hover:text-cyan'
 const rowGrid = 'grid gap-3 p-4 md:grid-cols-[11rem_1fr] md:items-center md:p-5'
 const rowLabel = 'font-semibold text-xs uppercase tracking-[0.12em] text-mist'
 
@@ -83,7 +83,7 @@ export function Catalogue() {
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mist"
               aria-hidden="true"
             />
-            <input
+            <Input
               id="catalogue-recherche"
               type="search"
               value={recherche}
@@ -92,7 +92,7 @@ export function Catalogue() {
               spellCheck={false}
               placeholder="Titre, lieu ou résumé"
               aria-describedby="catalogue-compteur"
-              className="min-h-11 w-full border border-white/25 bg-void py-2 pl-10 pr-3 text-base text-ink placeholder:text-mist"
+              className="pl-10"
             />
           </div>
         </div>

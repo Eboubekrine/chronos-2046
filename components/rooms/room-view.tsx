@@ -53,10 +53,10 @@ export function RoomView({ room }: { room: Room }) {
           </div>
           {/* Plaque opaque : la couleur de la salle reste lisible (≥ 4,5:1) quelle que soit l'image. */}
           <p className="font-semibold w-fit max-w-full bg-void px-3 py-1.5 text-xs uppercase tracking-[0.15em] md:tracking-[0.16em]" style={{ color: room.accent }}>
-            {room.domain}
+            {room.codename} · {room.domain}
           </p>
-          {/* Interligne 0,92 et marge haute : les signes diacritiques (GAÏA) ne chevauchent jamais la plaque. */}
-          <h1 className="mt-5 font-display text-[16vw] font-bold leading-[0.92] tracking-tighter md:mt-6 md:text-[12rem]">
+          {/* Titres longs (« Numérique & Cybersécurité ») : équilibrés sur deux lignes, jamais tronqués. */}
+          <h1 className="mt-5 max-w-5xl font-display text-5xl font-bold leading-[0.98] tracking-tight text-balance min-[420px]:text-6xl md:mt-6 md:text-8xl">
             {room.name}
           </h1>
           <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
@@ -157,11 +157,13 @@ export function RoomView({ room }: { room: Room }) {
         <nav aria-label="Salles voisines" className="grid grid-cols-2 border-t border-white/10">
           <Link href={`/salles/${prevRoom.slug}`} className="group py-10 pr-4">
             <span className="font-semibold text-xs uppercase tracking-widest text-mist">← Salle précédente</span>
-            <span className="mt-2 block font-display text-3xl font-bold group-hover:text-cyan md:text-5xl">{prevRoom.name}</span>
+            <span className="mt-2 block font-display text-2xl font-bold text-balance group-hover:text-cyan md:text-4xl">{prevRoom.name}</span>
+            <span className="mt-1 block font-mono text-xs tracking-[0.16em] text-mist">{prevRoom.codename}</span>
           </Link>
           <Link href={`/salles/${nextRoom.slug}`} className="group border-l border-white/10 py-10 pl-4 text-right">
             <span className="font-semibold text-xs uppercase tracking-widest text-mist">Salle suivante</span>
-            <span className="mt-2 block font-display text-3xl font-bold group-hover:text-cyan md:text-5xl">{nextRoom.name}</span>
+            <span className="mt-2 block font-display text-2xl font-bold text-balance group-hover:text-cyan md:text-4xl">{nextRoom.name}</span>
+            <span className="mt-1 block font-mono text-xs tracking-[0.16em] text-mist">{nextRoom.codename}</span>
           </Link>
         </nav>
       </div>

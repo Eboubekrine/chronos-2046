@@ -4,6 +4,8 @@ import { Component, useCallback, useEffect, useRef, useState, type ComponentRef,
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { AdaptiveDpr, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { Home, Pause, Play, RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react'
+import { SceneToolbar, ToolbarButton, ToolbarSeparator } from '@/components/ui/scene-toolbar'
 import { useReducedMotion } from '@/lib/motion'
 import type { Scenario3D } from '@/lib/scenarios-3d'
 import { cn } from '@/lib/utils'
@@ -58,8 +60,6 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
     return this.state.failed ? this.props.fallback : this.props.children
   }
 }
-
-const btn = 'btn btn-secondary min-h-11 px-3 py-2 text-sm'
 
 /** `compact` : version intégrée à une carte de salle (scène plus basse, rotation lente tant que le visiteur n'y touche pas). */
 export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenario3D; compact?: boolean }) {
@@ -192,37 +192,37 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
           {compact ? 'Scénario fictif · illustration' : 'Scénario fictif · illustration, pas une prévision'}
         </p>
         {!compact && (
-          <p className="pointer-events-none absolute bottom-2 left-2 max-w-[80%] bg-void/80 px-2 py-1 text-xs text-mist">
-            Glissez pour tourner, molette ou pincement pour zoomer, touchez un repère ◇.
-          </p>
+          <p className="pointer-events-none absolute bottom-2 left-2 hidden bg-void/80 px-2 py-1 text-xs text-mist sm:block">Glissez · zoomez · touchez un repère ◇</p>
         )}
-      </div>
-
-      <div className={cn('flex flex-wrap gap-2', compact ? 'mt-2' : 'mt-3')} role="group" aria-label="Commandes de la scène 3D">
-        <button type="button" className={btn} onClick={() => turn(-0.5)}>
-          Tourner ←
-        </button>
-        <button type="button" className={btn} onClick={() => turn(0.5)}>
-          Tourner →
-        </button>
-        <button type="button" className={btn} onClick={() => zoom(0.8)} aria-label="Zoom avant">
-          Zoom +
-        </button>
-        <button type="button" className={btn} onClick={() => zoom(1.25)} aria-label="Zoom arrière">
-          Zoom −
-        </button>
-        <button type="button" className={btn} onClick={home}>
-          Vue d’ensemble
-        </button>
-        {!reduced && (
-          <button type="button" className={btn} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)}>
-            Rotation lente
-          </button>
-        )}
+        <SceneToolbar label="Commandes de la scène 3D">
+          <ToolbarButton label="Tourner à gauche" onClick={() => turn(-0.5)}>
+            <RotateCcw className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton label="Tourner à droite" onClick={() => turn(0.5)}>
+            <RotateCw className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton label="Zoom avant" onClick={() => zoom(0.8)}>
+            <ZoomIn className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton label="Zoom arrière" onClick={() => zoom(1.25)}>
+            <ZoomOut className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton label="Vue d’ensemble" onClick={home}>
+            <Home className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          {!reduced && (
+            <>
+              <ToolbarSeparator />
+              <ToolbarButton label={autoRotate ? 'Mettre la rotation en pause' : 'Lancer la rotation lente'} onClick={() => setAutoRotate((v) => !v)}>
+                {autoRotate ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+              </ToolbarButton>
+            </>
+          )}
+        </SceneToolbar>
       </div>
 
       <div className={cn('grid gap-4', compact ? 'mt-3' : 'mt-6 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]')}>
-        <ul className={compact ? 'flex flex-wrap gap-2' : 'space-y-2'} aria-label="Repères pédagogiques">
+        <ul className={compact ? 'flex flex-wrap gap-2' : 'space-y-2'} aria-label="Repères à explorer">
           {scenario.hotspots.map((h, i) => (
             <li key={h.id} className={compact ? 'min-w-0' : undefined}>
               <button
@@ -235,10 +235,13 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
                   h.id === active ? 'border-hope bg-hope/10' : 'border-white/15',
                 )}
               >
-                <span className="font-mono text-sm text-hope" aria-hidden="true">
+                <span
+                  className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-xs', h.id === active ? 'border-hope bg-hope text-void' : 'border-hope/60 text-hope')}
+                  aria-hidden="true"
+                >
                   {i + 1}
                 </span>
-                {h.title}
+                <span className="min-w-0">{h.title}</span>
               </button>
             </li>
           ))}
@@ -250,7 +253,7 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
               <p className="mt-2 leading-relaxed text-ink/90">{spot.text}</p>
             </>
           ) : (
-            <p className="leading-relaxed text-mist">Choisissez un repère dans la liste ou touchez un losange dans la scène : la caméra s’en approche et le mécanisme est expliqué ici.</p>
+            <p className="leading-relaxed text-mist">Touchez un repère ◇ pour l’expliquer.</p>
           )}
         </div>
       </div>

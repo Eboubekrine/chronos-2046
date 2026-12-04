@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { communityApi, demoActive } from '@/lib/community/api'
 import { firebaseConfigured, signInModerator } from '@/lib/community/firebase'
 import type { OpenReport, PendingContribution } from '@/lib/community/contracts'
+import { Input } from '@/components/ui/form'
 
 export function ModerationConsole() {
   const [items, setItems] = useState<PendingContribution[]>([])
@@ -34,8 +35,8 @@ export function ModerationConsole() {
   if (demoActive()) return <p role="alert" className="border-l-2 border-gold p-5">La modération est désactivée en mode démonstration.</p>
   return <div>
     {!authenticated && <form onSubmit={login} className="grid max-w-md gap-4" aria-label="Authentification de modération">
-      <label className="grid gap-2">Adresse autorisée<input required name="email" type="email" autoComplete="username" className="min-h-12 border border-white/20 bg-void px-4" /></label>
-      <label className="grid gap-2">Mot de passe<input required name="password" type="password" autoComplete="current-password" className="min-h-12 border border-white/20 bg-void px-4" /></label>
+      <label className="grid gap-2">Adresse autorisée<Input required name="email" type="email" autoComplete="username" /></label>
+      <label className="grid gap-2">Mot de passe<Input required name="password" type="password" autoComplete="current-password" /></label>
       <button className="btn btn-primary">Ouvrir la console protégée</button>
     </form>}
     {authenticated && <>

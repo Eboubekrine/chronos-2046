@@ -102,7 +102,7 @@ test.describe('Timeline : filtres au clavier', () => {
     await open(page)
     const total = await cards(page).count()
     const filters = page.locator('section[aria-labelledby="flux-filtres"]')
-    const gaia = filters.getByRole('button', { name: /GAÏA/ })
+    const gaia = filters.getByRole('button', { name: /Planète & Biodiversité/ })
     await gaia.focus()
     await expect(gaia).toHaveAttribute('aria-pressed', 'false')
     await page.keyboard.press('Space')
@@ -111,7 +111,7 @@ test.describe('Timeline : filtres au clavier', () => {
     expect(n).toBeGreaterThan(0)
     expect(n).toBeLessThan(total)
     await expect(page.getByRole('status').filter({ hasText: 'sur' })).toContainText(`${n} archives affichées sur ${total}`)
-    for (const c of await cards(page).all()) await expect(c).toContainText('GAÏA')
+    for (const c of await cards(page).all()) await expect(c).toContainText('Planète & Biodiversité')
 
     const fiction = filters.getByRole('button', { name: /Fiction/ })
     await fiction.focus()

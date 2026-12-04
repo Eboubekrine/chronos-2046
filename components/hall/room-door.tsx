@@ -1,4 +1,6 @@
+import Image from 'next/image'
 import Link from 'next/link'
+import { blurProps } from '@/lib/image-placeholders'
 import type { Room } from '@/lib/museum-data'
 import { Motif } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
@@ -65,6 +67,17 @@ export function RoomDoor({
           outlineOffset: '-1px',
         }}
       >
+        {/* Illustration de la salle (grand écran seulement) : en noir et blanc éteint, en couleur à mesure que la salle est restaurée. */}
+        <Image
+          src={room.image}
+          alt=""
+          fill
+          quality={65}
+          {...blurProps(room.image)}
+          sizes="(min-width: 1280px) 18vw, 0px"
+          className="hidden object-cover transition-[opacity,filter] duration-1000 xl:block"
+          style={{ opacity: 0.18 + 0.5 * frac, filter: `grayscale(${1 - frac}) brightness(0.8)` }}
+        />
         <span
           className="absolute inset-0 block transition-opacity duration-1000"
           style={{
@@ -80,19 +93,19 @@ export function RoomDoor({
       <span className="min-w-0 flex-1 xl:flex-none xl:bg-void xl:px-3 xl:pb-4 xl:pt-3">
         <span className="flex items-start justify-between gap-2">
           <span
-            className={cn('block font-display text-xl font-bold tracking-wider 2xl:text-2xl', frac === 0 && 'text-ink')}
+            className={cn('block font-display text-lg font-bold leading-tight text-balance 2xl:text-xl', frac === 0 && 'text-ink')}
             style={frac > 0 ? { color: room.accent } : undefined}
           >
             {room.name}
           </span>
         </span>
-        <span className="block text-xs leading-snug text-mist">{room.domain}</span>
-        <span className="mt-2 flex items-center justify-between gap-2">
-          <span className="flex gap-1" aria-hidden="true">
+        <span className="mt-0.5 block font-mono text-[11px] tracking-[0.16em] text-mist">{room.codename}</span>
+        <span className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="flex min-w-16 flex-1 gap-1" aria-hidden="true">
             {segments.map((on, i) => (
               <span
                 key={i}
-                className="h-1.5 w-4 transition-colors duration-700 2xl:w-5"
+                className="h-1.5 min-w-0 flex-1 transition-colors duration-700"
                 style={{ background: on && light !== 'dim' ? room.accent : 'rgba(255,255,255,0.14)' }}
               />
             ))}

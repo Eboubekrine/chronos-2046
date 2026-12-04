@@ -73,7 +73,7 @@ export function grouper(archives: readonly Archive[], tri: CleTri): Groupe[] {
 function descripteur(a: Archive, tri: CleTri): Omit<Groupe, 'items'> {
   if (tri === 'salle') {
     const r = ROOMS.find((x) => x.slug === a.room)!
-    return { cle: `salle-${r.slug}`, titre: r.name, legende: r.domain, ton: 'neutre' }
+    return { cle: `salle-${r.slug}`, titre: r.name, legende: `${r.codename} · ${r.domain}`, ton: 'neutre' }
   }
   if (tri === 'statut') {
     return a.status === 'historique'

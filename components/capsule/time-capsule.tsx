@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Dialog } from '@/components/chronos/dialog'
+import { ConfirmContent, DialogPanel } from '@/components/ui/dialog-panel'
 import { Eyebrow } from '@/components/chronos/primitives'
 import { progressActions, useProgress } from '@/lib/progress'
 import { CapsuleForm } from './capsule-form'
@@ -160,33 +161,17 @@ export function TimeCapsule() {
       </div>
 
       <Dialog open={confirmErase} onClose={() => setConfirmErase(false)} labelledBy="capsule-effacer-titre" initialFocus={cancelRef}>
-        <div className="flex min-h-dvh items-center justify-center p-4">
-          <div className="w-full max-w-md border border-white/15 bg-deep p-6 sm:p-8">
-            <h2 id="capsule-effacer-titre" className="font-display text-2xl font-bold">
-              Effacer votre capsule ?
-            </h2>
-            <p className="mt-4 text-mist">
-              Elle sera supprimée de cet appareil (le reste de votre progression est conservé). Exportez-la d&apos;abord si vous voulez la garder.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-end gap-3">
-              <button
-                ref={cancelRef}
-                type="button"
-                onClick={() => setConfirmErase(false)}
-                className="btn btn-secondary"
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                onClick={erase}
-                className="font-semibold min-h-11 bg-anomaly px-4 py-2.5 text-xs uppercase tracking-wider text-void hover:bg-ink"
-              >
-                Effacer la capsule
-              </button>
-            </div>
-          </div>
-        </div>
+        <DialogPanel>
+          <ConfirmContent
+            titleId="capsule-effacer-titre"
+            title="Effacer votre capsule ?"
+            description="Elle sera supprimée de cet appareil (le reste de votre progression est conservé). Exportez-la d’abord si vous voulez la garder."
+            confirmLabel="Effacer la capsule"
+            cancelRef={cancelRef}
+            onCancel={() => setConfirmErase(false)}
+            onConfirm={erase}
+          />
+        </DialogPanel>
       </Dialog>
     </div>
   )

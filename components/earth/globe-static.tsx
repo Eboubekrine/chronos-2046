@@ -36,7 +36,6 @@ export function GlobeStatic({ description, state, lon = 0, lat = 0 }: { descript
         />
         <p className="font-semibold absolute inset-x-0 bottom-3 px-6 text-center text-xs uppercase tracking-widest text-mist">{MESSAGE[state]}</p>
       </div>
-      <div className="mx-auto mt-3 min-h-11 max-w-[640px]" aria-hidden="true" />
     </>
   )
 }

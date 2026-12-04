@@ -15,7 +15,8 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Minus, Plus, ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Home, Pause, Play, ZoomIn, ZoomOut } from 'lucide-react'
+import { SceneToolbar, ToolbarButton, ToolbarSeparator } from '@/components/ui/scene-toolbar'
 import { getArchive, getRoom } from '@/lib/museum-data'
 import { useReducedMotion } from '@/lib/motion'
 import { hasWebGL } from '@/components/scenario3d/webgl'
@@ -267,6 +268,12 @@ function advanceTween(v: View, tween: { current: Tween | null }): boolean {
   return t < 1
 }
 
+/** Rotation lente (5°/s) ; renvoie vrai pour demander l'image suivante. */
+function advanceSpin(v: View, dt: number): boolean {
+  v.lon += dt * 5
+  return true
+}
+
 type SceneProps = {
   view: RefObject<View>
   tween: RefObject<Tween | null>
@@ -279,9 +286,11 @@ type SceneProps = {
   segments: number
   invalidateRef: RefObject<(() => void) | null>
   frame: RefObject<HTMLDivElement | null>
+  /** Rotation lente du globe (vrai = en cours) ; pilotée par le bouton lecture/pause. */
+  spin: RefObject<boolean>
 }
 
-function Scene({ view, tween, textures, era, markers, selectedId, onSelect, reduced, segments, invalidateRef, frame }: SceneProps) {
+function Scene({ view, tween, textures, era, markers, selectedId, onSelect, reduced, segments, invalidateRef, frame, spin }: SceneProps) {
   const invalidate = useThree((s) => s.invalidate)
   const yaw = useRef<THREE.Group>(null)
   const pitch = useRef<THREE.Group>(null)
@@ -325,6 +334,7 @@ function Scene({ view, tween, textures, era, markers, selectedId, onSelect, redu
   useFrame((state, dt) => {
     const v = view.current
     let busy = advanceTween(v, tween)
+    if (spin.current && !tween.current) busy = advanceSpin(v, dt)
     if (yaw.current) yaw.current.rotation.y = -Math.PI / 2 - v.lon * DEG
     if (pitch.current) pitch.current.rotation.x = v.lat * DEG
     state.camera.position.z = v.dist
@@ -410,8 +420,8 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
 // ---------------------------------------------------------------------------
 
 const NUDGES = [
-  { label: 'vers la gauche', dx: 10, dy: 0, Icon: ArrowLeft },
-  { label: 'vers la droite', dx: -10, dy: 0, Icon: ArrowRight },
+  { label: 'à gauche', dx: 10, dy: 0, Icon: ArrowLeft },
+  { label: 'à droite', dx: -10, dy: 0, Icon: ArrowRight },
   { label: 'vers le haut', dx: 0, dy: -10, Icon: ArrowUp },
   { label: 'vers le bas', dx: 0, dy: 10, Icon: ArrowDown },
 ]
@@ -426,8 +436,6 @@ export type EarthGlobeProps = {
   onSelect: (id: string) => void
   description: string
 }
-
-const ctrlBtn = 'flex h-11 w-11 items-center justify-center border border-white/15 text-mist hover:text-ink'
 
 export default function EarthGlobe({ target, era, markers, selectedId, onSelect, description }: EarthGlobeProps) {
   const reduced = useReducedMotion()
@@ -446,6 +454,8 @@ export default function EarthGlobe({ target, era, markers, selectedId, onSelect,
   const view = useRef<View>({ ...centerOf(target.rot), dist: DIST_DEFAULT })
   const tween = useRef<Tween | null>(null)
   const invalidateRef = useRef<(() => void) | null>(null)
+  const spin = useRef(false)
+  const [spinning, setSpinning] = useState(false)
   const lastN = useRef(target.n)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ x: number; y: number; lon: number; lat: number; spread: number; dist: number; moved: boolean } | null>(null)
@@ -482,6 +492,11 @@ export default function EarthGlobe({ target, era, markers, selectedId, onSelect,
     }
   }, [])
   const animated = !reduced && visible && !tabHidden
+  // La rotation lente s'arrête hors écran, onglet masqué ou en mouvement réduit.
+  useEffect(() => {
+    spin.current = spinning && animated
+    redraw()
+  }, [spinning, animated, redraw])
   useEffect(() => {
     if (!animated) return
     const id = window.setInterval(redraw, 90)
@@ -567,6 +582,21 @@ export default function EarthGlobe({ target, era, markers, selectedId, onSelect,
     view.current.dist = clampDist(view.current.dist * f)
     redraw()
   }
+  /** Retour à la région courante, à la distance par défaut. */
+  const reset = () => {
+    const c = centerOf(target.rot)
+    const v = view.current
+    v.dist = DIST_DEFAULT
+    if (reduced) {
+      tween.current = null
+      v.lon = c.lon
+      v.lat = c.lat
+    } else {
+      const dLon = ((((c.lon - v.lon) % 360) + 540) % 360) - 180
+      tween.current = { from: { ...v }, toLon: c.lon, toLat: c.lat, dLon, start: performance.now() }
+    }
+    redraw()
+  }
 
   const c0 = centerOf(target.rot)
   if (!webgl || failed || lost) {
@@ -617,6 +647,7 @@ export default function EarthGlobe({ target, era, markers, selectedId, onSelect,
                 segments={coarse ? 56 : 96}
                 invalidateRef={invalidateRef}
                 frame={frame}
+                spin={spin}
               />
             </Canvas>
           </Boundary>
@@ -630,22 +661,30 @@ export default function EarthGlobe({ target, era, markers, selectedId, onSelect,
         >
           {future ? '◇ 2046 · futur imaginé · scénarios fictifs' : '◆ 2026 · monde réel · faits sourcés'}
         </span>
-        <span className="pointer-events-none absolute bottom-2 right-2 bg-void/70 px-1.5 py-0.5 text-[10px] text-mist">Images : NASA Visible Earth, domaine public</span>
-      </div>
-
-      <div className="mx-auto mt-3 flex min-h-11 max-w-[640px] flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Pivoter et zoomer le globe">
-        {NUDGES.map(({ label, dx, dy, Icon }) => (
-          <button key={label} type="button" aria-label={`Pivoter le globe ${label}`} onClick={() => nudge(dx, dy)} className={ctrlBtn}>
-            <Icon className="h-4 w-4" aria-hidden="true" />
-          </button>
-        ))}
-        <span className="mx-1 h-6 w-px bg-white/15" aria-hidden="true" />
-        <button type="button" aria-label="Zoom avant sur le globe" onClick={() => zoom(0.8)} className={ctrlBtn}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button type="button" aria-label="Zoom arrière sur le globe" onClick={() => zoom(1.25)} className={ctrlBtn}>
-          <Minus className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <span className="pointer-events-none absolute left-2 top-11 hidden bg-void/70 px-1.5 py-0.5 text-[10px] text-mist sm:block">Glissez · zoomez · touchez un repère</span>
+        <span className="pointer-events-none absolute right-2 top-2 hidden bg-void/70 px-1.5 py-0.5 text-[10px] text-mist md:block">NASA Visible Earth · domaine public</span>
+        <SceneToolbar label="Commandes du globe">
+          {NUDGES.map(({ label, dx, dy, Icon }) => (
+            <ToolbarButton key={label} label={`Pivoter ${label}`} onClick={() => nudge(dx, dy)}>
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </ToolbarButton>
+          ))}
+          <ToolbarSeparator />
+          <ToolbarButton label="Zoom avant" onClick={() => zoom(0.8)}>
+            <ZoomIn className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton label="Zoom arrière" onClick={() => zoom(1.25)}>
+            <ZoomOut className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton label="Revenir à la région" onClick={reset}>
+            <Home className="h-5 w-5" aria-hidden="true" />
+          </ToolbarButton>
+          {!reduced && (
+            <ToolbarButton label={spinning ? 'Mettre la rotation en pause' : 'Lancer la rotation lente'} onClick={() => setSpinning((v) => !v)}>
+              {spinning ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+            </ToolbarButton>
+          )}
+        </SceneToolbar>
       </div>
     </>
   )

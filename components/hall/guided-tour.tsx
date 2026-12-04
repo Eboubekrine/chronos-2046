@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { ROOMS } from '@/lib/museum-data'
 import { Dialog } from '@/components/chronos/dialog'
+import { DialogPanel } from '@/components/ui/dialog-panel'
 
 const TOUR = [
   {
@@ -55,11 +56,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
 
   return (
     <Dialog open={open} onClose={close} labelledBy="tour-title" initialFocus={initialFocus}>
-      <div
-        className="flex min-h-dvh items-end justify-center p-4 md:items-center"
-        onClick={(e) => e.target === e.currentTarget && close()}
-      >
-        <div className="w-full max-w-lg border border-cyan/30 bg-deep p-6 md:p-8">
+      <DialogPanel tone="cyan" size="lg" sheet onBackdrop={close}>
           <div className="flex items-center justify-between">
             <p className="font-semibold text-xs uppercase tracking-widest text-cyan">
               Étape {step + 1}/{TOUR.length}
@@ -114,8 +111,7 @@ export function GuidedTour({ open, onClose }: { open: boolean; onClose(): void }
               </Link>
             )}
           </div>
-        </div>
-      </div>
+      </DialogPanel>
     </Dialog>
   )
 }

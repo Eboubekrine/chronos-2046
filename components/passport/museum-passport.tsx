@@ -6,6 +6,7 @@ import { ARCHIVES, ROOMS, getRoom } from '@/lib/museum-data'
 import { demoActions, progressActions, useDemoMode, useProgress, type MissionId } from '@/lib/progress'
 import { ChronosMark, Eyebrow } from '@/components/chronos/primitives'
 import { Dialog } from '@/components/chronos/dialog'
+import { ConfirmContent, DialogPanel } from '@/components/ui/dialog-panel'
 import { DemoBanner } from '@/components/passport/demo-banner'
 import { cn } from '@/lib/utils'
 
@@ -173,10 +174,11 @@ export function MuseumPassport() {
                     className={cn('flex aspect-square w-full max-w-36 items-center justify-center rounded-full border-2 transition', v ? '' : 'border-dashed')}
                     style={{ borderColor: v ? r.accent : 'rgba(148,163,184,0.45)', transform: `rotate(${(i % 3) * 7 - 7}deg)` }}
                   >
-                    <span className="flex flex-col items-center">
-                      <span className="font-display text-xl font-bold" style={{ color: v ? r.accent : '#94A3B8' }}>
+                    <span className="flex flex-col items-center px-4 text-center">
+                      <span className="font-display text-sm font-bold leading-tight text-balance sm:text-base" style={{ color: v ? r.accent : '#94A3B8' }}>
                         {r.name}
                       </span>
+                      <span className="mt-1 font-mono text-[10px] tracking-[0.16em] text-mist">{r.codename}</span>
                       <span className="font-semibold mt-1 text-xs uppercase tracking-widest text-mist">{v ? 'Visitée' : 'À visiter'}</span>
                     </span>
                   </span>
@@ -286,33 +288,17 @@ export function MuseumPassport() {
       </section>
 
       <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} labelledBy="reset-titre" initialFocus={cancelRef}>
-        <div className="flex min-h-dvh items-center justify-center p-4">
-          <div className="w-full max-w-md border border-white/15 bg-deep p-6 sm:p-8">
-            <h2 id="reset-titre" className="font-display text-2xl font-bold">
-              Réinitialiser votre progression ?
-            </h2>
-            <p className="mt-4 text-mist">
-              Archives, salles, missions et capsule enregistrées sur cet appareil seront effacées. Action définitive ; la démonstration n&apos;est pas concernée.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-end gap-3">
-              <button
-                ref={cancelRef}
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="btn btn-secondary"
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                onClick={doReset}
-                className="font-semibold min-h-11 bg-anomaly px-4 py-2.5 text-xs uppercase tracking-wider text-void hover:bg-ink"
-              >
-                Tout effacer
-              </button>
-            </div>
-          </div>
-        </div>
+        <DialogPanel>
+          <ConfirmContent
+            titleId="reset-titre"
+            title="Réinitialiser votre progression ?"
+            description="Archives, salles, missions et capsule enregistrées sur cet appareil seront effacées. Action définitive ; la démonstration n’est pas concernée."
+            confirmLabel="Tout effacer"
+            cancelRef={cancelRef}
+            onCancel={() => setConfirmReset(false)}
+            onConfirm={doReset}
+          />
+        </DialogPanel>
       </Dialog>
     </div>
   )

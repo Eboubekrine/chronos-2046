@@ -64,7 +64,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['cadre-kunming-montreal', 'canopee-sahelienne', 'grande-muraille-verte'],
     type: 'fact-or-fiction',
     prompt:
-      'Dans la salle GAÏA, des affirmations se sont mélangées. Pour chacune, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+      'Dans la salle Planète & Biodiversité, des affirmations se sont mélangées. Pour chacune, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
     hint: 'Une affirmation qui décrit un futur imaginé est une fiction du musée. Pour les faits, cherche ce que la Convention sur la diversité biologique et l’IPBES ont publié.',
     explanation:
       'Bien classé. Trois affirmations sont des faits sourcés (CBD et IPBES). Les deux autres viennent du scénario imaginé de la Canopée sahélienne : c’est une fiction du musée, un futur possible et non un résultat mesuré. Savoir les distinguer, c’est garder l’esprit critique.',
@@ -150,10 +150,10 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['accord-de-paris', 'ignition-fusion', 'hydrogene-nouakchott'],
     type: 'timeline',
     prompt:
-      'Trois jalons de la salle ENERGIA sont tombés en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+      'Trois jalons de la salle Énergie & Climat sont tombés en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
     hint: 'Repère d’abord la fiction : elle se situe dans le futur. Pour les deux faits, rappelle-toi dans quel ordre ont eu lieu une conférence diplomatique sur le climat et une expérience de fusion à Livermore.',
     explanation:
-      'Dans l’ordre : l’Accord de Paris (2015), l’ignition de la fusion (2022), puis le port d’hydrogène de Nouakchott (2039), un futur possible imaginé par le musée. Le musée les réunit dans la salle ENERGIA, mais ce sont des relations plausibles, pas des causalités établies.',
+      'Dans l’ordre : l’Accord de Paris (2015), l’ignition de la fusion (2022), puis le port d’hydrogène de Nouakchott (2039), un futur possible imaginé par le musée. Le musée les réunit dans la salle Énergie & Climat, mais ce sont des relations plausibles, pas des causalités établies.',
     events: [
       { id: 'e-hydrogene', text: 'Le port d’hydrogène vert de Nouakchott (fiction)', year: 2039, status: 'fiction', ref: 'hydrogene-nouakchott' },
       { id: 'e-paris', text: 'L’adoption de l’Accord de Paris', year: 2015, status: 'historique', ref: 'accord-de-paris' },
@@ -262,7 +262,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['vaccins-arnm', 'crispr'],
     type: 'fragments',
     prompt:
-      'Dans la salle VITA, le récit des vaccins à ARN messager a perdu quelques morceaux. Replace-les pour reconstituer l’histoire.',
+      'Dans la salle Santé & Médecine, le récit des vaccins à ARN messager a perdu quelques morceaux. Replace-les pour reconstituer l’histoire.',
     hint: 'Pense au rôle de l’ARNm dans la cellule et à ce qu’il devient ensuite. Pour le prix, retiens que les deux chercheurs nommés ne sont pas ceux de CRISPR.',
     explanation:
       'Mémoire reconstituée. Fait sourcé (comité Nobel) : les travaux de Katalin Karikó et de Drew Weissman sur les modifications des bases nucléosidiques ont rendu l’ARNm utilisable comme vaccin. Ils ont reçu le prix Nobel de physiologie ou médecine 2023. Le prix Nobel de chimie 2020 récompense, lui, CRISPR-Cas9.',
@@ -340,7 +340,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['diagnostic-universel', 'crispr', 'vaccins-arnm'],
     type: 'fact-or-fiction',
     prompt:
-      'Scénario imaginé, fiction du musée : le diagnostic universel de poche de 2044 n’existe pas. Ses voisines de la salle VITA, elles, sont réelles. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+      'Scénario imaginé, fiction du musée : le diagnostic universel de poche de 2044 n’existe pas. Ses voisines de la salle Santé & Médecine, elles, sont réelles. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
     hint: 'Le futur de 2044 est une fiction du musée. Pour les autres affirmations, demande-toi si une source officielle les confirme, comme le comité Nobel ou la FDA.',
     explanation:
       'Tri réussi. Dans le musée, le diagnostic de poche reste un futur possible, donc une fiction. L’approbation de Casgevy, le prix Nobel de chimie 2020 et les travaux sur l’ARNm sont des faits sourcés. La frontière entre les deux est toujours indiquée dans l’exposition.',
@@ -384,7 +384,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['m-pesa', 'rgpd', 'cryptographie-post-quantique', 'bouclier-citoyen'],
     type: 'timeline',
     prompt:
-      'Le fil du temps de la salle NEXUS s’est emmêlé. Remets ces quatre jalons du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+      'Le fil du temps de la salle Numérique & Cybersécurité s’est emmêlé. Remets ces quatre jalons du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
     hint: 'Un seul jalon est dans le futur : c’est une fiction. Les trois faits sont donc antérieurs à elle. Cherche des repères : un service sur téléphone basique, un règlement européen, des standards contre la menace quantique.',
     explanation:
       'Dans l’ordre : M-Pesa (mars 2007), le RGPD (2016), les standards post-quantiques du NIST (2024), puis le Bouclier numérique citoyen (2040), un futur possible imaginé par le musée. On peut relier ces jalons par le thème de la confiance dans les services numériques, mais ce sont des relations plausibles, pas des causalités établies.',
@@ -401,7 +401,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['rgpd', 'bouclier-citoyen'],
     type: 'fact-or-fiction',
     prompt:
-      'Dans la salle NEXUS, des affirmations sur les données personnelles se sont mélangées. Pour chacune, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+      'Dans la salle Numérique & Cybersécurité, des affirmations sur les données personnelles se sont mélangées. Pour chacune, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
     hint: 'Les dates, les droits et les montants viennent de la fiche du RGPD. Une affirmation qui décrit le futur est une fiction du musée.',
     explanation:
       'Bonne lecture des sources. Trois éléments sont des faits sourcés (CNIL). L’identité numérique souveraine de 2040 est le scénario imaginé du Bouclier numérique citoyen : une fiction du musée, pas une prévision.',
@@ -510,7 +510,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['khan-academy'],
     type: 'fragments',
     prompt:
-      'Dans la salle HUMANIA, quelques mots de l’histoire de l’école ouverte en ligne se sont effacés. Replace les morceaux manquants.',
+      'Dans la salle Société & Éducation, quelques mots de l’histoire de l’école ouverte en ligne se sont effacés. Replace les morceaux manquants.',
     hint: 'Relis la fiche : le statut de l’organisation, la forme des leçons, et l’origine du chiffre des apprenants.',
     explanation:
       'Mémoire reconstituée. Fait sourcé : Khan Academy est une organisation à but non lucratif fondée par Salman Khan. Elle propose des leçons gratuites en ligne. Le chiffre de plus de 100 millions d’apprenants vient d’organismes tiers : il est à prendre avec prudence.',
@@ -539,7 +539,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['odd-2030', 'khan-academy', 'droit-eau', 'universite-sahel'],
     type: 'timeline',
     prompt:
-      'Dans la salle HUMANIA, les jalons du partage des savoirs et des droits sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+      'Dans la salle Société & Éducation, les jalons du partage des savoirs et des droits sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
     hint: 'Une université nomade du Sahel est imaginée par le musée : c’est la fiction, située dans le futur. Les trois faits se suivent à quelques années d’écart : cherche un repère pour chacun.',
     explanation:
       'Dans l’ordre : la Khan Academy (2008), le droit à l’eau reconnu par l’ONU (2010), l’Agenda 2030 (2015), puis l’Université ouverte du Sahel (2036), un futur possible imaginé par le musée. Ces jalons partagent un thème, l’accès de toutes et tous aux savoirs et aux droits, mais ce sont des relations plausibles, pas des causalités établies.',
@@ -594,7 +594,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['droit-eau'],
     type: 'fragments',
     prompt:
-      'Dans la salle AQUA, une page de l’histoire du droit à l’eau est effacée. Replace les morceaux manquants pour la reconstituer.',
+      'Dans la salle Eau & Agriculture, une page de l’histoire du droit à l’eau est effacée. Replace les morceaux manquants pour la reconstituer.',
     hint: 'Relis le résultat du vote, ce que la résolution reconnaît, ce qu’elle demande, et ce que le texte précise (ou non) sur les obligations des États.',
     explanation:
       'Mémoire reconstituée. Fait sourcé (ONU) : le 28 juillet 2010, la résolution 64/292 (122 voix pour, aucune contre, 41 abstentions) reconnaît le droit à une eau potable salubre et propre et à l’assainissement comme un droit humain. Elle appelle à fournir des ressources financières et des transferts de technologie, en particulier aux pays en développement. Une résolution de l’Assemblée générale adresse des recommandations aux Membres (Charte de l’ONU) et celle-ci ne précise pas d’obligations juridiques pour les États. Fait sourcé : le 30 septembre 2010, la résolution 15/9 du Conseil des droits de l’homme affirme que ce droit découle du droit à un niveau de vie suffisant et rappelle que des traités existants entraînent des obligations pour les États qui y sont parties. Ce défi s’en tient à ce que disent les textes.',
@@ -635,7 +635,7 @@ const PRIMARY: Challenge[] = [
     sourceArchiveIds: ['day-zero', 'droit-eau', 'oasis-atmospheriques'],
     type: 'timeline',
     prompt:
-      'Dans la salle AQUA, trois jalons de la mémoire de l’eau sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+      'Dans la salle Eau & Agriculture, trois jalons de la mémoire de l’eau sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
     hint: 'Les oasis atmosphériques sont une fiction : elles se situent dans le futur. Pour les deux faits, cherche dans ta mémoire une date : celle d’une sécheresse célèbre, celle d’une résolution de l’Assemblée générale de l’ONU.',
     explanation:
       'Dans l’ordre : le droit à l’eau reconnu par l’ONU (2010), la crise du Jour zéro au Cap (2018), puis les oasis atmosphériques (2043), un futur possible imaginé par le musée. Le fil est celui de l’eau, mais les liens restent des relations plausibles, pas des causalités établies.',
@@ -700,7 +700,7 @@ const BONUS: Challenge[] = [
     sourceArchiveIds: ['grande-muraille-verte', 'canopee-sahelienne'],
     type: 'fact-or-fiction',
     prompt:
-      'Dans la salle GAÏA, le présent et un futur imaginé se confondent autour de la Grande Muraille Verte. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
+      'Dans la salle Planète & Biodiversité, le présent et un futur imaginé se confondent autour de la Grande Muraille Verte. Pour chaque affirmation, dis s’il s’agit d’un fait sourcé ou d’une fiction du musée.',
     hint: 'Les faits se retrouvent dans les pages de la CNULCD, la convention de l’ONU sur la désertification. Le reste décrit-il quelque chose de mesuré, ou un futur imaginé ?',
     explanation:
       'Affirmations bien triées. Le lancement en 2007, l’objectif de 100 millions d’hectares et les plus de vingt pays sont des faits sourcés (CNULCD). Les capteurs et les alertes SMS viennent du scénario imaginé de la Canopée sahélienne : une fiction du musée.',
@@ -766,7 +766,7 @@ const BONUS: Challenge[] = [
     sourceArchiveIds: ['ignition-fusion', 'hydrogene-nouakchott'],
     type: 'fact-or-fiction',
     prompt:
-      'Dans la salle ENERGIA, une expérience de laboratoire côtoie un futur imaginé. Classe chaque affirmation : fait sourcé ou fiction du musée ?',
+      'Dans la salle Énergie & Climat, une expérience de laboratoire côtoie un futur imaginé. Classe chaque affirmation : fait sourcé ou fiction du musée ?',
     hint: 'Les mesures de Livermore viennent du laboratoire LLNL. Tout ce qui se passe en 2039 à Nouakchott est une fiction du musée.',
     explanation:
       'Bien joué. Le résultat de Livermore, les 192 faisceaux et le principe de la capsule sont des faits sourcés (LLNL). Le port d’hydrogène de Nouakchott est un scénario imaginé : une fiction du musée.',
@@ -809,7 +809,7 @@ const BONUS: Challenge[] = [
     sourceArchiveIds: ['vaccins-arnm', 'crispr', 'vaccin-paludisme', 'diagnostic-universel'],
     type: 'timeline',
     prompt:
-      'Dans la salle VITA, quatre jalons de la santé sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
+      'Dans la salle Santé & Médecine, quatre jalons de la santé sont en désordre. Remets-les du plus ancien au plus lointain. L’un d’eux est une fiction du musée.',
     hint: 'Le diagnostic de poche est une fiction, située dans le futur. Pour les trois faits, repère le moment de la pandémie de COVID-19, celui d’une recommandation de l’OMS pour les enfants, et celui de la démonstration de CRISPR.',
     explanation:
       'Dans l’ordre : CRISPR-Cas9 (2012), les premiers vaccins à ARNm (2020), la recommandation du vaccin contre le paludisme (2021), puis le diagnostic universel de poche (2044), un futur possible imaginé par le musée. Ces jalons illustrent la santé de demain, mais ce sont des relations plausibles, pas des causalités établies.',
@@ -849,7 +849,7 @@ const BONUS: Challenge[] = [
     sourceArchiveIds: ['odd-2030'],
     type: 'fragments',
     prompt:
-      'L’histoire de l’Agenda 2030 est incomplète dans la salle HUMANIA. Choisis les morceaux qui manquent pour la compléter.',
+      'L’histoire de l’Agenda 2030 est incomplète dans la salle Société & Éducation. Choisis les morceaux qui manquent pour la compléter.',
     hint: 'Relis la fiche : les chiffres de l’Agenda, la façon dont le texte relie les objectifs entre eux, et la nuance du dernier rapport de l’ONU.',
     explanation:
       'Mémoire reconstituée. Fait sourcé (ONU) : le 25 septembre 2015, l’Assemblée générale adopte la résolution 70/1, qui fixe 17 objectifs et 169 cibles. Le texte les décrit comme intégrés et indissociables, et il est accepté par tous les pays. Fait sourcé (rapport de l’ONU sur les ODD 2026) : les gains sont réels, mais inégaux et insuffisants ; sur les 139 cibles disposant de données de tendance, 36 % sont en bonne voie ou progressent de façon modérée. Le même rapport conclut qu’un dernier effort décisif peut garder l’Agenda 2030 à portée.',

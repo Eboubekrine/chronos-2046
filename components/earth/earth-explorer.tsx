@@ -24,6 +24,7 @@ import {
 } from './earth-logic'
 import type { EarthGlobeProps, GlobeTarget } from './earth-globe'
 import { GlobeStatic } from './globe-static'
+import { Range, Select } from '@/components/ui/form'
 
 /**
  * Terre 2046 : coque interactive. Le texte utile (introduction, constats de TOUTES les régions rendus côté serveur,
@@ -268,8 +269,8 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
                 onFocus={loadGlobe}
                 onClick={() => selectRegion(v)}
                 className={cn(
-                  'font-semibold min-h-11 border px-4 py-2 text-xs uppercase tracking-wider',
-                  regionId === v.id ? 'border-cyan bg-cyan text-void' : 'border-white/15 text-mist hover:text-ink',
+                  'chip text-xs uppercase tracking-wider',
+                  regionId === v.id ? 'border-cyan bg-cyan text-void' : 'text-mist hover:text-ink',
                 )}
               >
                 {v.label}
@@ -337,29 +338,18 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
             <h2 className="font-semibold text-xs uppercase tracking-widest text-mist">Filtres</h2>
             <label className="mt-4 block text-sm">
               Thème
-              <select
-                value={theme}
-                onChange={(e) => setTheme(e.target.value as RoomSlug | 'all')}
-                className="mt-1 block h-11 w-full border border-white/15 bg-deep px-3"
-              >
+              <Select value={theme} onChange={(e) => setTheme(e.target.value as RoomSlug | 'all')} className="mt-1">
                 <option value="all">Toutes les salles</option>
                 {ROOMS.map((r) => (
                   <option key={r.slug} value={r.slug}>
-                    {r.name} — {r.domain}
+                    {r.name} ({r.codename})
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="mt-4 block text-sm">
               Jusqu&apos;à l&apos;année <span className="font-mono text-cyan">{maxYear}</span>
-              <input
-                type="range"
-                min={2006}
-                max={2046}
-                value={maxYear}
-                onChange={(e) => setMaxYear(Number(e.target.value))}
-                className="mt-1 block h-11 w-full accent-[#E9C77B]"
-              />
+              <Range min={2006} max={2046} value={maxYear} onChange={(e) => setMaxYear(Number(e.target.value))} color="#E9C77B" className="mt-1" />
             </label>
             <p className="mt-3 font-mono text-xs text-mist" role="status">
               {filtered.length} archives sur {TOTAL_ARCHIVES}

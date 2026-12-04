@@ -14,7 +14,10 @@ export type Source = {
 
 export type Room = {
   slug: RoomSlug
+  /** Titre affiché partout (ex. « Planète & Biodiversité »). */
   name: string
+  /** Nom d'origine de la salle (ex. « GAÏA »), affiché en étiquette secondaire. */
+  codename: string
   domain: string
   tagline: string
   intro: string
@@ -58,11 +61,12 @@ export type Archive = {
 export const ROOMS: Room[] = [
   {
     slug: 'gaia',
-    name: 'GAÏA',
+    name: 'Planète & Biodiversité',
+    codename: 'GAÏA',
     domain: 'Environnement & biodiversité',
     tagline: 'La mémoire des forêts, des sols et du vivant.',
     intro:
-      "Dans la salle GAÏA, les murs respirent. Ici sont conservées les décisions qui ont permis au vivant de reprendre sa place — et les futurs où les déserts redeviennent des corridors de vie.",
+      "Dans la salle Planète & Biodiversité, les murs respirent. Ici sont conservées les décisions qui ont permis au vivant de reprendre sa place — et les futurs où les déserts redeviennent des corridors de vie.",
     accent: '#86C26B',
     image: '/images/room-gaia.webp',
     imageAlt:
@@ -86,11 +90,12 @@ export const ROOMS: Room[] = [
   },
   {
     slug: 'energia',
-    name: 'ENERGIA',
+    name: 'Énergie & Climat',
+    codename: 'ENERGIA',
     domain: 'Énergies propres',
     tagline: 'Capturer la lumière, apprivoiser les étoiles.',
     intro:
-      "ENERGIA brille d'une lumière d'ambre. Elle raconte comment l'humanité a commencé à se libérer du charbon et du pétrole — et comment le soleil du Sahara pourrait éclairer des continents entiers.",
+      "Énergie & Climat brille d'une lumière d'ambre. Elle raconte comment l'humanité a commencé à se libérer du charbon et du pétrole — et comment le soleil du Sahara pourrait éclairer des continents entiers.",
     accent: '#F2A541',
     image: '/images/room-energia.webp',
     imageAlt:
@@ -114,11 +119,12 @@ export const ROOMS: Room[] = [
   },
   {
     slug: 'vita',
-    name: 'VITA',
+    name: 'Santé & Médecine',
+    codename: 'VITA',
     domain: 'Santé & médecine',
     tagline: 'Réécrire le code du vivant pour soigner.',
     intro:
-      "VITA est une salle silencieuse, baignée d'une lumière turquoise. On y découvre les percées qui ont transformé la médecine — et les soins de demain, accessibles à tous, partout.",
+      "Santé & Médecine est une salle silencieuse, baignée d'une lumière turquoise. On y découvre les percées qui ont transformé la médecine — et les soins de demain, accessibles à tous, partout.",
     accent: '#2EC4B6',
     image: '/images/room-vita.webp',
     imageAlt: 'Double hélice d’ADN lumineuse de grande taille dans une salle sombre, observée par quatre visiteurs en silhouette',
@@ -141,11 +147,12 @@ export const ROOMS: Room[] = [
   },
   {
     slug: 'nexus',
-    name: 'NEXUS',
+    name: 'Numérique & Cybersécurité',
+    codename: 'NEXUS',
     domain: 'Technologie & cybersécurité',
     tagline: 'Des réseaux qui relient sans enfermer.',
     intro:
-      "NEXUS est tissée de fibres lumineuses. Elle conserve l'histoire d'un monde devenu connecté — et la manière dont l'humanité a appris à protéger ses données, sa vie privée et sa liberté.",
+      "Numérique & Cybersécurité est tissée de fibres lumineuses. Elle conserve l'histoire d'un monde devenu connecté — et la manière dont l'humanité a appris à protéger ses données, sa vie privée et sa liberté.",
     accent: '#6EA8FE',
     image: '/images/room-nexus.webp',
     imageAlt: 'Réseau de fibres lumineuses cyan suspendu au plafond d’une grande salle sombre, regardé par une visiteuse',
@@ -168,11 +175,12 @@ export const ROOMS: Room[] = [
   },
   {
     slug: 'humania',
-    name: 'HUMANIA',
+    name: 'Société & Éducation',
+    codename: 'HUMANIA',
     domain: 'Société, éducation & solidarité',
     tagline: "Le progrès n'existe que s'il est partagé.",
     intro:
-      "HUMANIA est la salle la plus chaleureuse du musée. Elle rappelle que les plus grandes inventions sont parfois des idées simples : apprendre ensemble, s'entraider, ne laisser personne de côté.",
+      "Société & Éducation est la salle la plus chaleureuse du musée. Elle rappelle que les plus grandes inventions sont parfois des idées simples : apprendre ensemble, s'entraider, ne laisser personne de côté.",
     accent: '#C8734A',
     image: '/images/room-humania.webp',
     imageAlt:
@@ -196,11 +204,12 @@ export const ROOMS: Room[] = [
   },
   {
     slug: 'aqua',
-    name: 'AQUA',
+    name: 'Eau & Agriculture',
+    codename: 'AQUA',
     domain: 'Eau & agriculture',
     tagline: 'Chaque goutte est une archive.',
     intro:
-      "AQUA reflète la lumière comme une oasis. On y retrace la reconnaissance de l'eau comme droit humain, les crises évitées de justesse et les fermes de demain qui cultivent avec presque rien.",
+      "Eau & Agriculture reflète la lumière comme une oasis. On y retrace la reconnaissance de l'eau comme droit humain, les crises évitées de justesse et les fermes de demain qui cultivent avec presque rien.",
     accent: '#3FA7D6',
     image: '/images/room-aqua.webp',
     imageAlt: 'Bassins d’eau reflétant des tours de culture verticales éclairées de turquoise dans une salle de musée',

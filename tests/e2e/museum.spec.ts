@@ -82,7 +82,7 @@ test.describe('Parcours musée', () => {
     await expect(page.getByTestId('door-vita')).toHaveAttribute('data-lit', '1')
   })
 
-  test('compteurs justes pour VITA et NEXUS (4 archives chacune)', async ({ page }) => {
+  test('compteurs justes pour Santé & Médecine et Numérique & Cybersécurité (4 archives chacune)', async ({ page }) => {
     expect(roomTotal('vita')).toBe(4)
     expect(roomTotal('nexus')).toBe(4)
     await seed(page, [...idsOf('vita'), ...idsOf('nexus').slice(0, 2)])

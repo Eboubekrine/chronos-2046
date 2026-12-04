@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, Download, Lock } from 'lucide-react'
 import type { Capsule } from '@/lib/progress'
 import { RETENTION_NOTE, SECTIONS, SYMBOLIC_NOTE, exportFileName, formatCapsuleText, formatDate, openingDate, personalLine } from './capsule-text'
+import { Textarea } from '@/components/ui/form'
 
 type Feedback = { kind: 'ok' | 'error'; text: string } | null
 
@@ -184,13 +185,13 @@ export function CapsuleView({ capsule, focusOnMount, headingRef, announce, onNew
           </p>
         )}
         {manual && (
-          <textarea
+          <Textarea
             ref={manualRef}
             readOnly
             rows={10}
             value={text}
             aria-label="Texte de la capsule à copier à la main"
-            className="mt-4 w-full border border-mist/60 bg-void px-4 py-3 font-mono text-sm leading-relaxed"
+            className="mt-4 px-4 py-3 font-mono text-sm leading-relaxed"
           />
         )}
       </section>

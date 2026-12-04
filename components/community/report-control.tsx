@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { communityApi } from '@/lib/community/api'
 import type { ContributionKind } from '@/lib/community/contracts'
+import { Select } from '@/components/ui/form'
 
 export function ReportControl({ kind, id }: { kind: ContributionKind; id: string }) {
   const [open, setOpen] = useState(false)
@@ -21,9 +22,9 @@ export function ReportControl({ kind, id }: { kind: ContributionKind; id: string
           } catch (error) { setStatus(error instanceof Error ? error.message : 'Échec du signalement.') }
         }}>
           <label className="grid gap-1 text-mist">Motif
-            <select name="reason" className="min-h-11 border border-white/20 bg-void px-3 text-ink">
+            <Select name="reason">
               <option value="personal-data">Donnée personnelle</option><option value="hate">Propos haineux</option><option value="harassment">Harcèlement</option><option value="misinformation">Information trompeuse</option><option value="spam">Spam</option><option value="other">Autre</option>
-            </select>
+            </Select>
           </label>
           <button className="btn border border-anomaly/60 text-anomaly hover:bg-anomaly/10" type="submit">Transmettre</button>
           <button className="min-h-11 px-2 text-mist" type="button" onClick={() => setOpen(false)}>Annuler</button>

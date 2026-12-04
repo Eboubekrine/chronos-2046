@@ -26,6 +26,7 @@ import {
   type Phase,
   type StatusFilter,
 } from './timeline-logic'
+import { Select } from '@/components/ui/form'
 
 const GOLD = '#E9C77B'
 const HOPE = '#50C99A'
@@ -157,7 +158,7 @@ export function TimeStream() {
                     aria-pressed={on}
                     onClick={() => setThemes((t) => (on ? t.filter((x) => x !== r.slug) : [...t, r.slug]))}
                     className={cn(
-                      'flex min-h-11 min-w-0 items-center justify-center gap-2 border px-3 py-2 font-mono text-xs tracking-wider motion-safe:transition-colors',
+                      'flex min-h-11 min-w-0 items-center justify-center gap-2 border px-3 py-2 text-center font-mono text-xs leading-tight tracking-wider motion-safe:transition-colors',
                       on ? 'font-bold text-void' : 'border-white/20 text-ink hover:border-white/50',
                     )}
                     style={on ? { background: r.accent, borderColor: r.accent } : undefined}
@@ -247,18 +248,13 @@ export function TimeStream() {
           </div>
           <label className="font-semibold flex shrink-0 items-center gap-2 text-xs uppercase tracking-wider text-mist md:hidden">
             <span className="sr-only min-[400px]:not-sr-only">Aller à</span>
-            <select
-              value={current}
-              onChange={(e) => jump(Number(e.target.value))}
-              className="min-h-11 border border-white/20 bg-deep px-2 text-sm text-ink"
-              aria-label="Aller à l'année"
-            >
+            <Select value={current} onChange={(e) => jump(Number(e.target.value))} className="w-auto text-sm" aria-label="Aller à l'année">
               {YEARS.map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         <div
