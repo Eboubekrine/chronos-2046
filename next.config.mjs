@@ -78,6 +78,11 @@ const nextConfig = {
         source: '/textures/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
       },
+      // Vidéo de présentation et son affiche : même politique (fichiers chargés seulement à la demande).
+      {
+        source: '/videos/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      },
     ]
   },
 }

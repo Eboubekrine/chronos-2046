@@ -8,6 +8,7 @@ import { EARTH_PAN, EARTH_RATIO, SUN } from './cinema'
 import { ParticleField } from './particle-field'
 import { ANOMALY_TEXT, FUTURE, MISSION, TITLES, TRANSMISSION, WARP_TEXT, formatCoordinates } from './narrative'
 import { ChronosMark } from '@/components/chronos/primitives'
+import { PromoVideoButton } from '@/components/ui/promo-video'
 import { progressActions, useProgress } from '@/lib/progress'
 import { ROOMS, TOTAL_ARCHIVES } from '@/lib/museum-data'
 import type { Scene } from './timeline'
@@ -308,6 +309,7 @@ export function MissionPanel({
           >
             Entrer dans le musée
           </Link>
+          <PromoVideoButton />
           {onReplay && (
             <button
               type="button"
@@ -415,17 +417,18 @@ export function ReturningScreen({ onReplay }: { onReplay: () => void }) {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/musee"
-            className="btn btn-primary px-7 py-4 text-base"
+            className="font-semibold text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
           >
             Retourner au musée
           </Link>
           <button
             type="button"
             onClick={onReplay}
-            className="font-semibold text-xs uppercase tracking-widest text-mist underline-offset-4 hover:text-cyan hover:underline"
+            className="btn btn-primary px-7 py-4 text-base"
           >
             Revoir l&apos;introduction
           </button>
+          <PromoVideoButton />
         </div>
       </div>
     </main>

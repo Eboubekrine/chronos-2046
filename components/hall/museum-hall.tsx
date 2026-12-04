@@ -9,6 +9,8 @@ import { useProgress } from '@/lib/progress'
 import { useReducedMotion } from '@/lib/motion'
 import { Eyebrow, Portal, StatusBadge } from '@/components/chronos/primitives'
 import { cn } from '@/lib/utils'
+import { PROMO_VIDEO, PromoVideoCredit, PromoVideoPlayer } from '@/components/ui/promo-video'
+import { PROMO_VIDEO, PromoVideoCredit, PromoVideoPlayer } from '@/components/ui/promo-video'
 import { HallAtmosphere } from './hall-atmosphere'
 import { LIVING_STATES } from './living-states'
 import { RoomDoor } from './room-door'
@@ -216,6 +218,45 @@ export function MuseumHall() {
             )}
           </div>
 
+        </section>
+
+        <section
+          aria-labelledby="hall-video-titre"
+          className="grid gap-8 border-t border-white/10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center"
+        >
+          <div>
+            <Eyebrow>Présentation</Eyebrow>
+            <h2 id="hall-video-titre" className="mt-3 font-display text-3xl font-bold md:text-4xl">
+              {PROMO_VIDEO.title}
+            </h2>
+            <p className="mt-4 max-w-md leading-relaxed text-mist">
+              Le concept, les six salles et les vingt archives à restaurer, en une courte vidéo. La lecture démarre
+              seulement quand vous le choisissez.
+            </p>
+          </div>
+          <div>
+            <PromoVideoPlayer />
+            <PromoVideoCredit className="mt-3" />
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="hall-video-titre"
+          className="grid gap-8 border-t border-white/10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center"
+        >
+          <div>
+            <p className="font-semibold text-xs uppercase tracking-widest text-mist">Présentation</p>
+            <h2 id="hall-video-titre" className="mt-3 font-display text-3xl font-bold md:text-4xl">
+              {PROMO_VIDEO.title}
+            </h2>
+            <p className="mt-4 max-w-md leading-relaxed text-mist">
+              Le musée, ses six salles et sa mission en une courte vidéo. Elle ne se charge que si vous la lancez.
+            </p>
+          </div>
+          <div>
+            <PromoVideoPlayer />
+            <PromoVideoCredit className="mt-3" />
+          </div>
         </section>
 
         <nav aria-label="Parcours d'exploration" className="mt-12">
