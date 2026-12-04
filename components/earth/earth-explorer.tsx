@@ -147,8 +147,6 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
   const markers = useMemo(() => markersFor(filtered), [filtered])
   const groups = useMemo(() => groupByContinent(filtered), [filtered])
   const description = useMemo(() => globeDescription(filtered), [filtered])
-  const realCount = useMemo(() => filtered.filter((a) => a.status === 'historique').length, [filtered])
-  const fictionCount = filtered.length - realCount
 
   /** Charge le module du globe (une seule fois). */
   const loadGlobe = useCallback(() => {
@@ -240,8 +238,8 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
           Terre <span className="text-cyan">2046</span>
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">
-          Deux Terres côte à côte, synchronisées : « 2026 — Monde réel » (faits sourcés d’aujourd’hui) et « 2046 — Futur imaginé »
-          (scénarios fictifs, jamais des prévisions). Faites tourner l’une, l’autre suit.
+          Faits sourcés d’aujourd’hui et futurs imaginés en 2046 (scénarios fictifs, jamais des prévisions) : faites tourner la Terre
+          et basculez entre « 2026 — Monde réel » et « 2046 — Futur imaginé ».
         </p>
         <a
           href="#liste-archives"
@@ -259,12 +257,8 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
         </ul>
       </section>
 
-      <section className="mt-10" aria-labelledby={`${uid}-compare-title`}>
-        <h2 id={`${uid}-compare-title`} className="sr-only">
-          Comparateur : 2026 monde réel et 2046 futur imaginé
-        </h2>
-        {/* Commandes communes : région et filtres s'appliquent aux DEUX globes. */}
-        <div className="border border-white/10 bg-void/80 p-4 md:p-5">
+      <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_400px]">
+        <div className="min-w-0">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Centrer le globe sur une région">
             {REGION_NAV.map((v) => (
               <button
@@ -283,8 +277,66 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
               </button>
             ))}
           </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 md:gap-8">
-            <label className="block text-sm">
+
+          <div ref={slotRef}>
+            {Globe ? (
+              <Globe target={target} era={era} markers={markers} selectedId={selectedId} onSelect={onSelect} description={description} />
+            ) : (
+              <GlobeStatic description={description} state={globeFailed ? 'failed' : 'pending'} lon={-region.rot[0]} lat={-region.rot[1]} />
+            )}
+          </div>
+
+          <div className="mx-auto mt-4 max-w-[640px]">
+            <div role="group" aria-label="Époque du globe" className="grid grid-cols-2 gap-px border border-white/15 bg-white/15">
+              {(['2026', '2046'] as const).map((e) => {
+                const on = era === e
+                return (
+                  <button
+                    key={e}
+                    type="button"
+                    aria-pressed={on}
+                    onPointerEnter={loadGlobe}
+                    onFocus={loadGlobe}
+                    onClick={() => {
+                      loadGlobe()
+                      setEra(e)
+                    }}
+                    className={cn(
+                      'min-h-14 px-3 py-2 text-left transition-colors',
+                      on ? (e === '2026' ? 'bg-gold text-void' : 'bg-hope text-void') : 'bg-void text-mist hover:text-ink',
+                    )}
+                  >
+                    <span className="font-semibold block text-xs uppercase tracking-widest sm:text-sm">
+                      <span aria-hidden="true">{e === '2026' ? '◆ ' : '◇ '}</span>
+                      {ERA_LABEL[e].title}
+                    </span>
+                    <span className={cn('block text-xs', on ? 'text-void/80' : 'text-mist')}>{ERA_LABEL[e].detail}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <section id="lentille" className="mt-10 scroll-mt-24" aria-labelledby={`${uid}-lens-title`}>
+            <h2 id={`${uid}-lens-title`} className="font-semibold text-xs uppercase tracking-widest text-cyan">
+              Lentille · {region.label}
+            </h2>
+            <p className="sr-only" role="status">
+              Constats affichés pour : {region.label}
+            </p>
+            {/* Constats de toutes les régions : rendus côté serveur ; une seule région visible à la fois. */}
+            {REGION_NAV.map((v) => (
+              <div key={v.id} id={`panneau-${v.id}`} className={cn(v.id !== regionId && 'hidden')}>
+                {regionPanels[v.id]}
+              </div>
+            ))}
+          </section>
+        </div>
+
+        <aside className="min-w-0 space-y-6">
+          <div className="border border-white/10 bg-void/80 p-5">
+            <h2 className="font-semibold text-xs uppercase tracking-widest text-mist">Filtres</h2>
+            <label className="mt-4 block text-sm">
               Thème
               <Select value={theme} onChange={(e) => setTheme(e.target.value as RoomSlug | 'all')} className="mt-1">
                 <option value="all">Toutes les salles</option>
@@ -295,104 +347,17 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
                 ))}
               </Select>
             </label>
-            <label className="block text-sm">
+            <label className="mt-4 block text-sm">
               Jusqu&apos;à l&apos;année <span className="font-mono text-cyan">{maxYear}</span>
               <Range min={2006} max={2046} value={maxYear} onChange={(e) => setMaxYear(Number(e.target.value))} color="#E9C77B" className="mt-1" />
             </label>
+            <p className="mt-3 font-mono text-xs text-mist" role="status">
+              {filtered.length} archives sur {TOTAL_ARCHIVES}
+            </p>
           </div>
-          <p className="mt-3 font-mono text-xs text-mist" role="status">
-            {filtered.length} archives sur {TOTAL_ARCHIVES}
-          </p>
-          <p className="mt-1 font-mono text-xs text-mist">
-            <span className="text-gold">◆ {realCount} repères réels (globe 2026)</span> · <span className="text-hope">◇ {fictionCount} scénarios fictifs (globe 2046)</span>
-          </p>
-        </div>
 
-        {/* Titres des deux globes : sur mobile, bascule de l'époque affichée ; sur bureau, époque mise en avant. */}
-        <div className="mx-auto mt-4 max-w-[640px] md:max-w-[1120px]">
-          <div role="group" aria-label="Époque du globe" className="grid grid-cols-2 gap-px border border-white/15 bg-white/15">
-            {(['2026', '2046'] as const).map((e) => {
-              const on = era === e
-              return (
-                <button
-                  key={e}
-                  type="button"
-                  aria-pressed={on}
-                  onPointerEnter={loadGlobe}
-                  onFocus={loadGlobe}
-                  onClick={() => {
-                    loadGlobe()
-                    setEra(e)
-                  }}
-                  className={cn(
-                    'min-h-14 px-3 py-2 text-left transition-colors md:border-t-2',
-                    on
-                      ? e === '2026'
-                        ? 'bg-gold text-void md:border-gold'
-                        : 'bg-hope text-void md:border-hope'
-                      : cn('bg-void text-mist hover:text-ink', e === '2026' ? 'md:border-gold/70' : 'md:border-hope/70'),
-                  )}
-                >
-                  <span className="font-semibold block text-xs uppercase tracking-widest sm:text-sm">
-                    <span aria-hidden="true">{e === '2026' ? '◆ ' : '◇ '}</span>
-                    {ERA_LABEL[e].title}
-                  </span>
-                  <span className={cn('block text-xs', on ? 'text-void/80' : 'text-mist')}>{ERA_LABEL[e].detail}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div ref={slotRef}>
-          {Globe ? (
-            <Globe target={target} era={era} markers={markers} selectedId={selectedId} onSelect={onSelect} description={description} />
-          ) : (
-            <GlobeStatic description={description} state={globeFailed ? 'failed' : 'pending'} lon={-region.rot[0]} lat={-region.rot[1]} era={era} />
-          )}
-        </div>
-
-        <div className="mx-auto mt-4 max-w-[640px] border border-white/10 p-4 md:max-w-[1120px]">
-          <h3 className="font-semibold text-xs uppercase tracking-widest text-mist">Réel ou fictif : comment lire les globes</h3>
-          <ul className="mt-3 grid gap-2 text-xs leading-relaxed text-mist md:grid-cols-2 md:gap-x-8">
-            <li>
-              <span className="text-gold" aria-hidden="true">◆ </span>
-              <strong className="text-ink">Losange plein</strong> : fait historique sourcé, uniquement sur le globe 2026. Relief et lumières : cartes NASA réelles.
-            </li>
-            <li>
-              <span className="text-hope" aria-hidden="true">◇ </span>
-              <strong className="text-ink">Losange creux</strong> : scénario fictif imaginé pour 2046, uniquement sur le globe 2046.
-            </li>
-            <li>
-              <span className="text-hope" aria-hidden="true">◌ </span>
-              <strong className="text-ink">Halo coloré</strong> (fiction) : zone illustrative autour d’un scénario ; la couleur est celle de sa salle.
-            </li>
-            <li>
-              <span className="text-hope" aria-hidden="true">┄ </span>
-              <strong className="text-ink">Fil pointillé et grille</strong> (fiction) : scénarios d’un même thème reliés par année ; la grille signale la simulation.
-            </li>
-          </ul>
-          <p className="mt-3 text-xs text-mist">Aucun halo, fil ni grille n’est une mesure ou une prévision : ce sont des scénarios fictifs.</p>
-        </div>
-      </section>
-
-      <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_400px]">
-        <section id="lentille" className="min-w-0 scroll-mt-24" aria-labelledby={`${uid}-lens-title`}>
-          <h2 id={`${uid}-lens-title`} className="font-semibold text-xs uppercase tracking-widest text-cyan">
-            Lentille · {region.label}
-          </h2>
-          <p className="sr-only" role="status">
-            Constats affichés pour : {region.label}
-          </p>
-          {/* Constats de toutes les régions : rendus côté serveur ; une seule région visible à la fois. */}
-          {REGION_NAV.map((v) => (
-            <div key={v.id} id={`panneau-${v.id}`} className={cn(v.id !== regionId && 'hidden')}>
-              {regionPanels[v.id]}
-            </div>
-          ))}
-        </section>
-
-        <aside className="min-w-0 space-y-6">{selected && <SelectedArchive archive={selected} />}</aside>
+          {selected && <SelectedArchive archive={selected} />}
+        </aside>
       </section>
 
       <section id="liste-archives" className="mt-16 scroll-mt-24" aria-labelledby={`${uid}-list-title`}>
