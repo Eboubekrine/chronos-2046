@@ -47,7 +47,7 @@ export function RoomView({ room }: { room: Room }) {
         <div className="relative mx-auto flex min-h-[88dvh] max-w-[1440px] flex-col justify-end px-4 pb-14 md:px-8 md:pb-20">
           <div className="mb-auto flex flex-wrap items-start justify-between gap-3 pt-8">
             <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-widest text-mist">
-              <Link href="/musee" className="hover:text-ink">Hall</Link> / Salle {String(idx + 1).padStart(2, '0')}
+              <Link href="/musee" className="hover:text-ink">Le musée</Link> / Salle {String(idx + 1).padStart(2, '0')}
             </nav>
             <ImageNote note={room.imageNote} />
           </div>

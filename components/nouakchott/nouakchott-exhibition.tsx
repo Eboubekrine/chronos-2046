@@ -15,7 +15,7 @@ import { FutureChoiceProvider, GlobalFutureControl, ThemeFutures } from './futur
 import { CoastSection } from './coast-section'
 
 /**
- * Exposition « Nouakchott 2046 » : composant SERVEUR. Faits, fictions et leviers sont tous
+ * Exposition « Les villes de demain » (étude de cas : Nouakchott) : composant SERVEUR. Faits, fictions et leviers sont tous
  * dans le HTML initial ; seules les commandes de choix du futur demandent JavaScript.
  */
 
@@ -165,7 +165,8 @@ const NEXT = [
   { href: '/labo', label: 'Construire Nouakchott 2046 dans le Future Lab', note: 'Simulation · vos décisions, vos indicateurs' },
   { href: '/exposition/hydrogene-nouakchott', label: 'Le port d’hydrogène vert de Nouakchott', note: 'Archive · scénario fictif' },
   { href: '/exposition/grande-muraille-verte', label: 'La Grande Muraille Verte', note: 'Archive · fait historique' },
-  { href: '/terre', label: 'La Mauritanie dans Terre 2046', note: 'Globe · faits sourcés et scénarios' },
+  { href: '/terre', label: 'Les autres régions dans Terre 2046', note: 'Globe · faits sourcés et scénarios' },
+  { href: '/batisseurs', label: 'Partager votre vision de la ville de demain', note: 'Participer · contribution modérée' },
 ]
 
 export function NouakchottExhibition() {
@@ -175,17 +176,18 @@ export function NouakchottExhibition() {
         {/* Ouverture */}
         <section aria-labelledby="nk-titre" className="grid grid-cols-[minmax(0,1fr)] gap-12 pt-12 pb-16 md:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16 lg:pb-24">
           <div>
-            <Eyebrow>Exposition · Mauritanie · 2026 → 2046</Eyebrow>
+            <Eyebrow>Exposition · Villes durables et résilientes · 2026 → 2046</Eyebrow>
             <h1 id="nk-titre" className="mt-6 font-display text-5xl font-bold leading-[0.9] tracking-tight min-[360px]:text-6xl sm:text-7xl md:text-8xl lg:text-9xl">
-              Nouakchott <span className="text-gold">2046</span>
+              Les villes de <span className="text-gold">demain</span>
             </h1>
             <p className="mt-8 max-w-2xl font-display text-2xl leading-snug text-ink md:text-3xl">
-              Deux futurs possibles pour une capitale entre l’océan et le désert.
+              Comment une ville peut-elle rester vivable face à la chaleur, à la montée des eaux et à une croissance rapide ?
             </p>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/80">
-              Nouakchott est née d’une bourgade il y a moins d’un siècle. Elle fait face à l’océan, au sable, à la chaleur et à une croissance rapide. Huit
-              thèmes partent de constats documentés en 2026, puis imaginent deux villes de 2046 : l’une où rien ne change, l’autre où des décisions ont été
-              prises à temps.
+              Partout, des villes cherchent des réponses : protéger leur littoral, économiser l’eau, produire une énergie propre, mieux se déplacer, réduire
+              leurs déchets. Cette exposition les explore à travers un cas concret : Nouakchott, capitale de la Mauritanie, née d’une bourgade il y a moins d’un
+              siècle et aujourd’hui face à l’océan, au sable et à la chaleur. Huit thèmes partent de constats documentés en 2026, puis imaginent deux villes de
+              2046 : l’une où rien ne change, l’autre où des décisions ont été prises à temps.
             </p>
           </div>
           <CoastSection />
@@ -237,7 +239,7 @@ export function NouakchottExhibition() {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
             <div>
               <h2 id="nk-parcours" className="font-display text-3xl font-bold md:text-4xl">
-                Huit thèmes, deux futurs
+                Huit thèmes, deux futurs pour Nouakchott
               </h2>
               <div className="mt-8">
                 <GlobalFutureControl />

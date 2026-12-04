@@ -11,29 +11,31 @@ import { ARCHIVES, ROOMS } from '@/lib/museum-data'
 import { cn } from '@/lib/utils'
 
 export const NAV = [
-  { n: '01', label: 'Introduction', href: '/?intro=1' },
-  { n: '02', label: 'Hall du musée', href: '/musee' },
-  { n: '03', label: 'Salles thématiques', href: '/salles/gaia', match: '/salles' },
-  { n: '04', label: 'Flux temporel', href: '/flux' },
-  { n: '05', label: 'Expositions', href: '/exposition/grande-muraille-verte', match: '/exposition' },
+  { n: '01', label: 'Le musée', href: '/musee' },
+  { n: '02', label: 'Salles thématiques', href: '/salles/gaia', match: '/salles' },
+  { n: '03', label: 'Chronologie', href: '/flux' },
+  { n: '04', label: 'Catalogue des expositions', href: '/catalogue', match: '/exposition' },
+  { n: '05', label: 'Terre 2046', href: '/terre' },
   { n: '06', label: 'Future Lab', href: '/labo' },
-  { n: '07', label: 'Nouakchott 2046', href: '/nouakchott-2046' },
-  { n: '08', label: 'Terre 2046', href: '/terre' },
-  { n: '09', label: 'Archives humaines', href: '/archives-humaines' },
-  { n: '10', label: 'Capsule temporelle', href: '/capsule' },
-  { n: '11', label: 'Passeport', href: '/passeport' },
-  { n: '12', label: 'Épilogue', href: '/final' },
-  { n: '13', label: 'Catalogue', href: '/catalogue' },
-  { n: '14', label: 'Bâtisseurs de demain', href: '/batisseurs' },
+  { n: '07', label: 'Archives humaines', href: '/archives-humaines' },
+  { n: '08', label: 'Passeport', href: '/passeport' },
+  { n: '09', label: 'Participer', href: '/batisseurs' },
+]
+
+/** Parcours secondaires : accessibles, mais hors de la liste principale pour la garder courte. */
+const MORE_LINKS = [
+  { label: 'Introduction', href: '/?intro=1' },
+  { label: 'Capsule temporelle', href: '/capsule' },
+  { label: 'Épilogue', href: '/final' },
 ]
 
 /** Raccourcis permanents de l'en-tête (grand écran) ; le menu « Explorer » reste la navigation complète. */
 const QUICK_LINKS = [
-  { label: 'Hall', href: '/musee' },
-  { label: 'Flux temporel', href: '/flux' },
+  { label: 'Le musée', href: '/musee' },
+  { label: 'Chronologie', href: '/flux' },
   { label: 'Future Lab', href: '/labo' },
-  { label: 'Nouakchott 2046', href: '/nouakchott-2046' },
   { label: 'Terre 2046', href: '/terre' },
+  { label: 'Participer', href: '/batisseurs' },
 ]
 
 function isActive(item: { href: string; match?: string }, pathname: string) {
@@ -173,6 +175,16 @@ export function MuseumShell({ children }: { children: React.ReactNode }) {
                   >
                     <span className="font-display text-lg font-bold tracking-wider">{r.name}</span>
                     <span className="text-xs text-mist">{r.domain}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="font-semibold mb-3 mt-8 text-xs uppercase tracking-[0.14em] text-mist">Aussi</p>
+            <ul className="flex flex-wrap gap-x-6">
+              {MORE_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} onClick={close} className="flex min-h-11 items-center text-ink/90 underline-offset-4 hover:text-gold hover:underline">
+                    {l.label}
                   </Link>
                 </li>
               ))}

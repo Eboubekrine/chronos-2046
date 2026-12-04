@@ -20,7 +20,7 @@ const TOUR = [
     text: 'Le losange plein ◆ doré signale un fait historique sourcé. Le losange vide ◇ vert signale un scénario fictif imaginé pour 2046.',
   },
   {
-    title: 'Le Flux temporel et la Terre',
+    title: 'La Chronologie et la Terre',
     text: 'Parcourez 40 ans d’archives sur la rivière du temps, puis explorez leur géographie sur le globe de 2046.',
   },
   {

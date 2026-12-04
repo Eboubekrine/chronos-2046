@@ -117,7 +117,7 @@ export function TimeStream() {
       <MissionTracker mission="timeline" />
 
       <section className="mx-auto max-w-[1440px] px-4 pt-12 md:px-8 md:pt-16">
-        <Eyebrow>Salle 04 · Flux temporel</Eyebrow>
+        <Eyebrow>Salle 04 · Chronologie</Eyebrow>
         <h1 className="mt-4 max-w-4xl font-display text-5xl font-bold leading-[0.95] tracking-tight text-balance md:text-8xl">
           La rivière du <span className="text-cyan">temps</span>
         </h1>

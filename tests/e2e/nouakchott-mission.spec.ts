@@ -42,7 +42,7 @@ test.describe('Mission : Construire Nouakchott 2046', () => {
   test('contexte, avertissement de fiction et lien vers l’exposition visibles', async ({ page }) => {
     await openMission(page)
     await expect(section(page).getByText('Simulation pédagogique — pas une prévision.')).toBeVisible()
-    await expect(section(page).getByRole('link', { name: /Découvrir l.exposition Nouakchott 2046/ })).toHaveAttribute('href', '/nouakchott-2046')
+    await expect(section(page).getByRole('link', { name: /Découvrir l.exposition/ })).toHaveAttribute('href', '/nouakchott-2046')
     await expect(section(page).getByRole('slider')).toHaveCount(6)
     await expect(live(page)).toHaveText(/Reste 100 points à répartir/)
   })

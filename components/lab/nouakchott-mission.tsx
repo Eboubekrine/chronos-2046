@@ -86,7 +86,7 @@ export function NouakchottMission() {
               Mission : Construire <span className="text-gold">Nouakchott 2046</span>
             </h2>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink/90 md:text-lg">
-              Nouakchott, capitale de la Mauritanie, est une ville côtière entre océan et désert : quartiers bas exposés à la mer, eau douce
+              Les villes de demain doivent concilier mer, eau, énergie et croissance. Étude de cas : Nouakchott, capitale de la Mauritanie, ville côtière entre océan et désert : quartiers bas exposés à la mer, eau douce
               précieuse. Répartissez {PLAN_BUDGET} points entre six investissements : aucun plan ne gagne partout.
             </p>
           </div>
@@ -102,7 +102,7 @@ export function NouakchottMission() {
               href="/nouakchott-2046"
               className={cn('inline-flex min-h-11 items-center gap-2 py-2 text-cyan underline underline-offset-4 hover:text-ink', focusRing)}
             >
-              Découvrir l&apos;exposition Nouakchott 2046
+              Découvrir l&apos;exposition « Les villes de demain »
             </Link>
             {done && (
               <p className="flex items-center gap-2 text-hope">

@@ -56,12 +56,12 @@ function TourLauncher() {
 }
 
 const OTHER_SPACES = [
-  { href: '/flux', t: 'Flux temporel', d: '2006 → 2046, les archives dans le temps' },
+  { href: '/flux', t: 'Chronologie', d: '2006 → 2046, les archives dans le temps' },
   { href: '/labo', t: 'Future Lab', d: 'Répartissez 100 points et simulez votre 2046' },
-  { href: '/nouakchott-2046', t: 'Nouakchott 2046', d: 'Deux futurs possibles pour une capitale côtière' },
+  { href: '/nouakchott-2046', t: 'Les villes de demain', d: 'Villes durables et résilientes, avec Nouakchott pour étude de cas' },
   { href: '/terre', t: 'Terre 2046', d: 'Le globe : constats 2026 et futurs imaginés' },
   { href: '/archives-humaines', t: 'Archives humaines', d: 'Les personnes derrière les progrès' },
-  { href: '/catalogue', t: 'Catalogue', d: 'Toutes les expositions, avec recherche et filtres' },
+  { href: '/batisseurs', t: 'Participer', d: 'Déposez une capsule, un engagement ou un scénario' },
 ]
 
 export function MuseumHall() {

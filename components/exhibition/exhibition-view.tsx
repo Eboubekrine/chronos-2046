@@ -16,6 +16,9 @@ import { ScenarioStage } from '@/components/scenario3d/scenario-stage'
 import { getScenario3D } from '@/lib/scenarios-3d'
 import { cn } from '@/lib/utils'
 
+/** Archives qui touchent à la ville, à l'eau ou à l'énergie : elles renvoient à l'exposition « Les villes de demain ». */
+const CITY_ARCHIVES = ['hydrogene-nouakchott', 'oasis-atmospheriques', 'canopee-sahelienne', 'day-zero', 'grande-muraille-verte']
+
 export function ExhibitionView({ archive }: { archive: Archive }) {
   const room = getRoom(archive.room)!
   const { isRestored, restoredCount, total, roomProgress } = useProgress()
@@ -60,7 +63,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
         <div className="relative mx-auto flex min-h-[92dvh] max-w-[1440px] flex-col justify-end px-4 pb-16 md:px-8 md:pb-24">
           <div className="mb-auto flex flex-wrap items-start justify-between gap-3 pt-8">
             <nav aria-label="Fil d'Ariane" className="bg-void/90 px-2 py-1 font-mono text-xs uppercase tracking-widest text-mist">
-              <Link href="/musee" className="hover:text-ink">Hall</Link> /{' '}
+              <Link href="/musee" className="hover:text-ink">Le musée</Link> /{' '}
               <Link href={`/salles/${room.slug}`} className="hover:text-ink" style={{ color: room.accent }}>{room.name}</Link> / Archive{' '}
               {String(idx + 1).padStart(2, '0')}
             </nav>
@@ -200,6 +203,11 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
                 )
               })}
             </ul>
+            {CITY_ARCHIVES.includes(archive.id) && (
+              <Link href="/nouakchott-2046" className="mt-6 inline-flex min-h-11 items-center text-sm text-cyan underline underline-offset-4 hover:text-ink">
+                Voir l&apos;exposition « Les villes de demain »
+              </Link>
+            )}
           </div>
           <div>
             <p className="font-semibold text-xs uppercase tracking-[0.16em] text-mist">07 · Agir aujourd&apos;hui</p>

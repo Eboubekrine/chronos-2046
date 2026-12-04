@@ -11,7 +11,7 @@ async function open(page: Page) {
 test.describe('Nouakchott 2046', () => {
   test('titre, huit thèmes, faits et fictions étiquetés', async ({ page }) => {
     await open(page)
-    await expect(page.getByRole('heading', { level: 1, name: /Nouakchott 2046/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Les villes de demain/ })).toBeVisible()
     for (const t of NK_THEMES) {
       await expect(page.getByRole('heading', { level: 2, name: new RegExp(t.title) })).toBeVisible()
     }
@@ -83,7 +83,7 @@ test.describe('Nouakchott 2046 sans JavaScript', () => {
 
   test('les deux futurs de chaque thème sont lisibles', async ({ page }) => {
     await page.goto('/nouakchott-2046')
-    await expect(page.getByRole('heading', { level: 1, name: /Nouakchott 2046/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Les villes de demain/ })).toBeVisible()
     for (const t of NK_THEMES) {
       await expect(page.getByText(t.futures.preoccupant.text)).toBeVisible()
       await expect(page.getByText(t.futures.resilient.text)).toBeVisible()

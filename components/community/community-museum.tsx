@@ -64,7 +64,7 @@ export function CommunityMuseum() {
       <section className="relative border-b border-white/10 px-5 py-20 sm:px-8 md:py-28">
         <div className="pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(circle at 78% 18%, rgba(84,230,231,.18), transparent 24%), linear-gradient(115deg, transparent 45%, rgba(233,199,123,.08) 45.2%, transparent 45.5%)' }} />
         <div className="relative mx-auto max-w-6xl">
-          <p className="font-semibold text-xs uppercase tracking-[.35em] text-cyan">Salle 13 · Agora temporelle</p>
+          <p className="font-semibold text-xs uppercase tracking-[.35em] text-cyan">Participer · Agora temporelle</p>
           <h1 className="mt-5 max-w-4xl font-display text-5xl font-semibold leading-[.95] sm:text-7xl md:text-8xl">Les bâtisseurs<br /><span className="text-gold">de demain</span></h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-mist">Un espace collectif où les intentions de 2026 attendent la lumière de la modération avant de rejoindre la mémoire publique.</p>
           <div className="mt-9 flex flex-wrap gap-4">

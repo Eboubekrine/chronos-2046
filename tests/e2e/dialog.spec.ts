@@ -37,7 +37,7 @@ test.describe('Menu (Dialog) au clavier', () => {
     await page.goto('/musee')
     await page.getByRole('button', { name: 'Explorer' }).click()
     const dialog = page.getByRole('dialog', { name: 'Navigation du musée' })
-    await dialog.getByRole('link', { name: /Flux temporel/ }).click()
+    await dialog.getByRole('link', { name: /Chronologie/ }).click()
     await expect(page).toHaveURL(/\/flux/)
     await expect(dialog).toBeHidden()
   })
