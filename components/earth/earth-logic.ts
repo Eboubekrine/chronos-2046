@@ -31,7 +31,18 @@ export const DEFAULT_REGION: RegionId = 'mauritanie'
 export const getRegionNav = (id: RegionId): RegionNav => REGION_NAV.find((r) => r.id === id) ?? REGION_NAV[0]
 
 // ---------------------------------------------------------------------------
-// Lentille temporelle
+// Époque du globe : 2026 (monde réel) ou 2046 (futur imaginé)
+// ---------------------------------------------------------------------------
+
+export type Era = '2026' | '2046'
+
+export const ERA_LABEL: Record<Era, { title: string; detail: string }> = {
+  '2026': { title: '2026 — Monde réel', detail: 'faits sourcés d’aujourd’hui' },
+  '2046': { title: '2046 — Futur imaginé', detail: 'scénarios fictifs, jamais des prévisions' },
+}
+
+// ---------------------------------------------------------------------------
+// Ancienne lentille temporelle (curseur 0–100), conservée pour ses tests
 // ---------------------------------------------------------------------------
 
 /**

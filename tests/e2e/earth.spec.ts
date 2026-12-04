@@ -9,20 +9,19 @@ async function open(page: Page, reducedMotion: 'reduce' | 'no-preference' = 'red
   await page.goto('/terre', { waitUntil: 'networkidle' })
 }
 
-test.describe('Terre 2046 : lentille', () => {
-  test('curseur natif nommé, valeur textuelle explicite, utilisable au clavier', async ({ page }) => {
+test.describe('Terre 2046 : époque du globe', () => {
+  test('bascule 2026 monde réel / 2046 futur imaginé, boutons natifs et état exposé', async ({ page }) => {
     await open(page)
-    const slider = page.getByRole('slider', { name: /Lentille temporelle/ })
-    await expect(slider).toBeVisible()
-    await expect(slider).toHaveAttribute('type', 'range')
-    await expect(slider).toHaveAttribute('aria-valuetext', /50 % du globe en 2046, scénario fictif, et 50 % en 2026, monde réel/)
-    await slider.focus()
-    await page.keyboard.press('Home')
-    await expect(slider).toHaveAttribute('aria-valuetext', /^2026 seulement/)
-    await page.keyboard.press('ArrowRight')
-    await expect(slider).toHaveAttribute('aria-valuetext', /5 % du globe en 2046/)
-    await page.keyboard.press('End')
-    await expect(slider).toHaveAttribute('aria-valuetext', /^2046 seulement.*fictif/)
+    const group = page.getByRole('group', { name: 'Époque du globe' })
+    const real = group.getByRole('button', { name: /2026 — Monde réel/ })
+    const future = group.getByRole('button', { name: /2046 — Futur imaginé/ })
+    await expect(real).toHaveAttribute('aria-pressed', 'true')
+    await expect(future).toHaveAttribute('aria-pressed', 'false')
+    await future.focus()
+    await page.keyboard.press('Enter')
+    await expect(future).toHaveAttribute('aria-pressed', 'true')
+    await expect(real).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.locator('[data-globe="ready"]')).toHaveAttribute('data-era', '2046')
   })
 
   test('chaque région : faits sourcés avec liens sûrs, scénarios étiquetés', async ({ page }) => {
@@ -50,10 +49,10 @@ test.describe('Terre 2046 : lentille', () => {
   test('sans mouvement réduit, le globe pivote vers la région choisie puis s’arrête (pas de rotation automatique)', async ({ page }) => {
     await open(page, 'no-preference')
     // Le globe est un module chargé à la demande : attendre qu'il soit monté.
-    const svg = page.locator('svg[data-globe="ready"]')
-    await svg.scrollIntoViewIfNeeded()
-    await expect(svg).toBeVisible()
-    const snap = async () => (await svg.innerHTML()).length + ':' + (await svg.locator('path').first().getAttribute('d'))
+    const globe = page.locator('[data-globe="ready"]')
+    await globe.scrollIntoViewIfNeeded()
+    await expect(globe).toBeVisible()
+    const snap = async () => (await globe.getAttribute('data-center')) ?? ''
     const before = await snap()
     await page.waitForTimeout(1200)
     expect(await snap()).toBe(before)
@@ -111,8 +110,8 @@ test.describe('Terre 2046 : mobile 320 px', () => {
     expect(globe!.width).toBeGreaterThan(200)
     // Une fois chargé, le globe occupe exactement l'emplacement réservé (aucun décalage de mise en page).
     await page.getByRole('img', { name: /Globe terrestre décoratif/ }).scrollIntoViewIfNeeded()
-    await expect(page.locator('svg[data-globe="ready"]')).toBeVisible()
-    const ready = await page.locator('svg[data-globe="ready"]').boundingBox()
+    await expect(page.locator('[data-globe="ready"]')).toBeVisible()
+    const ready = await page.locator('[data-globe="ready"]').boundingBox()
     expect(Math.abs(ready!.width - globe!.width)).toBeLessThanOrEqual(1)
     expect(Math.abs(ready!.height - globe!.height)).toBeLessThanOrEqual(1)
     expect((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))).toBeLessThanOrEqual(0)
@@ -180,28 +179,22 @@ test.describe('Terre 2046 : texte immédiat, globe différé, divulgation par co
     const slot = page.getByRole('img', { name: /Globe terrestre décoratif/ })
     const before = await slot.boundingBox()
     await page.getByRole('button', { name: 'Océanie', exact: true }).click()
-    await expect(page.locator('svg[data-globe="ready"]')).toBeVisible()
+    await expect(page.locator('[data-globe="ready"]')).toBeVisible()
     const after = await slot.boundingBox()
     expect(Math.abs(after!.height - before!.height)).toBeLessThanOrEqual(1)
     expect(Math.abs(after!.width - before!.width)).toBeLessThanOrEqual(1)
     expect(await page.evaluate(() => (window as unknown as Cls).__cls)).toBe(0)
   })
 
-  test('la lentille ne recalcule ni ne re-rend la géométrie du globe', async ({ page }) => {
+  test('basculer l’époque ne déplace pas le globe', async ({ page }) => {
     await open(page)
-    const svg = page.locator('svg[data-globe="ready"]')
-    await svg.scrollIntoViewIfNeeded()
-    await expect(svg).toBeVisible()
-    const geometry = () => svg.locator('defs path').evaluateAll((els) => els.map((e) => e.getAttribute('d')).join('|'))
-    const before = await geometry()
-    // marque le premier nœud de géométrie : s'il est re-créé, la marque disparaît
-    await svg.locator('defs path').first().evaluate((n) => n.setAttribute('data-mark', '1'))
-    const slider = page.getByRole('slider', { name: /Lentille temporelle/ })
-    await slider.focus()
-    await page.keyboard.press('End')
-    await expect(slider).toHaveAttribute('aria-valuetext', /^2046 seulement/)
-    expect(await geometry()).toBe(before)
-    await expect(svg.locator('defs path').first()).toHaveAttribute('data-mark', '1')
+    const globe = page.locator('[data-globe="ready"]')
+    await globe.scrollIntoViewIfNeeded()
+    await expect(globe).toBeVisible()
+    const center = await globe.getAttribute('data-center')
+    await page.getByRole('button', { name: /2046 — Futur imaginé/ }).click()
+    await expect(globe).toHaveAttribute('data-era', '2046')
+    expect(await globe.getAttribute('data-center')).toBe(center)
   })
 
   test('lien direct par région et par continent (hash), adresse mise à jour', async ({ page }) => {

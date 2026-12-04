@@ -15,48 +15,25 @@ import {
   getRegionNav,
   globeDescription,
   groupByContinent,
-  lensValueText,
+  ERA_LABEL,
+  type Era,
   markersFor,
   type ArchiveGroup,
   type RegionId,
   type RegionNav,
 } from './earth-logic'
 import type { EarthGlobeProps, GlobeTarget } from './earth-globe'
+import { GlobeStatic } from './globe-static'
 
 /**
  * Terre 2046 : coque interactive. Le texte utile (introduction, constats de TOUTES les régions rendus côté serveur,
  * liste des archives par continent, filtres) est servi dans le HTML et fonctionne sans le globe. Le globe
- * (d3-geo + world-atlas) est un module séparé chargé par `import()` quand son emplacement approche de l'écran
+ * (Terre 3D, Three.js) est un module séparé chargé par `import()` quand son emplacement approche de l'écran
  * ou dès que le visiteur touche une commande du globe. L'emplacement a une taille réservée (aucun décalage).
  */
 
 const continentSlug = (c: Continent) => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const defaultNav = getRegionNav(DEFAULT_REGION)
-
-/** Emplacement réservé du globe : même cadre que le globe, description textuelle déjà disponible. */
-function GlobePlaceholder({ description, failed }: { description: string; failed: boolean }) {
-  return (
-    <>
-      <div
-        role="img"
-        aria-label={description}
-        data-globe="pending"
-        className="relative mx-auto mt-6 aspect-square w-full max-w-[640px]"
-        style={{ contain: 'layout paint style' }}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-[2.5%] rounded-full border border-cyan/20"
-          style={{ background: 'radial-gradient(circle at 40% 35%, #163446 0%, #0D1622 70%)', boxShadow: '0 0 40px rgba(84,230,231,0.12)' }}
-        />
-        <p className="font-semibold absolute inset-0 flex items-center justify-center px-8 text-center text-xs uppercase tracking-widest text-mist">
-          {failed ? 'Globe indisponible : utilisez la liste des archives' : 'Globe en chargement…'}
-        </p>
-      </div>
-      <div className="mx-auto mt-3 min-h-11 max-w-[640px]" aria-hidden="true" />
-    </>
-  )
-}
 
 const ArchiveGroups = memo(function ArchiveGroups({
   groups,
@@ -153,7 +130,7 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
   const [target, setTarget] = useState<GlobeTarget>({ rot: defaultNav.rot, n: 0 })
   const [theme, setTheme] = useState<RoomSlug | 'all'>('all')
   const [maxYear, setMaxYear] = useState(2046)
-  const [lens, setLens] = useState(50)
+  const [era, setEra] = useState<Era>('2026')
   const [selectedId, setSelectedId] = useState<string | null>('hydrogene-nouakchott')
   const [openContinent, setOpenContinent] = useState<Continent | null>(defaultNav.continent)
   const [announce, setAnnounce] = useState('')
@@ -247,8 +224,6 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
     }
   }, [selectRegion])
 
-  const sliderId = `${uid}-lens`
-
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-24 md:px-8">
       {/* Sans JavaScript : rien n'est caché (toutes les régions et tous les continents sont dépliés). */}
@@ -262,8 +237,8 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
           Terre <span className="text-cyan">2046</span>
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">
-          Faits sourcés d’aujourd’hui et futurs imaginés en 2046 (scénarios fictifs, jamais des prévisions) : faites tourner le globe
-          et glissez la Lentille temporelle pour les comparer.
+          Faits sourcés d’aujourd’hui et futurs imaginés en 2046 (scénarios fictifs, jamais des prévisions) : faites tourner la Terre
+          et basculez entre « 2026 — Monde réel » et « 2046 — Futur imaginé ».
         </p>
         <a
           href="#liste-archives"
@@ -273,10 +248,10 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
         </a>
         <ul className="font-semibold mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-wider text-mist" aria-label="Légende">
           <li>
-            <span className="text-gold" aria-hidden="true">◆ </span>Fait sourcé · trait plein
+            <span className="text-gold" aria-hidden="true">◆ </span>Fait sourcé · losange plein
           </li>
           <li>
-            <span className="text-hope" aria-hidden="true">◇ </span>Scénario fictif · trait pointillé
+            <span className="text-hope" aria-hidden="true">◇ </span>Scénario fictif · losange creux
           </li>
         </ul>
       </section>
@@ -304,35 +279,40 @@ export function EarthExplorer({ regionPanels }: { regionPanels: Record<RegionId,
 
           <div ref={slotRef}>
             {Globe ? (
-              <Globe target={target} lens={lens} markers={markers} selectedId={selectedId} onSelect={onSelect} description={description} />
+              <Globe target={target} era={era} markers={markers} selectedId={selectedId} onSelect={onSelect} description={description} />
             ) : (
-              <GlobePlaceholder description={description} failed={globeFailed} />
+              <GlobeStatic description={description} state={globeFailed ? 'failed' : 'pending'} lon={-region.rot[0]} lat={-region.rot[1]} />
             )}
           </div>
 
           <div className="mx-auto mt-4 max-w-[640px]">
-            <div className="font-semibold flex flex-wrap items-center justify-between gap-x-4 text-xs uppercase tracking-widest text-mist">
-              <label htmlFor={sliderId}>Lentille temporelle : 2026 vers 2046</label>
-              <span className="text-cyan" aria-hidden="true">
-                {lens} % en 2046 · {100 - lens} % en 2026
-              </span>
-            </div>
-            <input
-              id={sliderId}
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={lens}
-              aria-valuetext={lensValueText(lens)}
-              onChange={(e) => setLens(Number(e.target.value))}
-              onFocus={loadGlobe}
-              onPointerDown={loadGlobe}
-              className="mt-1 block h-11 w-full accent-[#54E6E7]"
-            />
-            <div className="font-semibold flex justify-between text-xs uppercase tracking-widest text-mist" aria-hidden="true">
-              <span>2026 · réel</span>
-              <span>2046 · imaginé</span>
+            <div role="group" aria-label="Époque du globe" className="grid grid-cols-2 gap-px border border-white/15 bg-white/15">
+              {(['2026', '2046'] as const).map((e) => {
+                const on = era === e
+                return (
+                  <button
+                    key={e}
+                    type="button"
+                    aria-pressed={on}
+                    onPointerEnter={loadGlobe}
+                    onFocus={loadGlobe}
+                    onClick={() => {
+                      loadGlobe()
+                      setEra(e)
+                    }}
+                    className={cn(
+                      'min-h-14 px-3 py-2 text-left transition-colors',
+                      on ? (e === '2026' ? 'bg-gold text-void' : 'bg-hope text-void') : 'bg-void text-mist hover:text-ink',
+                    )}
+                  >
+                    <span className="font-semibold block text-xs uppercase tracking-widest sm:text-sm">
+                      <span aria-hidden="true">{e === '2026' ? '◆ ' : '◇ '}</span>
+                      {ERA_LABEL[e].title}
+                    </span>
+                    <span className={cn('block text-xs', on ? 'text-void/80' : 'text-mist')}>{ERA_LABEL[e].detail}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
