@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import { useReducedMotion } from '@/lib/motion'
 import type { Scenario3D } from '@/lib/scenarios-3d'
 import { cn } from '@/lib/utils'
-import { AnimContext, COLORS, Lights, Marker, disposeKit } from './scene-kit'
+import { AnimContext, COLORS, Marker, QualityContext, disposeKit } from './scene-kit'
 import { SCENES } from './scenes'
 import { ScenarioFallback } from './scenario-fallback'
 
@@ -145,7 +145,8 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
           <Canvas
             frameloop={animated ? 'always' : 'demand'}
             dpr={[1, coarse ? 1.25 : 1.75]}
-            camera={{ position: [...scenario.camera], fov: 42, near: 0.1, far: 60 }}
+            shadows="percentage"
+            camera={{ position: [...scenario.camera], fov: 42, near: 0.1, far: 70 }}
             gl={{ antialias: !coarse, powerPreference: 'low-power', alpha: false }}
             onCreated={({ gl }) => {
               gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -155,11 +156,11 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
             }}
           >
             <color attach="background" args={[scenario.sky]} />
-            <fog attach="fog" args={[scenario.sky, 18, 36]} />
             <AdaptiveDpr />
             <AnimContext.Provider value={animated}>
-              <Lights />
-              <Scene />
+              <QualityContext.Provider value={{ coarse }}>
+                <Scene />
+              </QualityContext.Provider>
               {scenario.hotspots.map((h) => (
                 <Marker key={h.id} spot={h} active={h.id === active} onSelect={select} color={COLORS.hope} />
               ))}
@@ -170,8 +171,8 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
               enablePan={false}
               enableDamping={animated}
               dampingFactor={0.08}
-              minDistance={4}
-              maxDistance={16}
+              minDistance={3.5}
+              maxDistance={15}
               minPolarAngle={0.25}
               maxPolarAngle={Math.PI / 2 - 0.08}
               autoRotate={autoRotate && animated}
@@ -197,7 +198,7 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Commandes de la scène 3D">
+      <div className={cn('flex flex-wrap gap-2', compact ? 'mt-2' : 'mt-3')} role="group" aria-label="Commandes de la scène 3D">
         <button type="button" className={btn} onClick={() => turn(-0.5)}>
           Tourner ←
         </button>
@@ -220,16 +221,17 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
         )}
       </div>
 
-      <div className={cn('mt-6 grid gap-6', !compact && 'md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]')}>
-        <ul className="space-y-2" aria-label="Repères pédagogiques">
+      <div className={cn('grid gap-4', compact ? 'mt-3' : 'mt-6 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]')}>
+        <ul className={compact ? 'flex flex-wrap gap-2' : 'space-y-2'} aria-label="Repères pédagogiques">
           {scenario.hotspots.map((h, i) => (
-            <li key={h.id}>
+            <li key={h.id} className={compact ? 'min-w-0' : undefined}>
               <button
                 type="button"
                 aria-pressed={h.id === active}
                 onClick={() => select(h.id)}
                 className={cn(
-                  'flex min-h-11 w-full items-center gap-3 border px-4 py-3 text-left transition-colors hover:border-hope',
+                  'flex min-h-11 items-center gap-3 border text-left transition-colors hover:border-hope',
+                  compact ? 'px-3 py-2 text-sm' : 'w-full px-4 py-3',
                   h.id === active ? 'border-hope bg-hope/10' : 'border-white/15',
                 )}
               >
@@ -241,7 +243,7 @@ export function ScenarioViewer({ scenario, compact = false }: { scenario: Scenar
             </li>
           ))}
         </ul>
-        <div role="status" aria-live="polite" className="min-h-28 border-l-2 border-hope pl-5" data-testid="scenario3d-info">
+        <div role="status" aria-live="polite" className={cn('border-l-2 border-hope pl-5', compact ? 'min-h-24' : 'min-h-28')} data-testid="scenario3d-info">
           {spot ? (
             <>
               <h3 className="font-display text-2xl font-bold">{spot.title}</h3>

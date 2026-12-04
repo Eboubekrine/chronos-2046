@@ -34,10 +34,10 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
     archiveId: 'canopee-sahelienne',
     kind: 'canopy',
     description:
-      'Une île de sable traversée par un corridor d’arbres. Des capteurs solaires plantés au pied des jeunes arbres, une maison de famille gardienne qui reçoit des alertes, et un réseau de données ouvertes au-dessus du corridor.',
-    sky: '#16263a',
-    camera: [9, 6, 9],
-    target: [0, 1, 0],
+      'Un paysage de sable traversé par un corridor d’acacias au coucher du soleil. Des capteurs solaires plantés au pied des jeunes arbres, une maison de famille gardienne qui reçoit des alertes, et un réseau de données ouvertes au-dessus du corridor.',
+    sky: '#F0A868',
+    camera: [7, 4.3, 8.6],
+    target: [0, 1.1, -0.3],
     hotspots: [
       {
         id: 'capteurs',
@@ -63,10 +63,10 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
     archiveId: 'hydrogene-nouakchott',
     kind: 'hydrogen',
     description:
-      'Une côte atlantique avec des éoliennes et un champ de panneaux solaires, une usine d’électrolyse avec ses réservoirs, et un village voisin dont les maisons sont éclairées.',
-    sky: '#10243a',
-    camera: [9, 6, 9],
-    target: [0, 1.2, 0],
+      'Une côte atlantique avec des éoliennes à terre et en mer, un champ de panneaux solaires, un ponton, une usine d’électrolyse avec ses réservoirs, et un village voisin dont les maisons sont éclairées.',
+    sky: '#DCEBF5',
+    camera: [8.2, 4.8, 8.2],
+    target: [0.4, 1.2, 0.3],
     hotspots: [
       {
         id: 'production',
@@ -92,10 +92,10 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
     archiveId: 'diagnostic-universel',
     kind: 'diagnostic',
     description:
-      'Une table sur laquelle repose une puce en papier traversée de canaux fins, un téléphone qui lit les couleurs de la puce et une soignante qui reçoit le résultat chiffré.',
-    sky: '#1a2236',
-    camera: [8, 5.5, 8],
-    target: [0, 0.6, 0],
+      'Une salle de soins où, sur une paillasse, repose une puce en papier traversée de canaux fins, un téléphone qui lit les couleurs de la puce et une soignante qui reçoit le résultat chiffré.',
+    sky: '#C5D4E0',
+    camera: [6.4, 4.2, 6.8],
+    target: [0.4, 0.9, -0.3],
     hotspots: [
       {
         id: 'puce',
@@ -107,7 +107,7 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
         id: 'lecture',
         title: 'Lecture par téléphone',
         text: 'Chaque zone change de couleur selon le résultat. La caméra d’un téléphone ordinaire compare ces couleurs à une référence : aucun laboratoire n’est nécessaire sur place.',
-        position: [2.5, 2.2, 1],
+        position: [2.5, 2.7, 1],
       },
       {
         id: 'partage',
@@ -121,10 +121,10 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
     archiveId: 'bouclier-citoyen',
     kind: 'shield',
     description:
-      'Un bouclier lumineux au centre d’un réseau de nœuds, un téléphone qui garde une clé, et une sphère protégée par une cage qui prouve une information sans la montrer.',
-    sky: '#0d1626',
-    camera: [9, 5.5, 9],
-    target: [0, 1.2, 0],
+      'Une place nocturne dominée par un bouclier lumineux au centre d’un réseau de serveurs, un téléphone qui garde une clé, et une sphère protégée par une cage qui prouve une information sans la montrer.',
+    sky: '#173A5C',
+    camera: [7.4, 4.2, 8],
+    target: [0, 1.3, -0.3],
     hotspots: [
       {
         id: 'preuve',
@@ -150,10 +150,10 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
     archiveId: 'universite-sahel',
     kind: 'university',
     description:
-      'Des dunes, une bibliothèque ancienne à coupole entourée de livres numérisés qui flottent, un campus de tentes à toit solaire, et deux personnes de générations différentes qui discutent.',
-    sky: '#2a2233',
-    camera: [9, 6, 9],
-    target: [0, 1, 0],
+      'Des dunes au crépuscule, une bibliothèque ancienne à coupole et minarets entourée de livres numérisés qui flottent, un campus de tentes à toit solaire, et deux personnes de générations différentes qui discutent.',
+    sky: '#F2A56E',
+    camera: [8, 4.6, 8.4],
+    target: [0, 1.2, 0.3],
     hotspots: [
       {
         id: 'campus',
@@ -179,10 +179,10 @@ export const SCENARIOS_3D: readonly Scenario3D[] = [
     archiveId: 'oasis-atmospheriques',
     kind: 'oasis',
     description:
-      'Une tour solaire au milieu des dunes, un champ de palmiers irrigué goutte à goutte, et un puits communautaire dont la jauge indique les quotas d’eau.',
-    sky: '#26283a',
-    camera: [10, 7, 10],
-    target: [0, 1.6, 0],
+      'Une tour solaire au milieu des dunes, un bassin et une palmeraie irriguée goutte à goutte, et un puits communautaire dont la jauge indique les quotas d’eau.',
+    sky: '#F0B890',
+    camera: [8.6, 5.2, 8.8],
+    target: [-0.3, 1.8, 0.3],
     hotspots: [
       {
         id: 'tour',

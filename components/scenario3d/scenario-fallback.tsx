@@ -13,7 +13,7 @@ export function ScenarioFallback({ scenario, reason }: { scenario: Scenario3D; r
         <p className="text-sm text-mist">{reason}</p>
       </div>
       <p className="mt-5 max-w-3xl leading-relaxed text-ink/90">{scenario.description}</p>
-      <dl className="mt-6 grid gap-6 md:grid-cols-3">
+      <dl className="mt-6 grid gap-5">
         {scenario.hotspots.map((h) => (
           <div key={h.id} className="border-t border-hope/40 pt-4">
             <dt className="font-display text-lg font-bold">{h.title}</dt>

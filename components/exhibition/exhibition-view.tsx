@@ -12,7 +12,8 @@ import { ImageNote, Motif, StatusBadge } from '@/components/chronos/primitives'
 import { getChallengesForArchive } from '@/lib/challenge-data'
 import { MemoryChallenge } from '@/components/challenge/memory-challenge'
 import { BonusChallenges } from '@/components/challenge/bonus-challenges'
-import { ScenarioExplorer } from '@/components/scenario3d/scenario-explorer'
+import { ScenarioStage } from '@/components/scenario3d/scenario-stage'
+import { getScenario3D } from '@/lib/scenarios-3d'
 import { cn } from '@/lib/utils'
 
 export function ExhibitionView({ archive }: { archive: Archive }) {
@@ -23,6 +24,7 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
   const done = isRestored(archive.id)
   const [animating, setAnimating] = useState(false)
   const fiction = archive.status === 'fiction'
+  const scenario = fiction ? getScenario3D(archive.id) : undefined
   const tone = fiction ? '#50C99A' : '#E9C77B'
   const idx = ARCHIVES.findIndex((a) => a.id === archive.id)
   const next = ARCHIVES[(idx + 1) % ARCHIVES.length]
@@ -64,32 +66,37 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             </nav>
             <ImageNote note={room.imageNote} />
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusBadge status={archive.status} className="bg-void/90" />
-            <span className="font-semibold bg-void/90 px-2 py-0.5 text-xs uppercase tracking-widest text-mist">
-              ID CHR-{archive.year}-{String(idx + 1).padStart(3, '0')} · {archive.place}
-            </span>
-          </div>
-          <p className="mt-6 font-display text-[28vw] font-bold leading-[0.75] tracking-tighter md:text-[16rem]" style={{ color: tone }}>
-            {archive.year}
-          </p>
-          <h1 className="mt-6 max-w-5xl font-display text-4xl font-bold leading-[1] tracking-tight text-balance md:text-7xl">
-            {archive.title}
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/80">{archive.summary}</p>
-          {!done && (
-            <div className="mt-8">
-              <a href="#restore-title" className="btn btn-primary">
-                Relever le défi
-              </a>
+          <div className={cn(scenario && 'grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center lg:gap-12')}>
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <StatusBadge status={archive.status} className="bg-void/90" />
+                <span className="font-semibold bg-void/90 px-2 py-0.5 text-xs uppercase tracking-widest text-mist">
+                  ID CHR-{archive.year}-{String(idx + 1).padStart(3, '0')} · {archive.place}
+                </span>
+              </div>
+              <p className={cn('mt-6 font-display text-[28vw] font-bold leading-[0.75] tracking-tighter', scenario ? 'md:text-[9rem]' : 'md:text-[16rem]')} style={{ color: tone }}>
+                {archive.year}
+              </p>
+              <h1 className={cn('mt-6 max-w-5xl font-display text-4xl font-bold leading-[1] tracking-tight text-balance', scenario ? 'md:text-6xl' : 'md:text-7xl')}>
+                {archive.title}
+              </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/80">{archive.summary}</p>
+              {!done && (
+                <div className="mt-8">
+                  <a href="#restore-title" className="btn btn-primary">
+                    Relever le défi
+                  </a>
+                </div>
+              )}
+              {fiction && (
+                <p className="mt-6 max-w-2xl border-l-2 border-hope pl-4 text-sm text-hope">
+                  Ce récit est un scénario prospectif imaginé par le musée. Il ne décrit pas un événement réel et ne constitue
+                  pas une prédiction.
+                </p>
+              )}
             </div>
-          )}
-          {fiction && (
-            <p className="mt-6 max-w-2xl border-l-2 border-hope pl-4 text-sm text-hope">
-              Ce récit est un scénario prospectif imaginé par le musée. Il ne décrit pas un événement réel et ne constitue
-              pas une prédiction.
-            </p>
-          )}
+            {scenario && <ScenarioStage scenario={scenario} />}
+          </div>
         </div>
       </header>
 
@@ -118,8 +125,6 @@ export function ExhibitionView({ archive }: { archive: Archive }) {
             ))}
           </ol>
         </section>
-
-        {fiction && <ScenarioExplorer archiveId={archive.id} title={archive.title} />}
 
         <section className="grid gap-12 border-y border-white/10 py-20 md:grid-cols-[1fr_1.4fr] md:py-28">
           <div>
